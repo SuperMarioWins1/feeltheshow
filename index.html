@@ -182,18 +182,22 @@
     -webkit-mask-image: linear-gradient(transparent 0, #000 300px, #000 calc(100% - 520px), transparent 100%);
     mask-image: linear-gradient(transparent 0, #000 300px, #000 calc(100% - 520px), transparent 100%);
   }
-  .hero > .wrap, .access > .wrap { width: 100%; }
-  /* The hero copy sits behind the planet: scrolling, the rising horizon swallows it */
-  .hero .sky { z-index: 3; }
-  .hero .hero-copy { z-index: 1; }
+  .hero .wrap, .access > .wrap { width: 100%; }
   .access .sky { inset: 0 0 -300px; -webkit-mask-image: linear-gradient(transparent 0, #000 220px, #000 calc(100% - 520px), transparent 100%); mask-image: linear-gradient(transparent 0, #000 220px, #000 calc(100% - 520px), transparent 100%); }
 
-  /* ---------- 1. Hero: the beat rising ---------- */
-  .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: 150px 0 44px; text-align: center; }
-  .rise {
-    width: 1700px; height: 1700px; left: 50%; top: calc(300px + max((100% - 600px) * .56, 500px)); margin-left: -850px;
-    /* One laser-thin lit edge: a vertical-only inset, so it is brightest at the top and thins to
-       nothing at the sides like a real horizon, plus a faint inner scatter. */
+  /* ---------- 1. Hero: a pinned scene. Scroll writes --hp (0..1) on .hero; every layer derives its own
+     motion from it at its own speed, so the copy sinks away, the planet rises and the impact arrives in depth. */
+  .hero { height: 100svh; text-align: center; }
+  .js .hero { height: 240svh; }
+  .hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: 150px 0 44px; }
+  .hero .hero-copy { position: relative; z-index: 1; opacity: clamp(0, 1 - var(--hp, 0) * 2.8, 1); }
+  /* hl = hero layer: drifts by --v px over the scene, plus pointer depth --d */
+  .hl { translate: calc(var(--mx, 0) * var(--d, 0) * 1px) calc(var(--hp, 0) * var(--v, 0) * 1px + var(--my, 0) * var(--d, 0) * 1px); }
+  .hero-sky { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .hero-sky .body { translate: calc(var(--mx, 0) * 10px) calc(var(--hp, 0) * var(--lift) + var(--my, 0) * 10px); }
+  .rise { --lift: -40svh; scale: calc(1 + var(--hp, 0) * .22);
+    width: 1700px; height: 1700px; left: 50%; top: max(56svh, 500px); margin-left: -850px;
   }
   /* The light lives on a pseudo-element so the beat pulses only the light, never the body's fill */
   .rise::after, .corona::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: breathe 1.2s ease-in-out infinite; }
@@ -206,8 +210,9 @@
   }
   /* Atmosphere: soft light above the horizon only (the opaque body hides the lower half) */
   .atmo {
+    --lift: -40svh; opacity: calc(.75 + var(--hp, 0) * .6);
     width: 1600px; height: 760px; left: 50%; margin-left: -800px; border-radius: 0; background: radial-gradient(ellipse 45% 38% at 50% 62%, rgba(var(--accent-rgb), .28), rgba(var(--accent-rgb), .08) 50%, transparent 100%);
-    top: calc(300px + max((100% - 600px) * .56, 500px) - 430px);
+    top: calc(max(56svh, 500px) - 430px);
   }
   /* Starfield on two depths (far = small and slow, near = brighter and faster). Dark theme only. */
   .stars { position: absolute; inset: -120px 0; pointer-events: none; opacity: var(--stars);
@@ -257,45 +262,49 @@
       12px 10px 50px rgba(var(--moon), .12);
   }
 
-  /* Impact on the planet's surface, under the laser horizon */
-  .rise-copy { position: absolute; left: 50%; top: 140px; width: min(820px, 92vw); translate: -50% 0; text-align: center; pointer-events: auto; }
+  /* Impact layer: each line arrives from its own depth once --hp passes its start --a */
+  .impact-layer { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16svh 20px 0; pointer-events: none; }
+  .in-step { --k: clamp(0, (var(--hp, 0) - var(--a)) / .2, 1); opacity: var(--k); translate: 0 calc((1 - var(--k)) * var(--y) * 1px); }
   .rise-tag { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
   .rise-tag b { color: var(--accent-ink); font-weight: 600; }
-  .impact-num { margin-top: 18px; font-size: clamp(64px, 11vw, 168px); font-weight: 300; line-height: .95; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-  .rise-copy .kicker { margin-top: 22px; }
-  .rise-copy .kicker b { color: var(--accent-ink); }
-  .rise-src { margin-top: 26px; font-size: 11px; font-weight: 500; letter-spacing: .06em; color: var(--ink-3); }
+  .impact-num { margin-top: 18px; font-size: clamp(64px, 11vw, 168px); font-weight: 300; line-height: .95; letter-spacing: .02em; font-variant-numeric: tabular-nums; scale: calc(.86 + var(--k) * .14); }
+  .impact-layer .kicker { margin-top: 22px; }
+  .impact-help { margin-top: 30px; max-width: 560px; padding-top: 22px; border-top: 1px solid var(--hair); font-size: 17px; font-weight: 500; line-height: 1.55; color: var(--ink-2); }
+  .impact-help b { color: var(--ink); font-weight: 600; }
+  .impact-layer .kicker b { color: var(--accent-ink); }
+  .rise-src { margin-top: 26px; font-size: 11px; font-weight: 500; letter-spacing: .06em; color: var(--ink-3); pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    .js .hero { height: auto; }
+    .hero-stage { position: relative; height: auto; min-height: 100svh; }
+    .hero .hero-copy { opacity: 1; }
+    .impact-layer { position: relative; inset: auto; padding: 120px 20px 40px; }
+    .in-step { --k: 1; }
+  }
 
   /* ---------- 3. Layers: anatomy of a song ---------- */
   .anatomy { padding: 160px 0; }
-  .anatomy .wrap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 760px; }
-  .song-body {
-    position: relative; width: 640px; height: 640px; margin-left: -120px; border-radius: 50%;
-    background: var(--song-bg);
-    box-shadow: var(--song-shadow);
-  }
-  .song-body::before { content: ""; position: absolute; inset: -8%; border-radius: 50%; border: 1px solid var(--ring); transform: rotate(calc(-12deg + var(--rot, 0deg))) scaleY(.32); }
-  .song-body::after { content: ""; position: absolute; inset: -16%; border-radius: 50%; border: 1px solid var(--ring); opacity: .6; transform: rotate(calc(-12deg - var(--rot, 0deg) * .6)) scaleY(.32); }
-  .callouts { margin-top: 48px; display: grid; gap: 0; border-top: 1px solid var(--hair); }
-  .layer {
-    --c: var(--kick);
-    display: grid; grid-template-columns: 90px 1fr auto; align-items: center; gap: 22px;
-    padding: 22px 0; border-bottom: 1px solid var(--hair); text-align: left; width: 100%;
-    transition: padding .5s var(--ease);
-  }
-  .layer[data-layer="snare"] { --c: var(--snare); }
-  .layer[data-layer="bass"] { --c: var(--bass); }
-  .layer[data-layer="vocals"] { --c: var(--ink); }
-  .layer .lead { display: flex; align-items: center; gap: 6px; }
-  .layer .lead i { flex: 1; height: 1px; background: var(--ink-3); transition: background .3s; }
-  .layer .lead b { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
-  .layer h3 { font-size: 20px; font-weight: 400; letter-spacing: .16em; text-transform: uppercase; line-height: 1.2; }
-  .layer p { font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-top: 4px; }
-  .layer p b { font-weight: 600; color: var(--ink); }
-  .layer .feel { text-transform: uppercase; letter-spacing: .18em; font-size: 10.5px; font-weight: 600; color: var(--ink-3); transition: color .3s; }
-  .layer:hover { padding-left: 10px; }
-  .layer:hover .lead i, .layer.active .lead i { background: var(--c); }
-  .layer:hover .feel, .layer.active .feel { color: var(--accent-ink); }
+  /* Four pads, like a drum machine: tap one, the phone vibrates and the pad lights in its pattern */
+  .pads { margin-top: 56px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .pad { --c: var(--kick); position: relative; isolation: isolate; overflow: hidden; min-height: 300px; padding: 26px 24px 24px; border: 1px solid var(--line); border-radius: 24px;
+    display: flex; flex-direction: column; text-align: left; color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 3%, transparent); transition: border-color .3s, translate .5s var(--ease), box-shadow .5s var(--ease); }
+  .pad[data-layer="snare"] { --c: var(--snare); } .pad[data-layer="bass"] { --c: var(--bass); } .pad[data-layer="vocals"] { --c: var(--accent-ink); }
+  /* the light: rises from the bottom of the pad while a pulse is on */
+  .pad::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .28s;
+    background: radial-gradient(120% 90% at 50% 115%, color-mix(in srgb, var(--c) 70%, transparent), transparent 70%); }
+  .pad.on::before { opacity: 1; transition-duration: .03s; }
+  .pad:hover { border-color: var(--ink); translate: 0 -4px; }
+  .pad.playing { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 18px 60px -20px color-mix(in srgb, var(--c) 60%, transparent); }
+  .pad-body { margin-top: 44px; }
+  .pad-tap { margin-top: auto; }
+  .pad-n { font-size: 12px; font-weight: 600; letter-spacing: .16em; color: var(--accent-ink); }
+  .pad h3 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 400; letter-spacing: .1em; text-transform: uppercase; line-height: 1.1; }
+  .pad-what { display: block; margin-top: 10px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .pad-tap { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; transition: background .25s, color .25s, border-color .25s; }
+  .pad-tap i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); transition: scale .08s; }
+  .pad:hover .pad-tap, .pad.playing .pad-tap { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .pad.on .pad-tap i { scale: 1.6; }
   .anatomy .note { margin-top: 26px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
 
   /* ---------- 4. Sync: orbital diagram ---------- */
@@ -386,8 +395,7 @@
 
   @media (max-width: 1000px) {
     nav ul { display: none; }
-    .anatomy .wrap { grid-template-columns: 1fr; min-height: 0; }
-    .song-body { width: 420px; height: 420px; margin: 0 auto 40px; }
+    .pads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .specs .wrap { grid-template-columns: 1fr; gap: 40px; }
     .station { width: 180px; }
   }
@@ -399,17 +407,22 @@
     .pointer i { width: calc(100% + 120px); }
     .wrap { padding: 0 20px; }
     .wordmark span { display: none; }
-    .hero { padding-top: 130px; }
-    .rise { width: 1000px; height: 1000px; margin-left: -500px; top: calc(300px + max((100% - 600px) * .61, 510px)); }
-    .atmo { width: 900px; margin-left: -450px; height: 520px; top: calc(300px + max((100% - 600px) * .61, 510px) - 300px); }
+    .hero-stage { padding-top: 130px; }
+    .js .hero { height: 220svh; }
+    .rise { width: 1000px; height: 1000px; margin-left: -500px; top: max(66svh, 560px); --lift: -42svh; }
+    .atmo { width: 900px; margin-left: -450px; height: 520px; top: calc(max(66svh, 560px) - 300px); --lift: -42svh; }
+    .impact-layer { padding-top: 22svh; }
+    .impact-help { font-size: 15px; margin-top: 22px; padding-top: 16px; }
     .access { min-height: 0; padding: 120px 0 60px; gap: 40px; }
     .crescent { width: 620px; height: 620px; right: -548px; margin-top: -310px; top: calc((100% - 300px) * .4); }
     .anatomy { padding: 110px 0; }
-    .song-body { width: 300px; height: 300px; }
-    .layer { grid-template-columns: 44px 1fr; }
-    .layer .feel { grid-column: 2; }
+    .pads { gap: 10px; margin-top: 40px; }
+    .pad { min-height: 210px; padding: 18px 16px 16px; border-radius: 20px; }
+    .pad-body { margin-top: 26px; margin-bottom: 18px; }
+    .pad h3 { font-size: 20px; }
+    .pad-what { font-size: 11px; letter-spacing: .06em; }
+    .pad-tap { min-height: 36px; padding: 0 12px; font-size: 10px; }
     .sync { padding: 110px 0; }
-    .rise-copy { top: 96px; }
     .orbit { width: 100%; aspect-ratio: auto; }
     .orbit-fig { position: relative; width: 300px; aspect-ratio: 1; margin: 0 auto; }
     .station { position: static; translate: none !important; width: auto; text-align: left !important; }
@@ -454,24 +467,26 @@
 </nav>
 
 <!-- 1. The beat rising -->
-<header class="hero">
-  <div class="stars far px" data-speed="0.55" style="--d:6" aria-hidden="true"></div>
-  <div class="stars near px" data-speed="0.3" style="--d:16" aria-hidden="true"></div>
-  <div class="sky"><div class="body atmo" data-speed="-0.28" style="--d:10" aria-hidden="true"></div><div class="body rise" data-speed="-0.28" data-grow="0.12" style="--d:10">
-    <!-- Impact rides on the planet: it rises into view as the hero copy sinks -->
-    <div class="rise-copy" id="impact">
-      <p class="rise-tag"><b>Romania</b></p>
-      <p class="impact-num" id="impact-num" data-to="23589" aria-label="23,589">23,589</p>
-      <p class="kicker">people live with a hearing disability.<br>All of them would fit into <b>one night</b> of one festival.</p>
-      <p class="rise-src">Source: ANDPDCA via ANCOM, 2021 · Beach, Please! 2026 record day: 155,000</p>
+<header class="hero" id="hero">
+  <div class="hero-stage">
+    <div class="stars far hl" style="--v:40; --d:6" aria-hidden="true"></div>
+    <div class="stars near hl" style="--v:110; --d:16" aria-hidden="true"></div>
+    <div class="hero-sky" aria-hidden="true"><div class="body atmo"></div><div class="body rise"></div></div>
+    <div class="wrap hero-copy">
+      <h1 class="title reveal hl" style="--v:-320; --d:4">Feel the show</h1>
+      <p class="kicker reveal d1 hl" style="--v:-230; --d:3">Live music you can feel.<br>Haptics and live captions for deaf and hard-of-hearing fans.</p>
+    <div class="hero-cta reveal d2 hl" style="--v:-160; --d:2">
+        <a href="app/" class="btn btn-primary">Open the app</a>
+        <button class="btn" id="feelBtn" type="button"><span class="dot" aria-hidden="true"></span>Feel the drop</button>
+      </div>
     </div>
-  </div></div>
-  <div class="wrap px hero-copy" data-speed="0.38" data-fade="0.9">
-    <h1 class="title reveal">Feel the show</h1>
-    <p class="kicker reveal d1">Live music you can feel.<br>Haptics and live captions for deaf and hard-of-hearing fans.</p>
-    <div class="hero-cta reveal d2">
-      <a href="app/" class="btn btn-primary">Open the app</a>
-      <button class="btn" id="feelBtn" type="button"><span class="dot" aria-hidden="true"></span>Feel the drop</button>
+    <!-- Impact: arrives in layers on the planet's surface as the planet rises -->
+    <div class="impact-layer" id="impact">
+      <p class="rise-tag in-step" style="--a:.32; --y:40"><b>Romania</b> · festival age, 15–34</p>
+      <p class="impact-num in-step" id="impact-num" data-to="226000" aria-label="226,000" style="--a:.38; --y:120">226,000</p>
+      <p class="kicker in-step" style="--a:.46; --y:80">young people live with hearing loss.<br>More than the record day at <b>Beach, Please!</b></p>
+      <p class="impact-help in-step" style="--a:.56; --y:60">Feel the Show puts the beat and the words <b>on the phone already in their pocket</b>: they feel the drop and read every lyric, at any concert, with nothing to rent.</p>
+      <p class="rise-src in-step" style="--a:.64; --y:40">INS / Eurostat EHIS 2019 applied to the 2025 population · Beach, Please! 2026 record day: 155,000</p>
     </div>
   </div>
 </header>
@@ -539,35 +554,34 @@
 <!-- 03 Layers: the anatomy of a song -->
 <section class="anatomy" id="layers">
   <div class="wrap">
-    <div class="song-body px" data-speed="0.12" data-rot="22" style="--d:18" aria-hidden="true"></div>
-    <div class="anatomy-copy">
+    <div class="head">
       <p class="eyebrow reveal"><b>03</b>What you feel</p>
       <h2 class="title title-sm reveal">Layers</h2>
       <p class="lede reveal d1">Every song is split into four layers of vibration, each with its own weight and texture. <b>Tap one to feel it.</b></p>
-      <div class="callouts">
-        <button class="layer reveal" data-layer="kick" data-pattern="80,320,80,320,80,320,80" type="button">
-          <span class="lead" aria-hidden="true"><i></i><b></b></span>
-          <span><h3>Kick</h3><p><b>Pulse:</b> 80 ms · every beat</p></span>
-          <span class="feel">Feel</span>
-        </button>
-        <button class="layer reveal d1" data-layer="snare" data-pattern="0,400,30,370,30,370,30" type="button">
-          <span class="lead" aria-hidden="true"><i></i><b></b></span>
-          <span><h3>Snare</h3><p><b>Tap:</b> 30 ms · the backbeat</p></span>
-          <span class="feel">Feel</span>
-        </button>
-        <button class="layer reveal d2" data-layer="bass" data-pattern="600,100,600,100,600" type="button">
-          <span class="lead" aria-hidden="true"><i></i><b></b></span>
-          <span><h3>Bass</h3><p><b>Rumble:</b> 600 ms · rises and falls</p></span>
-          <span class="feel">Feel</span>
-        </button>
-        <button class="layer reveal d3" data-layer="vocals" data-pattern="120,60,90,60,160,80,100,60,140" type="button">
-          <span class="lead" aria-hidden="true"><i></i><b></b></span>
-          <span><h3>Vocals</h3><p><b>Texture:</b> follows the melody</p></span>
-          <span class="feel">Feel</span>
-        </button>
-      </div>
-      <p class="note reveal">Tap a layer to feel it on Android. On iPhone, the full experience runs in the native app.</p>
     </div>
+    <div class="pads">
+        <button class="pad reveal" data-layer="kick" data-pattern="80,320,80,320,80,320,80" type="button">
+          <span class="pad-n">01</span>
+          <span class="pad-body"><h3>Kick</h3><span class="pad-what">Pulse · every beat</span></span>
+          <span class="pad-tap"><i aria-hidden="true"></i>Feel it</span>
+        </button>
+        <button class="pad reveal d1" data-layer="snare" data-pattern="0,400,30,370,30,370,30" type="button">
+          <span class="pad-n">02</span>
+          <span class="pad-body"><h3>Snare</h3><span class="pad-what">Tap · the backbeat</span></span>
+          <span class="pad-tap"><i aria-hidden="true"></i>Feel it</span>
+        </button>
+        <button class="pad reveal d2" data-layer="bass" data-pattern="600,100,600,100,600" type="button">
+          <span class="pad-n">03</span>
+          <span class="pad-body"><h3>Bass</h3><span class="pad-what">Rumble · rises and falls</span></span>
+          <span class="pad-tap"><i aria-hidden="true"></i>Feel it</span>
+        </button>
+        <button class="pad reveal d3" data-layer="vocals" data-pattern="120,60,90,60,160,80,100,60,140" type="button">
+          <span class="pad-n">04</span>
+          <span class="pad-body"><h3>Vocals</h3><span class="pad-what">Texture · follows the melody</span></span>
+          <span class="pad-tap"><i aria-hidden="true"></i>Feel it</span>
+        </button>
+    </div>
+    <p class="note reveal">Vibration works in Chrome on Android. On iPhone, the full experience runs in the native app.</p>
   </div>
 </section>
 
@@ -624,17 +638,28 @@
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Impact: the number counts up once, when it comes into view
-  const impactNum = document.getElementById("impact-num");
-  if (!reduceMotion && "IntersectionObserver" in window) {
-    const to = +impactNum.dataset.to, fmt = (n) => n.toLocaleString("en-US");
-    impactNum.textContent = "0";
-    new IntersectionObserver((es, o) => {
-      if (!es[0].isIntersecting) return; o.disconnect();
-      const t0 = performance.now(), dur = 1800;
-      const step = (t) => { const k = Math.min(1, (t - t0) / dur); impactNum.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 4)))); if (k < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    }, { threshold: 0 }).observe(impactNum);
+  // Hero scene: --hp = how far through the pinned hero we are (0..1). CSS does the choreography.
+  const hero = document.getElementById("hero"), impactNum = document.getElementById("impact-num");
+  const countTo = +impactNum.dataset.to;
+  let counted = reduceMotion;
+  if (!reduceMotion) impactNum.textContent = "0";
+  const countUp = () => {
+    counted = true;
+    const t0 = performance.now(), dur = 1600;
+    const step = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / dur)); impactNum.textContent = Math.round(countTo * (1 - Math.pow(1 - k, 4))).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  let heroQueued = false;
+  const heroFrame = () => {
+    heroQueued = false;
+    const r = hero.getBoundingClientRect(), span = r.height - innerHeight;
+    const hp = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 1;
+    hero.style.setProperty("--hp", hp.toFixed(4));
+    if (!counted && hp > .4) countUp();
+  };
+  if (!reduceMotion) {
+    const q = () => { if (!heroQueued) { heroQueued = true; requestAnimationFrame(heroFrame); } };
+    addEventListener("scroll", q, { passive: true }); addEventListener("resize", q); heroFrame();
   }
 
   // Nav gets a backdrop once the page leaves the hero top
@@ -750,12 +775,24 @@
   document.getElementById("feelBtn").addEventListener("click", () => {
     feel([40,260,40,200,40,140,40,90,40,60,40,40,40,30,40,20,900], "Build-up… and drop");
   });
-  document.querySelectorAll(".layer").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".layer").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const pattern = btn.dataset.pattern.split(",").map(Number);
-      feel(pattern, btn.querySelector("h3").textContent);
+  // Pads: vibrate the phone and light the pad in the same pattern (on/off durations in ms).
+  let padTimers = [];
+  document.querySelectorAll(".pad").forEach(pad => {
+    pad.addEventListener("click", () => {
+      padTimers.forEach(clearTimeout); padTimers = [];
+      document.querySelectorAll(".pad").forEach(p => p.classList.remove("playing", "on"));
+      const pattern = pad.dataset.pattern.split(",").map(Number);
+      feel(pattern, pad.querySelector("h3").textContent);
+      pad.classList.add("playing");
+      let t = 0;
+      pattern.forEach((ms, i) => {
+        if (i % 2 === 0 && ms > 0) {
+          padTimers.push(setTimeout(() => pad.classList.add("on"), t));
+          padTimers.push(setTimeout(() => pad.classList.remove("on"), t + ms));
+        }
+        t += ms;
+      });
+      padTimers.push(setTimeout(() => pad.classList.remove("playing"), t + 400));
     });
   });
 </script>
