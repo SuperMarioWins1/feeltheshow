@@ -17,9 +17,10 @@ ROOT = Path(__file__).resolve().parent
 APP_SONGS = ROOT.parent / "app" / "songs"
 
 SR = 22050
-FRAME_S = 0.05            # bass/vocals RMS frames
-MIN_LEVEL = 0.1           # drop quieter frames
-KICK_MS, SNARE_MS, FRAME_MS = 70, 25, 50
+HOP = 128                 # onset analysis hop (~5.8 ms: ±3 ms timing)
+KICK_MS, SNARE_MS, BASS_MS, VOCAL_MS = 70, 40, 60, 50
+SNAP_S = 0.04             # a grid beat snaps to the real attack within ±40 ms
+PRESENT = 0.3             # an instrument "plays" on a beat if its level ≥ 30 % of its loud level (p95)
 
 # Mic-sync envelope. MUST be computed identically in the app (sync.js):
 #   mono mix → resample to 24 kHz → frames of 1024 samples (Hann), hop 240 (= 100 Hz)
@@ -39,32 +40,96 @@ def norm(x, pct=99):
     return np.clip(x / ref, 0, 1) if ref > 0 else np.zeros_like(x)
 
 
-def onsets(y, ms, min_gap_s, keep_ratio):
-    """Discrete hits: onset times + intensity from onset strength. Weak onsets (hi-hat bleed etc.) dropped."""
-    hop = 256
-    env = librosa.onset.onset_strength(y=y, sr=SR, hop_length=hop)
-    frames = librosa.onset.onset_detect(onset_envelope=env, sr=SR, hop_length=hop,
-                                        wait=int(min_gap_s * SR / hop), backtrack=False)
+def onsets(y, ms, min_gap_s, keep_ratio, i_lo, i_hi):
+    """Sparse pulses on note/phrase starts; intensity mapped into [i_lo, i_hi]. Weak onsets dropped."""
+    env = librosa.onset.onset_strength(y=y, sr=SR, hop_length=HOP)
+    frames = librosa.onset.onset_detect(onset_envelope=env, sr=SR, hop_length=HOP,
+                                        wait=int(min_gap_s * SR / HOP), backtrack=False)
     if not len(frames):
         return []
-    strength = env[frames]
-    ref = np.percentile(strength, 95)
-    times = librosa.frames_to_time(frames, sr=SR, hop_length=hop)
+    strength = env[frames] / np.percentile(env[frames], 95)
+    times = librosa.frames_to_time(frames, sr=SR, hop_length=HOP)
+    return [{"t": round(float(t), 3), "ms": ms, "i": round(float(i_lo + (i_hi - i_lo) * min(1.0, s)), 2)}
+            for t, s in zip(times, strength) if s >= keep_ratio]
+
+
+def beat_grid(kick, duration):
+    """Constant-tempo beat grid fitted to the kick stem (pop/dance tracks are on a fixed grid).
+
+    Tempo starts from the median gap between strong kick onsets, then tempo and phase are searched
+    to maximise kick onset strength on the grid. Returns (beat times, bpm, share of strong kick
+    onsets within ±40 ms of the grid — the fit quality).
+    """
+    env = librosa.onset.onset_strength(y=kick, sr=SR, hop_length=HOP)
+    fps = SR / HOP
+    on = librosa.onset.onset_detect(onset_envelope=env, sr=SR, hop_length=HOP, units="time")
+    strong = on[env[np.round(on * fps).astype(int)] >= np.percentile(env, 99) * 0.3]
+    gaps = np.diff(strong)
+    gaps = gaps[(gaps > 0.3) & (gaps < 1.0)]
+    p0 = float(np.median(gaps))
+    best = (-1, p0, 0.0)
+    for period in np.arange(p0 * 0.98, p0 * 1.02, 0.00005):
+        n = np.arange(0, duration / period)
+        for phase in np.arange(0, period, 1 / fps):
+            idx = np.round((phase + n * period) * fps).astype(int)
+            score = env[idx[idx < len(env)]].sum()
+            if score > best[0]:
+                best = (score, period, phase)
+    _, period, phase = best
+    beats = phase + np.arange(0, (duration - phase) / period) * period
+    fit = float(np.mean([np.min(np.abs(beats - t)) < SNAP_S for t in strong])) if len(strong) else 0.0
+    return beats, 60 / period, fit
+
+
+def snap(times, env, ref):
+    """Move each grid time to the strongest onset within ±SNAP_S, if it is a real attack."""
+    fps = SR / HOP
     out = []
-    for t, s in zip(times, strength):
-        i = s / ref
-        if i >= keep_ratio:
-            out.append({"t": round(float(t), 3), "ms": ms, "i": round(float(min(1.0, i)), 2)})
+    for t in times:
+        a, b = int((t - SNAP_S) * fps), int((t + SNAP_S) * fps) + 1
+        seg = env[max(0, a):b]
+        k = int(np.argmax(seg)) if len(seg) else 0
+        out.append((max(0, a) + k) / fps if len(seg) and seg[k] >= 0.3 * ref else t)
+    return np.array(out)
+
+
+def window_rms(y, times, a, b):
+    out = np.zeros(len(times))
+    for k, t in enumerate(times):
+        seg = y[max(0, int((t + a) * SR)):max(0, int((t + b) * SR))]
+        out[k] = np.sqrt(np.mean(seg ** 2)) if len(seg) else 0
     return out
 
 
-def frames(y):
-    """Continuous layer: RMS in 50 ms frames, normalised, quiet frames dropped."""
-    hop = int(round(FRAME_S * SR))
-    rms = librosa.feature.rms(y=y, frame_length=hop, hop_length=hop, center=False)[0]
-    level = norm(rms)
-    return [{"t": round(k * hop / SR, 3), "ms": FRAME_MS, "i": round(float(v), 2)}
-            for k, v in enumerate(level) if v >= MIN_LEVEL]
+def band(y, lo, hi):
+    from scipy.signal import butter, sosfiltfilt
+    return sosfiltfilt(butter(4, [lo, hi], btype="band", fs=SR, output="sos"), y)
+
+
+def grid_layers(kick, drums, beats):
+    """Kick and snare locked to the beat grid.
+
+    kick:  every beat where the kick stem actually plays (no dropouts, nothing in breaks).
+    snare: beats with both snare body (150–400 Hz) and crack (1–5 kHz) in the drum stem. Hi-hats have
+           no body and sit on off-beats, which is what a plain high-pass "snare" picked up before.
+    """
+    kick_level = window_rms(kick, beats, -0.01, 0.07)
+    kick_env = librosa.onset.onset_strength(y=kick, sr=SR, hop_length=HOP)
+    on = kick_level >= PRESENT * np.percentile(kick_level, 95)
+    kt = snap(beats[on], kick_env, np.percentile(kick_env, 99))
+    kl = kick_level[on] / np.percentile(kick_level, 95)
+    kicks = [{"t": round(float(t), 3), "ms": KICK_MS, "i": round(float(np.clip(l, 0.7, 1.0)), 2)} for t, l in zip(kt, kl)]
+
+    # Measured just after the beat: right on it, the kick's own 150–400 Hz harmonics leak in.
+    body = window_rms(band(drums, 150, 400), beats, 0.01, 0.10)
+    crack_y = band(drums, 1000, 5000)
+    crack = window_rms(crack_y, beats, 0.0, 0.06)
+    crack_env = librosa.onset.onset_strength(y=crack_y, sr=SR, hop_length=HOP)
+    on = (body >= PRESENT * np.percentile(body, 95)) & (crack >= PRESENT * np.percentile(crack, 95))
+    st = snap(beats[on], crack_env, np.percentile(crack_env, 99))
+    sl = body[on] / np.percentile(body, 95)
+    snares = [{"t": round(float(t), 3), "ms": SNARE_MS, "i": round(float(np.clip(l, 0.6, 0.9)), 2)} for t, l in zip(st, sl)]
+    return kicks, snares
 
 
 def envelope(y_mix):
@@ -154,17 +219,26 @@ def main():
     mix = load_mono(src)
     duration = round(len(mix) / SR, 2)
 
-    print("Kick / snare onsets ...")
-    kick = onsets(load_mono(stems / "kick.wav"), KICK_MS, min_gap_s=0.15, keep_ratio=0.25)
-    snare = onsets(load_mono(stems / "snare.wav"), SNARE_MS, min_gap_s=0.12, keep_ratio=0.45)
-    print("Bass / vocals envelopes ...")
-    bass = frames(load_mono(stems / "bass.wav"))
-    vocals = frames(load_mono(stems / "vocals.wav"))
-
-    tempo = librosa.beat.beat_track(y=mix, sr=SR)[0]
-    bpm = round(float(np.atleast_1d(tempo)[0]), 1)
-    drops = ([round(float(x), 2) for x in args.drops.split(",")] if args.drops
+    print("Beat grid ...")
+    kick_y = load_mono(stems / "kick.wav")
+    beats, bpm, fit = beat_grid(kick_y, duration)
+    print(f"  {bpm:.2f} BPM, {fit * 100:.0f}% of strong kick onsets on the grid")
+    if fit < 0.6:
+        print("  WARNING: weak grid fit (tempo changes or no steady kick?); check the result")
+    print("Kick / snare on the grid ...")
+    kick, snare = grid_layers(kick_y, load_mono(stems / "drums.wav"), beats)
+    print("Bass notes / vocal phrases ...")
+    # Sparse soft pulses on note starts: a continuous level buzz drowned the beat.
+    bass = onsets(load_mono(stems / "bass.wav"), BASS_MS, min_gap_s=0.15, keep_ratio=0.35, i_lo=0.35, i_hi=0.6)
+    vocals = onsets(load_mono(stems / "vocals.wav"), VOCAL_MS, min_gap_s=0.3, keep_ratio=0.5, i_lo=0.25, i_hi=0.4)
+    bpm = round(bpm, 2)
+    drops = ([float(x) for x in args.drops.split(",")] if args.drops
              else detect_drops(mix, kick, duration))
+    # The drop's long hit must land exactly on a kick: snap each drop to the nearest grid kick.
+    kick_t = np.array([e["t"] for e in kick])
+    if len(kick_t):
+        drops = [float(kick_t[np.argmin(np.abs(kick_t - d))]) if np.min(np.abs(kick_t - d)) < 0.5 else d for d in drops]
+    drops = [round(d, 3) for d in drops]
     print("Mic-sync envelope ...")
     env = envelope(mix)
 

@@ -87,12 +87,13 @@
     </div>
     <!-- While playing -->
     <div id="controls" class="controls" hidden>
+      <button id="tap-beat" class="btn btn-tap btn-block" type="button">Tap the beat to sync</button>
       <div class="nudge-row">
         <button id="nudge-minus" class="btn btn-ghost" type="button" aria-label="Move back 100 milliseconds">−100 ms</button>
         <button id="resync" class="btn btn-ghost" type="button">Restart</button>
         <button id="nudge-plus" class="btn btn-ghost" type="button" aria-label="Move ahead 100 milliseconds">+100 ms</button>
       </div>
-      <p class="hint center">Vibrations late? Tap +100 ms. Early? Tap −100 ms.</p>
+      <p id="sync-hint" class="hint center">Tap the big button on 4 kicks in a row. Fine-tune with ±100 ms.</p>
       <div id="live-modes" class="strength" role="radiogroup" aria-label="Live mode: what uses the microphone" hidden>
         <button type="button" role="radio" data-live-mode="auto" aria-checked="true">Auto</button>
         <button type="button" role="radio" data-live-mode="vibrate" aria-checked="false">Vibrate</button>

@@ -1,5 +1,5 @@
 import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS, STRENGTHS, samplePattern, capPattern } from './haptics.js?v=__V__';
-import { TapSync, NUDGE_S } from './sync.js?v=__V__';
+import { TapSync, NUDGE_S, beatCorrection } from './sync.js?v=__V__';
 import { parseLRC, Lyrics, LiveSpeech } from './captions.js?v=__V__';
 import { LiveHaptics } from './live.js?v=__V__';
 
@@ -198,6 +198,7 @@ function setPlaying(playing) {
   $('controls').hidden = !playing && !speechMode;
   $('layers').hidden = speechMode;
   document.querySelector('.nudge-row').hidden = speechMode;
+  $('tap-beat').hidden = speechMode;
   document.querySelector('.controls .hint').hidden = speechMode;
   $('live-modes').hidden = !speechMode;
   $('speech-toggle').hidden = speechMode || !speech.supported; // live mode has its own selector
@@ -208,6 +209,8 @@ function setPlaying(playing) {
 
 function start() {
   // Runs inside the tap handler: the user gesture unlocks vibration.
+  beatTaps = [];
+  $('sync-hint').textContent = 'Tap the big button on 4 kicks in a row. Fine-tune with ±100 ms.';
   state.sync.start(0);
   state.engine.start();
   setPlaying(true);
@@ -240,6 +243,29 @@ function leavePlayer() {
 function nudge(seconds) {
   state.sync.nudge(seconds);
   state.engine?.refresh();
+}
+
+// "Tap the beat": taps along with the kick line the vibrations up with the music.
+let beatTaps = [];
+function tapBeat() {
+  const { score } = state;
+  const btn = $('tap-beat');
+  btn.classList.add('flash');
+  setTimeout(() => btn.classList.remove('flash'), 90);
+  const kicks = score.layers.kick.map((e) => e.t);
+  if (!kicks.length) return;
+  beatTaps.push(state.sync.position());
+  beatTaps = beatTaps.slice(-8);
+  const fix = beatCorrection(beatTaps, kicks, 60 / (score.bpm || 120));
+  const matched = beatTaps.length;
+  if (fix === null) {
+    $('sync-hint').textContent = matched < 4 ? `Keep tapping on the kick… ${matched}/4` : 'Taps uneven: keep tapping on the kick';
+    return;
+  }
+  nudge(fix);
+  beatTaps = [];
+  const ms = Math.round(fix * 1000);
+  $('sync-hint').textContent = `Synced: moved ${ms >= 0 ? '+' : ''}${ms} ms. Tap again any time.`;
 }
 
 function resync() {
@@ -414,6 +440,7 @@ $('back').addEventListener('click', leavePlayer);
 $('nudge-minus').addEventListener('click', () => nudge(-NUDGE_S));
 $('nudge-plus').addEventListener('click', () => nudge(NUDGE_S));
 $('resync').addEventListener('click', resync);
+$('tap-beat').addEventListener('pointerdown', (e) => { e.preventDefault(); tapBeat(); }); // pointerdown: no click delay
 $('speech-toggle').addEventListener('click', () => toggleSpeech());
 for (const b of document.querySelectorAll('[data-live-mode]')) {
   b.addEventListener('click', () => setLiveMode(b.dataset.liveMode));

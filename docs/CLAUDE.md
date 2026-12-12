@@ -59,16 +59,23 @@ app/
 ```
 
 - `t` = seconds from song start, `ms` = duration, `i` = intensity 0–1.
-- kick/snare = discrete onsets (`librosa.onset.onset_detect` on filtered drums).
-- bass/vocals = RMS envelope in 50 ms frames, normalised 0–1, frames below ~0.1 dropped.
-- `drops` = auto-detected energy jumps after a build-up; may be hand-edited for the demo song.
+- kick/snare = locked to a constant-tempo beat grid fitted to the kick stem (tempo + phase search),
+  each hit snapped to the real attack (±40 ms). kick = beats where the kick stem plays;
+  snare = beats with snare body (150–400 Hz, just after the beat) AND crack (1–5 kHz) in the drum stem.
+  A plain high-pass "snare" picks up hi-hats; plain onset detection drops beats.
+- bass/vocals = sparse soft pulses on note / phrase starts (onsets), not continuous RMS frames:
+  a continuous buzz (active ~90 % of the song) drowned the beat and felt random on a phone.
+- `drops` = auto-detected energy jumps after a build-up, or hand-set (`--drops`); always snapped
+  to the nearest grid kick so the long hit lands on the beat.
 - `envelope` = onset-strength envelope of the full mix at 100 Hz, normalised; used for mic sync.
   Must be computed the SAME way in Python and JS (same frame size, same normalisation).
 
 ## Haptic engine rules (haptics.js)
 
-- Android `navigator.vibrate` is on/off only → fake intensity with PWM in 20 ms slots
-  (on-time ≈ `i * 20` ms, min 4 ms).
+- Android `navigator.vibrate` is on/off only → fake intensity with PWM: on-time ≈ `i * slot`.
+  Strength presets (user-selectable): Fine 20 ms slot / 4 ms min, Normal 40 / 16 (default),
+  Strong 60 / 35. Real phone motors can't render 4 ms pulses.
+- Chrome truncates `vibrate()` patterns longer than 99 entries → cap and rebuild before it ends.
 - `navigator.vibrate()` replaces the previous pattern → schedule in rolling windows of ~1.5 s,
   rebuilt slightly before each window ends, based on the current song position.
 - Vibration needs a user gesture first → everything starts from the Start button.
