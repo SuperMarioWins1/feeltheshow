@@ -64,8 +64,8 @@ const PHASE_WIN = 0.07;          // s: an onset this close to the predicted beat
 const LOCK_BEATS = 3;            // confirmed beats in a row before the tracker drives the hits
 // Locked: fire this early. Predicted beats follow the onsets as the phone hears them, so they carry
 // the whole delay: mic input (Chrome reports it as the track's latency; Android is often 40–100 ms),
-// the analysis window (~20 ms), half a poll (10 ms) and the motor spin-up (~20 ms).
-const LEAD_BASE_S = 0.05;        // analysis + poll + motor
+// the analysis window (~20 ms) and the motor spin-up (~20 ms).
+const LEAD_BASE_S = 0.04;        // analysis + motor (predicted beats are scheduled to the ms, so no half poll)
 const MIC_LATENCY_S = 0.05;      // mic input delay when the browser doesn't report one
 const LEAD_S = [0.06, 0.16];     // clamp
 const PEAK_DECAY = 0.9983;       // per 20 ms frame: recent kick peak, half-life ~8 s
@@ -199,7 +199,7 @@ export class LiveHaptics {
     this.running = true;
     // First call happens inside a tap: create the context there and keep it for later cycles.
     if (!this.ctx || this.ctx.state === 'closed') {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     }
     this.ctx.resume();
     let stream;
@@ -214,7 +214,7 @@ export class LiveHaptics {
     if (!this.running) { stream.getTracks().forEach((t) => t.stop()); return; } // released meanwhile
     this.stream = stream;
     const micLat = stream.getAudioTracks()[0]?.getSettings?.().latency;
-    this.lead = Math.min(LEAD_S[1], Math.max(LEAD_S[0],
+    this.lead = this.leadOverride ?? Math.min(LEAD_S[1], Math.max(LEAD_S[0],
       LEAD_BASE_S + (typeof micLat === 'number' && micLat > 0 ? micLat : MIC_LATENCY_S)));
 
     this.source = this.ctx.createMediaStreamSource(stream);
@@ -279,6 +279,7 @@ export class LiveHaptics {
     this.running = false;
     clearInterval(this.pollTimer);
     clearInterval(this.tickTimer);
+    clearTimeout(this.beatTimer);
     this.source?.disconnect();
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = this.source = this.analyser = null;
@@ -379,6 +380,10 @@ export class LiveHaptics {
     this.stats = { db, floor: this.floor, ceil: this.ceil, level: this.level, flux: f, threshold, hits: this.hits, voiceRatio, dip, voiceMs: this.voiceMs, beat: this.beat, periodic: this.periodic, music: this.music, tempo: this.tr.P, locked: this.tr.conf >= LOCK_BEATS && this.tr.miss <= 1, vocal: this.vocalTaps || 0, lead: this.lead };
   }
 
+  _kickMs(i) {
+    return Math.round(KICK_MS[0] + (KICK_MS[1] - KICK_MS[0]) * Math.min(1, i));
+  }
+
   /** One vibration now: kick hits and vocal taps share this so they never cut each other off. */
   _tap(now, ms, layer) {
     this.hitUntil = now + ms;
@@ -421,8 +426,21 @@ export class LiveHaptics {
       tr.next += tr.P; tr.confirmed = false; tr.fired = false;
     }
     let kick = 0; // intensity of a hit to play now, 0 = none
-    if (locked && tr.next !== null && !tr.fired && t >= tr.next - this.lead && now - this.lastKick > 200) {
-      tr.fired = true; kick = tr.beatI;                       // on the predicted beat
+    // Predicted beat: if it falls before the next frame, schedule it to the millisecond instead of
+    // waiting for the frame (frames are 20 ms apart).
+    const fireAt = tr.next === null ? Infinity : tr.next - this.lead;
+    if (locked && !tr.fired && t + POLL_MS / 1000 > fireAt && now - this.lastKick > 200) {
+      tr.fired = true;
+      const i = tr.beatI, wait = Math.max(0, (fireAt - t) * 1000);
+      clearTimeout(this.beatTimer);
+      if (wait < 2) kick = i;
+      else {
+        this.beatTimer = setTimeout(() => {
+          if (!this.running) return;
+          const n = performance.now();
+          if (i >= KICK_MIN_I) { this.lastKick = n; this.hits++; this._tap(n, this._kickMs(i), 'kick'); }
+        }, wait);
+      }
     }
     if (cand && tr.P) {
       const strength = Math.min(1, fl / (0.6 * tr.peak + 1e-12));
@@ -440,7 +458,7 @@ export class LiveHaptics {
     if (kick >= KICK_MIN_I) {
       this.lastKick = now;
       this.hits++;
-      this._tap(now, Math.round(KICK_MS[0] + (KICK_MS[1] - KICK_MS[0]) * Math.min(1, kick)), 'kick');
+      this._tap(now, this._kickMs(kick), 'kick');
       return;
     }
     // Vocals: a voice-band onset that isn't a drum hit, while there is music, clear of the kicks.

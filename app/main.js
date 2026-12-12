@@ -192,6 +192,8 @@ async function openSong(id, entry = { id }) {
 
 // Live mode: no song; vibration follows the room sound from the mic, plus live captions.
 const live = new LiveHaptics(PWM);
+// ?lead=70 overrides how many ms early locked beats fire (on-site fine tuning for a given phone).
+if (num('lead')) live.leadOverride = num('lead') / 1000;
 
 function openSpeechOnly() {
   state.from = 'picker'; // Live mode lives in the Demo screen
@@ -287,7 +289,7 @@ function liveLoop() {
       `dB ${f(s.db)}  floor ${f(s.floor)}  ceil ${f(s.ceil)}  level ${f(s.level, 2)}`,
       `flux ${f(s.flux, 4)}  thr ${f(s.threshold, 4)}  dip ${f(s.dip)}dB  voice ${s.voiceMs ?? 0}ms`,
       `music ${s.music ? 'yes' : 'no'}  beat ${s.beat ? Math.round(s.beat) + 'ms' : '-'}  periodic ${f(s.periodic, 2)}`,
-      `pwm slot ${PWM.slotMs} minon ${PWM.minOnMs}`,
+      `pwm slot ${PWM.slotMs} minon ${PWM.minOnMs}  lead ${Math.round((live.lead || 0) * 1000)} ms  tempo ${s.tempo ? Math.round(60 / s.tempo) : '-'} bpm ${s.locked ? 'locked' : ''}`,
       `speech ${speech.active ? speech.lang : 'off'}  results ${speech.results || 0}  err ${speech.lastError || '-'}`,
     ].join('\n');
   }
