@@ -53,7 +53,8 @@ def cut_lrc(text, start, end, title):
             before = m.group(3)           # line still on screen when the clip starts
         elif t < end:
             lines.append((t - start, m.group(3)))
-    if before is not None and before.strip() and (not lines or lines[0][0] > 0.05):
+    # Carry it over only if it would stay readable (>1 s); otherwise it just flashes.
+    if before is not None and before.strip() and (not lines or lines[0][0] > 1.0):
         lines.insert(0, (0.0, before))
     fmt = lambda t: f"[{int(t // 60):02d}:{t % 60:05.2f}]"
     return "\n".join([f"[ti:{title}]", *tags, *(fmt(t) + w for t, w in lines)]) + "\n"
