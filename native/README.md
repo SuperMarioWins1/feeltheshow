@@ -68,7 +68,8 @@ pulses. Like the iOS app it loads the live site, so pushes to main update it.
    ```sh
    sh native/build-apk.sh
    ```
-   This builds `native/feeltheshow.apk`.
+   This builds `native/feeltheshow.apk` and copies it to `download/feeltheshow.apk`, which the
+   homepage's "Android app" button serves. Commit and push that file to publish a new version.
 3. Install it on the phone, either way:
    - **Cable:** on the phone, Settings → About phone → tap Build number 7 times, then
      Settings → System → Developer options → USB debugging on. Plug it in, allow the prompt,

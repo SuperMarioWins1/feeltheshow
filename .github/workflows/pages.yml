@@ -22,12 +22,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # Site = landing page at / and the app at /app/. docs/ and pipeline/ stay out.
+      # Site = landing page at /, the app at /app/, the Android APK in /download/. docs/ and pipeline/ stay out.
       - name: Assemble site
         run: |
           mkdir _site
           cp index.html _site/
           cp -r app _site/app
+          cp -r download _site/download   # the Android app (APK), built with native/build-apk.sh
           touch _site/.nojekyll
           # Cache-bust: Pages serves files with max-age=600, so stamp each deploy's
           # script/style URLs with the commit id. Keep every import on ?v=__V__.

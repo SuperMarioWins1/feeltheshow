@@ -17,7 +17,8 @@ export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 npx cap sync android
 (cd android && ./gradlew --quiet assembleDebug)
 cp android/app/build/outputs/apk/debug/app-debug.apk feeltheshow.apk
-echo "Built native/feeltheshow.apk"
+cp feeltheshow.apk ../download/feeltheshow.apk  # the homepage's "Android app" download: commit it to publish
+echo "Built native/feeltheshow.apk (and download/feeltheshow.apk for the homepage)"
 
 ADB="$ANDROID_HOME/platform-tools/adb"
 if [ -x "$ADB" ] && "$ADB" devices | grep -q 'device$'; then
