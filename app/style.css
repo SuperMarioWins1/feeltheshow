@@ -16,7 +16,8 @@
   --bg: #f1f1ee;
   --text: #0b0c0b;
   --ink-2: #4a4e49;
-  --muted: #8a8e89;
+  --muted: #646862;
+  --line: rgba(11, 12, 11, .5);       /* control borders: ≥3:1 */
   --hair: rgba(11, 12, 11, .16);
   --rim: rgba(220, 255, 215, .9);
   --grain-op: .1;
@@ -24,9 +25,9 @@
   --warn-ink: #8a5a00;
   --sun: none;
   --moon: block;
-  --kick: var(--accent);
-  --snare: #8df089;
-  --bass: #19a714;
+  --kick: #1d9a17;  /* layer colours darkened on light for ≥3:1 */
+  --snare: #5a8a0c;
+  --bass: #0d6b08;
   --vocals: #0b0c0b;
   --drop: #0b0c0b;
   --pulse: var(--accent);
@@ -44,7 +45,8 @@
   --bg: #030403;
   --text: #e9ece8;
   --ink-2: #9ba09a;
-  --muted: #5d625c;
+  --muted: #7f847e;
+  --line: rgba(255, 255, 255, .38);
   --hair: rgba(255, 255, 255, .13);
   --grain-op: .13;
   --grain-blend: screen;
@@ -52,6 +54,9 @@
   --sun: block;
   --moon: none;
   --vocals: #e9ece8;
+  --kick: #30fd28;
+  --snare: #8df089;
+  --bass: #19a714;
   --drop: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
@@ -62,7 +67,8 @@
     --bg: #030403;
     --text: #e9ece8;
     --ink-2: #9ba09a;
-    --muted: #5d625c;
+    --muted: #7f847e;
+    --line: rgba(255, 255, 255, .38);
     --hair: rgba(255, 255, 255, .13);
     --grain-op: .13;
     --grain-blend: screen;
@@ -70,6 +76,9 @@
     --sun: block;
     --moon: none;
     --vocals: #e9ece8;
+    --kick: #30fd28;
+    --snare: #8df089;
+    --bass: #19a714;
     --drop: #ffffff;
   }
 }
@@ -116,6 +125,8 @@ body:has(#picker:not([hidden]))::before {
 
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; touch-action: manipulation; cursor: pointer; }
+
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 ::selection { background: rgba(var(--accent-rgb), .35); }
 
 .mono { font-variant-numeric: tabular-nums; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
@@ -142,7 +153,7 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 .logo-mark { width: 32px; height: 32px; flex: none; }
 a.logo { color: inherit; text-decoration: none; }
 
-.home-link, .icon-btn, .btn { border: 1px solid var(--hair); transition: border-color .25s, color .25s, background .3s, transform .4s var(--ease), box-shadow .5s var(--ease); }
+.home-link, .icon-btn, .btn { border: 1px solid var(--line); transition: border-color .25s, color .25s, background .3s, transform .4s var(--ease), box-shadow .5s var(--ease); }
 .home-link:hover, .icon-btn:hover, .btn:hover { border-color: var(--text); }
 
 .home-link {
@@ -158,7 +169,7 @@ a.logo { color: inherit; text-decoration: none; }
 
 .strength.two { grid-template-columns: 1fr 1fr; }
 .settings-gap { margin-top: 8px; }
-.settings-btn { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: none; border: 1px solid var(--hair); font-size: 14px; transition: border-color .25s, transform .4s var(--ease); }
+.settings-btn { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: none; border: 1px solid var(--line); font-size: 14px; transition: border-color .25s, transform .4s var(--ease); }
 .settings-btn:hover { border-color: var(--text); }
 .settings-btn:active { transform: scale(.94); }
 .settings-btn svg { width: 16px; height: 16px; }
@@ -246,7 +257,7 @@ a.logo { color: inherit; text-decoration: none; }
 .song small { display: block; margin-top: 2px; color: var(--ink-2); font-size: 14px; font-weight: 500; }
 .song .play {
   margin-left: auto; width: 38px; height: 38px; flex: none; border-radius: 50%;
-  border: 1px solid var(--hair);
+  border: 1px solid var(--line);
   display: grid; place-items: center; font-size: 11px; padding-left: 2px;
   transition: background .3s, color .3s, border-color .3s, box-shadow .5s var(--ease);
 }
@@ -256,7 +267,7 @@ a.logo { color: inherit; text-decoration: none; }
 .bottom { padding-top: 20px; display: grid; gap: 12px; }
 
 /* Segmented control: hairline track, ink selection */
-.strength { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 999px; border: 1px solid var(--hair); }
+.strength { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 999px; border: 1px solid var(--line); }
 .strength button {
   min-height: 40px; border-radius: 999px;
   text-transform: uppercase; letter-spacing: .12em; font-weight: 600; font-size: 12px; color: var(--ink-2);
@@ -375,7 +386,7 @@ a.logo { color: inherit; text-decoration: none; }
 .layer .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; border: 1px solid var(--c); transition: background .08s, box-shadow .08s; }
 .layer[aria-pressed="true"] .dot { background: color-mix(in srgb, var(--c) 40%, transparent); }
 .layer.hit .dot { background: var(--c); box-shadow: 0 0 12px 2px var(--c); }
-.layer[aria-pressed="false"] { opacity: .4; }
+.layer[aria-pressed="false"] .dot { opacity: .55; }
 
 /* Controls */
 .controls { display: grid; gap: 10px; }

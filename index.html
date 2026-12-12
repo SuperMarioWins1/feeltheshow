@@ -28,10 +28,15 @@
     --bg: #f1f1ee;
     --ink: #0b0c0b;
     --ink-2: #4a4e49;
-    --ink-3: #8a8e89;
+    --ink-3: #646862;
+    --line: rgba(11, 12, 11, .5);       /* control borders: ≥3:1 */
+    --kick: #1d9a17; --snare: #5a8a0c; --bass: #0d6b08; /* ≥3:1 on light */
     --hair: rgba(11, 12, 11, .16);
     --moon: 120, 124, 119;
     --pale: 70, 110, 85;
+    --song-bg: radial-gradient(circle at 68% 32%, #ffffff 0%, #eef0eb 30%, #d6dad3 66%, #bfc4bc 100%);
+    --song-shadow: inset -2px 2px 0 0 rgb(var(--laser-rgb)), inset -10px 10px 26px -12px rgba(var(--laser-rgb), .5), inset 0 0 0 1px rgba(11, 12, 11, .14), 10px -10px 50px rgba(var(--laser-rgb), .22), -20px 40px 90px rgba(11, 12, 11, .14);
+    --ring: rgba(11, 12, 11, .32);
     --grain-op: .1;
     --grain-blend: multiply;
     --sun: none;
@@ -47,10 +52,15 @@
     --bg: #030403;
     --ink: #e9ece8;
     --ink-2: #9ba09a;
-    --ink-3: #5d625c;
+    --ink-3: #7f847e;
+    --line: rgba(255, 255, 255, .38);
+    --kick: #30fd28; --snare: #8df089; --bass: #19a714;
     --hair: rgba(255, 255, 255, .13);
     --moon: 214, 217, 213;
     --pale: 225, 255, 236;
+    --song-bg: radial-gradient(circle at 70% 42%, rgba(var(--pale), 1) 0%, rgba(var(--pale), .55) 22%, rgba(var(--pale), .12) 46%, var(--bg) 70%);
+    --song-shadow: 30px -10px 120px rgba(var(--pale), .16);
+    --ring: rgba(255, 255, 255, .13);
     --grain-op: .13;
     --grain-blend: screen;
     --sun: block;
@@ -65,10 +75,15 @@
       --bg: #030403;
       --ink: #e9ece8;
       --ink-2: #9ba09a;
-      --ink-3: #5d625c;
+      --ink-3: #7f847e;
+      --line: rgba(255, 255, 255, .38);
+      --kick: #30fd28; --snare: #8df089; --bass: #19a714;
       --hair: rgba(255, 255, 255, .13);
       --moon: 214, 217, 213;
       --pale: 225, 255, 236;
+      --song-bg: radial-gradient(circle at 70% 42%, rgba(var(--pale), 1) 0%, rgba(var(--pale), .55) 22%, rgba(var(--pale), .12) 46%, var(--bg) 70%);
+      --song-shadow: 30px -10px 120px rgba(var(--pale), .16);
+      --ring: rgba(255, 255, 255, .13);
       --grain-op: .13;
       --grain-blend: screen;
       --sun: block;
@@ -87,6 +102,7 @@
   }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 6px; }
   ::selection { background: rgba(var(--accent-rgb), .35); }
   .wrap { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 0 28px; }
   .up { text-transform: uppercase; letter-spacing: .14em; }
@@ -137,7 +153,7 @@
   nav ul a { color: var(--ink-2); transition: color .2s; }
   nav ul a:hover { color: var(--ink); }
   .nav-end { display: flex; align-items: center; gap: 10px; }
-  .theme-toggle { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--hair); display: grid; place-items: center; color: var(--ink); transition: border-color .25s; }
+  .theme-toggle { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); transition: border-color .25s; }
   .theme-toggle:hover { border-color: var(--ink); }
   .theme-toggle svg { width: 16px; height: 16px; }
   .theme-toggle .i-sun { display: var(--sun); }
@@ -148,7 +164,7 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 12px;
     height: 50px; padding: 0 28px; border-radius: 999px; white-space: nowrap;
     text-transform: uppercase; letter-spacing: .18em; font-size: 11.5px; font-weight: 600;
-    border: 1px solid var(--hair); color: var(--ink);
+    border: 1px solid var(--line); color: var(--ink);
     transition: background .3s, color .3s, border-color .3s, box-shadow .5s var(--ease), transform .4s var(--ease);
   }
   .btn:hover { border-color: var(--ink); }
@@ -246,20 +262,20 @@
   .anatomy .wrap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 760px; }
   .song-body {
     position: relative; width: 640px; height: 640px; margin-left: -120px; border-radius: 50%;
-    background: radial-gradient(circle at 70% 42%, rgba(var(--pale), 1) 0%, rgba(var(--pale), .55) 22%, rgba(var(--pale), .12) 46%, var(--bg) 70%);
-    box-shadow: 30px -10px 120px rgba(var(--pale), .16);
+    background: var(--song-bg);
+    box-shadow: var(--song-shadow);
   }
-  .song-body::before { content: ""; position: absolute; inset: -8%; border-radius: 50%; border: 1px solid var(--hair); transform: rotate(calc(-12deg + var(--rot, 0deg))) scaleY(.32); }
-  .song-body::after { content: ""; position: absolute; inset: -16%; border-radius: 50%; border: 1px solid var(--hair); opacity: .6; transform: rotate(calc(-12deg - var(--rot, 0deg) * .6)) scaleY(.32); }
+  .song-body::before { content: ""; position: absolute; inset: -8%; border-radius: 50%; border: 1px solid var(--ring); transform: rotate(calc(-12deg + var(--rot, 0deg))) scaleY(.32); }
+  .song-body::after { content: ""; position: absolute; inset: -16%; border-radius: 50%; border: 1px solid var(--ring); opacity: .6; transform: rotate(calc(-12deg - var(--rot, 0deg) * .6)) scaleY(.32); }
   .callouts { margin-top: 48px; display: grid; gap: 0; border-top: 1px solid var(--hair); }
   .layer {
-    --c: var(--accent);
+    --c: var(--kick);
     display: grid; grid-template-columns: 90px 1fr auto; align-items: center; gap: 22px;
     padding: 22px 0; border-bottom: 1px solid var(--hair); text-align: left; width: 100%;
     transition: padding .5s var(--ease);
   }
-  .layer[data-layer="snare"] { --c: #8df089; }
-  .layer[data-layer="bass"] { --c: #19a714; }
+  .layer[data-layer="snare"] { --c: var(--snare); }
+  .layer[data-layer="bass"] { --c: var(--bass); }
   .layer[data-layer="vocals"] { --c: var(--ink); }
   .layer .lead { display: flex; align-items: center; gap: 6px; }
   .layer .lead i { flex: 1; height: 1px; background: var(--ink-3); transition: background .3s; }
