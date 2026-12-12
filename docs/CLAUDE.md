@@ -36,9 +36,23 @@ app/
   sync.js              tap-to-sync + mic sync
   captions.js          LRC lyrics + Web Speech API live captions
   songs/<id>/score.json, lyrics.lrc
-  stages.json          landing: what plays on each stage ({stage, song id}); tap = open + start
-.github/workflows/pages.yml   deploy app/ to GitHub Pages
+  stages.json          official lineup: the old [{stage, song}] list, or a lineup the portal exported
+  lineup.js            What's on: lineup source (share link > portal publish > stages.json) and what plays now
+organizer/             organizer portal (desktop first, no backend: localStorage)
+  portal.js            lineup editor: stages → concerts (artist, start HH:MM:SS) → set lists; publish/export
+  generator.js         haptic generator in the browser: audio file → score.json (pipeline recipe on
+                       filtered bands of the mix, no Demucs; ids "gen-…", kept in localStorage)
+  sim.js               simulator: lanes + overview, pulse, synth "hear the haptics", Android vibration
+.github/workflows/pages.yml   deploy index.html, app/, organizer/, download/ to GitHub Pages
 ```
+
+## Lineup (organizer portal → app)
+
+Published lineup (localStorage `fts-lineup`, share link `app/?lineup=<deflate+base64url>`, or `app/stages.json`):
+`{ v, event: {name, date "YYYY-MM-DD"}, stages: [{ name, concerts: [{ artist, start "HH:MM:SS",
+setlist: [{id, title, artist, bpm, duration}] }] }] }`. The app plays, per stage, the song that is on
+now (start + earlier songs' durations), joins it mid-song, and continues through the set list.
+Generated scores (`gen-…`) live in localStorage `fts-gen-scores` of the browser that made them only.
 
 ## score.json format (the contract between pipeline and app)
 

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizer portal · Feel the Show</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../app/icon.svg?v=6" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css?v=__V__">
+<script type="module" src="portal.js?v=__V__"></script>
+</head>
+<body>
+<header class="bar">
+  <a href="../" class="logo" aria-label="Feel the Show homepage">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><defs><mask id="lit"><rect width="512" height="512" fill="#fff"/><circle cx="326" cy="186" r="130" fill="#000"/></mask></defs><circle cx="296" cy="216" r="128" fill="none" stroke="currentColor" stroke-width="20"/><circle cx="296" cy="216" r="139" fill="var(--accent)" mask="url(#lit)"/><g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="24"><path d="M114 248A185 185 0 0 0 264 398"/><path d="M58 274A243 243 0 0 0 238 456" opacity=".5"/></g></svg>
+    <span>Feel the Show</span>
+  </a>
+  <span class="tag">Organizer portal</span>
+  <div class="actions">
+    <button id="import" class="btn ghost" type="button">Import</button>
+    <button id="export" class="btn ghost" type="button">Export</button>
+    <a href="../app/" class="btn ghost" target="_blank" rel="noopener">Open the app ↗</a>
+    <button id="publish" class="btn primary" type="button">Publish</button>
+  </div>
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+</header>
+
+<main class="layout">
+  <section class="lineup" aria-labelledby="lineup-title">
+    <div class="section-head">
+      <h1 id="lineup-title">Lineup</h1>
+      <p class="muted">Stages, concerts and set lists. The app's "What's on" follows this timetable: a stage plays the song that's on right now.</p>
+    </div>
+    <div class="event">
+      <label>Event<input id="event-name" type="text" placeholder="Festival name" autocomplete="off"></label>
+      <label>Date<input id="event-date" type="date"></label>
+    </div>
+    <div id="stages"></div>
+    <button id="add-stage" class="btn ghost wide" type="button">+ Add stage</button>
+    <p id="saved" class="saved muted" aria-live="polite"></p>
+  </section>
+
+  <aside class="side">
+    <section class="panel sim" aria-labelledby="sim-title">
+      <div class="panel-head">
+        <h2 id="sim-title">Simulator</h2>
+        <p class="muted">How the phone plays it. Click the overview to jump.</p>
+      </div>
+      <div class="now">
+        <div id="sim-pulse" class="pulse" aria-hidden="true"></div>
+        <div class="now-text">
+          <strong id="sim-song">Pick a song: ▶ in a set list or in Songs</strong>
+          <small id="sim-meta"></small>
+          <span class="readout"><span id="sim-time">0:00 / 0:00</span><span id="sim-layer" class="layer-tag"></span></span>
+        </div>
+      </div>
+      <canvas id="sim-lanes" class="lanes" aria-label="Haptic layers around the playhead"></canvas>
+      <canvas id="sim-overview" class="overview" aria-label="Whole song, click to jump"></canvas>
+      <div class="transport">
+        <button id="sim-prev" class="btn ghost icon" type="button" aria-label="Previous song">⏮</button>
+        <button id="sim-play" class="btn primary" type="button" disabled>▶ Play</button>
+        <button id="sim-next" class="btn ghost icon" type="button" aria-label="Next song">⏭</button>
+      </div>
+      <div class="toggles" role="group" aria-label="Layers">
+        <button class="chip" data-layer="kick" aria-pressed="true" type="button">Kick</button>
+        <button class="chip" data-layer="snare" aria-pressed="true" type="button">Snare</button>
+        <button class="chip" data-layer="bass" aria-pressed="false" type="button">Bass</button>
+        <button class="chip" data-layer="vocals" aria-pressed="false" type="button">Vocals</button>
+        <select id="sim-strength" aria-label="Vibration strength">
+          <option value="fine">Fine</option><option value="normal" selected>Normal</option><option value="strong">Strong</option>
+        </select>
+      </div>
+      <div class="checks">
+        <label><input id="sim-sound" type="checkbox" checked> Hear the haptics</label>
+        <label id="sim-vibrate-row"><input id="sim-vibrate" type="checkbox" checked> Vibrate this phone</label>
+        <label id="sim-track-row" hidden><input id="sim-track" type="checkbox" checked> Play the track</label>
+      </div>
+      <div id="sim-drops" class="drops"></div>
+      <ol id="sim-queue" class="queue"></ol>
+    </section>
+
+    <section class="panel gen" aria-labelledby="gen-title">
+      <div class="panel-head">
+        <h2 id="gen-title">Haptic generator</h2>
+        <p class="muted">Drop a track to turn it into haptics. It runs in this browser: the audio never leaves your computer.
+          A quick preview of the full pipeline (which also separates the instruments): kick and snare come out close, bass and vocals rougher.</p>
+      </div>
+      <label class="dropzone" id="gen-drop">
+        <input id="gen-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg">
+        <span><strong>Drop an audio file</strong> or click to choose (mp3, wav, m4a…)</span>
+      </label>
+      <form id="gen-form" class="gen-form" hidden>
+        <label>Title<input id="gen-title-in" type="text" required autocomplete="off"></label>
+        <label>Artist<input id="gen-artist" type="text" autocomplete="off"></label>
+        <label>BPM <small>(optional hint)</small><input id="gen-bpm" type="number" min="60" max="200" step="0.1" placeholder="auto"></label>
+        <label class="check"><input id="gen-trap" type="checkbox"> Trap / hip-hop: kicks are the 808</label>
+        <button class="btn primary" type="submit">Generate haptics</button>
+      </form>
+      <div id="gen-progress" class="progress" hidden><div class="bar"><i></i></div><span></span></div>
+      <p id="gen-result" class="result" aria-live="polite"></p>
+    </section>
+
+    <section class="panel songs" aria-labelledby="songs-title">
+      <div class="panel-head">
+        <h2 id="songs-title">Songs</h2>
+        <p class="muted">The app's songs, plus the ones you generated (kept in this browser).</p>
+      </div>
+      <ul id="song-library" class="library"></ul>
+    </section>
+  </aside>
+</main>
+
+<dialog id="publish-dialog" class="dialog" aria-labelledby="publish-title">
+  <form method="dialog">
+    <h2 id="publish-title">Published</h2>
+    <p>The app in <strong>this browser</strong> now shows your lineup. <a href="../app/" target="_blank" rel="noopener">Open the app ↗</a></p>
+    <div id="share-block">
+      <h3>On a phone</h3>
+      <p class="muted">Open this link on the phone (send it, or type it): the app saves the lineup there.</p>
+      <div class="share"><input id="share-link" type="text" readonly><button id="share-copy" class="btn ghost" type="button">Copy</button></div>
+      <p id="share-own" class="warn" hidden>Songs you generated only exist in this browser, so the link leaves them out.</p>
+    </div>
+    <h3>For everyone</h3>
+    <p class="muted">Download <code>stages.json</code> and commit it to <code>app/</code> to make this the official lineup on the website.
+      <span id="official-own" class="warn" hidden>Generated songs can't be part of it: add them through the pipeline first.</span></p>
+    <div class="dialog-actions">
+      <button id="download-stages" class="btn ghost" type="button">Download stages.json</button>
+      <button class="btn primary" value="close">Done</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

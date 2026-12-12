@@ -22,17 +22,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # Site = landing page at /, the app at /app/, the Android APK in /download/. docs/ and pipeline/ stay out.
+      # Site = landing page at /, the app at /app/, the organizer portal at /organizer/, app downloads in /download/. docs/ and pipeline/ stay out.
       - name: Assemble site
         run: |
           mkdir _site
           cp index.html _site/
           cp -r app _site/app
           cp -r download _site/download   # the Android app (APK), built with native/build-apk.sh
+          cp -r organizer _site/organizer # organizer portal: lineup, haptic generator, simulator
           touch _site/.nojekyll
           # Cache-bust: Pages serves files with max-age=600, so stamp each deploy's
           # script/style URLs with the commit id. Keep every import on ?v=__V__.
-          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/app/index.html _site/app/*.js
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/app/index.html _site/app/*.js _site/organizer/index.html _site/organizer/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

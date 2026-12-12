@@ -1,5 +1,6 @@
 import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS, STRENGTHS, samplePattern, sampleLayers, capPattern } from './haptics.js?v=__V__';
 import { isIOSApp, isNativeApp, nativeHaptics } from './native.js?v=__V__';
+import { loadLineup, nowPlaying, hhmm, localScore, clearCustomLineup } from './lineup.js?v=__V__';
 import { TapSync, NUDGE_S } from './sync.js?v=__V__';
 import { parseLRC, Lyrics, LiveSpeech } from './captions.js?v=__V__';
 import { LiveHaptics } from './live.js?v=__V__';
@@ -49,39 +50,55 @@ function show(screen) {
   window.scrollTo(0, 0);
 }
 
-/** Landing: what's playing on each stage (app/stages.json). Tapping a stage starts right away. */
+/**
+ * Landing: what's playing on each stage, from the lineup (lineup.js: organizer portal or app/stages.json).
+ * Tapping a stage starts right away, mid-song if a concert is live, and carries on through its set list.
+ */
 async function loadStages(songs) {
   const list = $('stage-list');
   try {
-    const stages = await (await fetch('stages.json', { cache: 'no-cache' })).json();
-    list.innerHTML = '';
-    for (const st of stages) {
-      const song = songs.find((s) => s.id === st.song);
-      if (!song) continue;
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.className = 'song stage-row';
-      btn.type = 'button';
-      btn.innerHTML = `<span><em></em><strong></strong><small></small></span><span class="play" aria-hidden="true">▶</span>`;
-      btn.querySelector('em').textContent = st.stage;
-      btn.querySelector('strong').textContent = song.title;
-      btn.querySelector('small').textContent = [song.artist, song.bpm && `${song.bpm} BPM`].filter(Boolean).join(' · ');
-      btn.setAttribute('aria-label', `${st.stage}: ${song.title} by ${song.artist}. Opens and starts vibrating.`);
-      btn.addEventListener('click', () => openStage(song));
-      li.append(btn);
-      list.append(li);
-    }
+    const { lineup, custom } = await loadLineup(songs);
+    state.lineup = lineup;
+    $('lineup-note').hidden = !custom;
+    renderStages();
   } catch (err) {
     list.innerHTML = '<li class="warning">Could not load the stages.</li>';
     console.error(err);
   }
 }
 
+function renderStages() {
+  const list = $('stage-list');
+  list.innerHTML = '';
+  for (const row of nowPlaying(state.lineup)) {
+    const { song } = row;
+    const when = {
+      live: `Live now · ${row.position}`,
+      next: row.starts ? `Starts ${hhmm(row.starts)}` : 'Up next',
+      ended: 'Ended · replay',
+      open: '',
+    }[row.status];
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'song stage-row';
+    btn.type = 'button';
+    btn.innerHTML = `<span><em></em><strong></strong><small></small></span><span class="play" aria-hidden="true">▶</span>`;
+    btn.querySelector('em').textContent = row.stage;
+    btn.querySelector('strong').textContent = song.title;
+    btn.querySelector('small').textContent = [row.artist || song.artist, when, song.bpm && `${Math.round(song.bpm)} BPM`].filter(Boolean).join(' · ');
+    btn.setAttribute('aria-label', `${row.stage}: ${song.title} by ${row.artist || song.artist}${when ? `, ${when}` : ''}. Opens and starts vibrating.`);
+    btn.addEventListener('click', () => openStage(row));
+    li.append(btn);
+    list.append(li);
+  }
+}
+
 /** Opening a stage skips the START button: this tap already unlocks vibration. */
-async function openStage(song) {
+async function openStage(row) {
   state.from = 'stages';
-  await openSong(song.id, song);
-  start();
+  state.queue = [...row.queue];
+  await openSong(row.song.id, row.song);
+  start(row.status === 'live' ? row.offset : 0);
 }
 
 async function loadSongList() {
@@ -99,7 +116,7 @@ async function loadSongList() {
       btn.innerHTML = `<span><strong></strong><small></small></span><span class="play" aria-hidden="true">▶</span>`;
       btn.querySelector('strong').textContent = song.title;
       btn.querySelector('small').textContent = [song.artist, song.bpm && `${song.bpm} BPM`].filter(Boolean).join(' · ');
-      btn.addEventListener('click', () => { state.from = 'picker'; openSong(song.id, song); });
+      btn.addEventListener('click', () => { state.from = 'picker'; state.queue = []; openSong(song.id, song); });
       li.append(btn);
       list.append(li);
     }
@@ -111,11 +128,13 @@ async function loadSongList() {
 
 async function openSong(id, entry = { id }) {
   state.entry = entry;
-  const scoreRes = await fetch(`songs/${id}/score.json`, { cache: 'no-cache' });
-  state.score = prepareScore(await scoreRes.json());
+  // "gen-…": made with the organizer portal's haptic generator, saved in this browser. No lyrics.
+  const own = id.startsWith('gen-') ? localScore(id) : null;
+  const raw = own || await (await fetch(`songs/${id}/score.json`, { cache: 'no-cache' })).json();
+  state.score = prepareScore(raw);
   try {
-    const lrcRes = await fetch(`songs/${id}/lyrics.lrc`, { cache: 'no-cache' });
-    state.lyrics = new Lyrics(lrcRes.ok ? parseLRC(await lrcRes.text()) : []);
+    const lrcRes = own ? null : await fetch(`songs/${id}/lyrics.lrc`, { cache: 'no-cache' });
+    state.lyrics = new Lyrics(lrcRes?.ok ? parseLRC(await lrcRes.text()) : []);
   } catch {
     state.lyrics = new Lyrics();
   }
@@ -249,9 +268,9 @@ function setPlaying(playing) {
 
 // ---------- Playback ----------
 
-function start() {
+function start(at = 0) {
   // Runs inside the tap handler: the user gesture unlocks vibration.
-  state.sync.start(0);
+  state.sync.start(at);
   state.engine.start();
   setPlaying(true);
   loop();
@@ -294,7 +313,10 @@ function loop() {
   const pos = state.sync.position();
   const { score } = state;
   if (pos > score.duration + 1) {
-    stop({ finished: true });
+    const next = state.queue?.shift();
+    stop({ finished: !next });
+    // A stage's set list carries on: the next song starts on its own (vibration is already unlocked).
+    if (next) openSong(next.id, next).then(() => start(0));
     return;
   }
   const { i, layer } = intensityAt(score, pos, state.enabled);
@@ -488,6 +510,13 @@ const settings = $('settings');
 for (const btn of document.querySelectorAll('[data-settings-open]')) btn.addEventListener('click', () => settings.showModal());
 $('open-demo').addEventListener('click', () => show('picker'));
 $('picker-back').addEventListener('click', () => show('stages'));
+$('lineup-clear').addEventListener('click', async () => {
+  clearCustomLineup();
+  const songs = await (await fetch('songs/index.json', { cache: 'no-cache' })).json();
+  loadStages(songs);
+});
+// "Live now" moves on with the clock.
+setInterval(() => { if (!$('stages').hidden && state.lineup) renderStages(); }, 30000);
 $('settings-close').addEventListener('click', () => settings.close());
 settings.addEventListener('click', (e) => { // tap on the dimmed backdrop, outside the panel
   const r = settings.getBoundingClientRect();
