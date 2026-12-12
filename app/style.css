@@ -134,7 +134,7 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 /* Header */
 .top { display: flex; align-items: center; gap: 10px; min-height: var(--tap); }
 .logo { display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .24em; font-size: 12px; font-weight: 500; white-space: nowrap; }
-.logo-mark { width: 28px; height: 28px; flex: none; border-radius: 8px; }
+.logo-mark { width: 32px; height: 32px; flex: none; }
 a.logo { color: inherit; text-decoration: none; }
 
 .home-link, .theme-toggle, .icon-btn, .btn { border: 1px solid var(--hair); transition: border-color .25s, color .25s, background .3s, transform .4s var(--ease), box-shadow .5s var(--ease); }

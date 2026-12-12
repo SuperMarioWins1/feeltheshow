@@ -11,7 +11,7 @@
 </script>
 <title>Feel the Show — Live music you can feel</title>
 <meta name="description" content="Feel the Show turns any phone into a haptic concert device for deaf and hard-of-hearing fans. AI haptics and live captions, in sync with the show.">
-<link rel="icon" href="app/icon.svg?v=4" type="image/svg+xml">
+<link rel="icon" href="app/icon.svg?v=6" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300..700&display=swap" rel="stylesheet">
@@ -119,7 +119,7 @@
   nav.solid::before { opacity: 1; }
   nav .wrap { max-width: none; height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .wordmark { display: inline-flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .28em; font-size: 12px; font-weight: 500; white-space: nowrap; }
-  .wordmark img { width: 26px; height: 26px; border-radius: 7px; }
+  .wordmark .mark { width: 30px; height: 30px; flex: none; }
   nav ul { display: flex; gap: 34px; list-style: none; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 500; }
   nav ul a { color: var(--ink-2); transition: color .2s; }
   nav ul a:hover { color: var(--ink); }
@@ -341,7 +341,7 @@
 <nav>
   <div class="wrap">
     <a href="#" class="wordmark" aria-label="Feel the Show">
-      <img src="app/icon.svg?v=4" alt="" width="26" height="26">
+      <svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><defs><mask id="fts-lit-a"><rect width="512" height="512" fill="#fff"/><circle cx="326" cy="186" r="130" fill="#000"/></mask></defs><circle cx="296" cy="216" r="128" fill="none" stroke="currentColor" stroke-width="20"/><circle cx="296" cy="216" r="139" fill="var(--accent)" mask="url(#fts-lit-a)"/><g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="24"><path d="M114 248A185 185 0 0 0 264 398"/><path d="M58 274A243 243 0 0 0 238 456" opacity=".5"/></g></svg>
       <span>Feel the Show</span>
     </a>
     <ul>
@@ -505,7 +505,7 @@
 
 <footer>
   <div class="wrap">
-    <a href="#" class="wordmark"><img src="app/icon.svg?v=4" alt="" width="26" height="26"><span>Feel the Show</span></a>
+    <a href="#" class="wordmark"><svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><defs><mask id="fts-lit-b"><rect width="512" height="512" fill="#fff"/><circle cx="326" cy="186" r="130" fill="#000"/></mask></defs><circle cx="296" cy="216" r="128" fill="none" stroke="currentColor" stroke-width="20"/><circle cx="296" cy="216" r="139" fill="var(--accent)" mask="url(#fts-lit-b)"/><g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="24"><path d="M114 248A185 185 0 0 0 264 398"/><path d="M58 274A243 243 0 0 0 238 456" opacity=".5"/></g></svg><span>Feel the Show</span></a>
   </div>
 </footer>
 

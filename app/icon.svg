@@ -1,6 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Feel the Show: a beat (dot) and the vibration it sends out (one arc each side). -->
-  <rect width="512" height="512" rx="116" fill="#30fd28"/>
-  <circle cx="256" cy="256" r="44" fill="#0a120a"/>
-  <path d="M168 168a124 124 0 0 0 0 176M344 168a124 124 0 0 1 0 176" fill="none" stroke="#0a120a" stroke-width="30" stroke-linecap="round"/>
+  <!-- Feel the Show: a body lit on its lower-left rim, sending out two waves (the vibration).
+       No tile: transparent, the outline follows the colour scheme. -->
+  <style>.o{stroke:#0b0c0b}@media (prefers-color-scheme:dark){.o{stroke:#e9ece8}}</style>
+  <defs>
+    <mask id="lit">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="326" cy="186" r="130" fill="#000"/>
+    </mask>
+  </defs>
+  <circle class="o" cx="296" cy="216" r="128" fill="none" stroke-width="20"/>
+  <circle cx="296" cy="216" r="139" fill="#30fd28" mask="url(#lit)"/>
+  <g fill="none" stroke="#30fd28" stroke-linecap="round">
+    <path d="M114 248A185 185 0 0 0 264 398" stroke-width="24"/>
+    <path d="M58 274A243 243 0 0 0 238 456" stroke-width="24" opacity=".5"/>
+  </g>
 </svg>
