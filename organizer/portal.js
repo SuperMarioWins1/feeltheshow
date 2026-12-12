@@ -17,7 +17,6 @@ const state = {
   songs: new Map(),  // id → {id, title, artist, bpm, duration, own}
   scores: new Map(), // id → score.json
   audio: new Map(),  // id → object URL of the dropped file (this session only)
-  libraryOrder: [],
 };
 
 // ---------- storage ----------
@@ -31,7 +30,7 @@ function saveOwn(own) {
     localStorage.setItem(GEN_KEY, JSON.stringify(own));
     return true;
   } catch {
-    alert('This browser is out of space for generated songs. Delete some in Songs.');
+    alert('This browser is out of space for generated songs.');
     return false;
   }
 }
@@ -171,7 +170,6 @@ async function loadSongs() {
       state.songs.set(s.id, { id: s.id, title: s.title, artist: s.artist, bpm: s.bpm, duration: score.duration, own: false });
     } catch { /* skip a broken song */ }
   }));
-  state.libraryOrder = index.map((s) => s.id).filter((id) => state.songs.has(id));
   for (const [id, score] of Object.entries(loadOwn())) addOwnSong(id, score);
 }
 
@@ -267,7 +265,7 @@ function renderConcert(stage, c, k) {
       el('span', { class: 'n', text: String(n + 1) }),
       el('span', { class: 'title' },
         el('strong', { text: song ? song.title : 'Missing song' }),
-        el('small', { class: 'muted', text: song ? [song.artist, song.bpm && `${Math.round(song.bpm)} BPM`, fmt(shownLength(song)), song.own && 'generated'].filter(Boolean).join(' · ') : 'Deleted from Songs' })),
+        el('small', { class: 'muted', text: song ? [song.artist, song.bpm && `${Math.round(song.bpm)} BPM`, fmt(shownLength(song)), song.own && 'generated'].filter(Boolean).join(' · ') : 'No longer available' })),
       el('span', { class: 'row-actions' },
         song && el('button', { class: 'icon-btn', type: 'button', text: '▶', 'aria-label': `Simulate ${song.title}`,
           onclick: () => simulate(c.setlist.filter(playable), c.setlist.slice(0, n).filter(playable).length, `${c.artist || 'Concert'} on ${stage.name}`) }),
@@ -310,31 +308,6 @@ function renderConcert(stage, c, k) {
     add);
 }
 
-// ---------- songs panel ----------
-
-function renderLibrary() {
-  const ul = $('song-library');
-  ul.innerHTML = '';
-  const ids = [...state.libraryOrder, ...[...state.songs.values()].filter((s) => s.own).map((s) => s.id)];
-  for (const id of ids) {
-    const s = state.songs.get(id);
-    ul.append(el('li', {},
-      el('span', { class: 'title' },
-        el('strong', { text: s.title }),
-        el('small', { class: 'muted', text: [s.artist, s.bpm && `${Math.round(s.bpm)} BPM`, fmt(shownLength(s)), s.own ? 'generated here' : 'pipeline'].filter(Boolean).join(' · ') })),
-      el('span', { class: 'row-actions' },
-        el('button', { class: 'icon-btn', type: 'button', text: '▶', 'aria-label': `Simulate ${s.title}`, onclick: () => simulate([id], 0, 'Songs') }),
-        s.own && el('button', { class: 'icon-btn', type: 'button', text: '✕', 'aria-label': `Delete ${s.title}`,
-          onclick: () => {
-            if (!confirm(`Delete "${s.title}"? It is also removed from set lists.`)) return;
-            const own = loadOwn(); delete own[id]; saveOwn(own);
-            state.songs.delete(id); state.scores.delete(id);
-            for (const st of state.draft.stages) for (const c of st.concerts) c.setlist = c.setlist.filter((x) => x !== id);
-            save(); renderLineup(); renderLibrary();
-          } }))));
-  }
-}
-
 // ---------- simulator ----------
 
 const sim = new Simulator({ lanes: $('sim-lanes'), overview: $('sim-overview'), onChange: renderSim });
@@ -354,7 +327,7 @@ function renderSim() {
   $('sim-play').textContent = sim.playing ? '❚❚ Pause' : '▶ Play';
   $('sim-prev').disabled = !s;
   $('sim-next').disabled = !s || sim.index >= sim.queue.length - 1;
-  $('sim-song').textContent = s ? s.title : 'Pick a song: ▶ in a set list or in Songs';
+  $('sim-song').textContent = s ? s.title : 'Pick a song: ▶ in a set list';
   $('sim-meta').textContent = s ? [s.artist, s.bpm && `${Math.round(s.bpm)} BPM`, s.own ? 'generated here' : !s.demo && 'from the pipeline'].filter(Boolean).join(' · ') : '';
   $('sim-track-row').hidden = !sim.hasTrack;
   renderDrops();
@@ -488,11 +461,10 @@ $('gen-form').addEventListener('submit', async (e) => {
     addOwnSong(id, score);
     state.audio.set(id, URL.createObjectURL(pendingFile));
     const L = score.layers;
-    $('gen-result').textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s: ${score.bpm} BPM · ${L.kick.length} kicks · ${L.snare.length} snares · ${L.bass.length} bass · ${L.vocals.length} vocal pulses · ${score.drops.length} drop${score.drops.length === 1 ? '' : 's'}. Added to Songs.`;
+    $('gen-result').textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s: ${score.bpm} BPM · ${L.kick.length} kicks · ${L.snare.length} snares · ${L.bass.length} bass · ${L.vocals.length} vocal pulses · ${score.drops.length} drop${score.drops.length === 1 ? '' : 's'}. Add it to a set with + Add a song… (under Generated).`;
     form.hidden = true;
     pendingFile = null;
     $('gen-file').value = '';
-    renderLibrary();
     renderLineup();
     queueLabel = 'Generated';
     sim.load([songEntry(id)], 0);
@@ -587,7 +559,7 @@ $('import-file').addEventListener('change', async (e) => {
     saveOwn(own);
     for (const [id, score] of Object.entries(data.generated || {})) addOwnSong(id, score);
     state.draft = data.draft;
-    save(); renderLineup(); renderLibrary();
+    save(); renderLineup();
   } catch (err) {
     alert(`Could not import ${file.name}: ${err.message}`);
   }
@@ -602,7 +574,6 @@ $('import-file').addEventListener('change', async (e) => {
   if (!state.draft?.stages) state.draft = await defaultDraft();
   if (seedDemoSets(state.draft)) save();
   renderLineup();
-  renderLibrary();
   renderSim();
   frame();
 })();
