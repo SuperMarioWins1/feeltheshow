@@ -2,6 +2,7 @@ import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS, STRENGTH
 import { TapSync, NUDGE_S, beatCorrection } from './sync.js?v=__V__';
 import { parseLRC, Lyrics, LiveSpeech } from './captions.js?v=__V__';
 import { LiveHaptics } from './live.js?v=__V__';
+import { loadSavedAudio, saveAudio, synthBeat, AudioClock } from './audio.js?v=__V__';
 
 const $ = (id) => document.getElementById(id);
 const PARAMS = new URLSearchParams(location.search);
@@ -62,7 +63,7 @@ async function loadSongList() {
       btn.innerHTML = `<span><strong></strong><small></small></span><span class="play" aria-hidden="true">▶</span>`;
       btn.querySelector('strong').textContent = song.title;
       btn.querySelector('small').textContent = song.artist || '';
-      btn.addEventListener('click', () => openSong(song.id));
+      btn.addEventListener('click', () => openSong(song.id, song));
       li.append(btn);
       list.append(li);
     }
@@ -72,7 +73,8 @@ async function loadSongList() {
   }
 }
 
-async function openSong(id) {
+async function openSong(id, entry = { id }) {
+  state.entry = entry;
   const scoreRes = await fetch(`songs/${id}/score.json`, { cache: 'no-cache' });
   state.score = prepareScore(await scoreRes.json());
   try {
@@ -85,6 +87,7 @@ async function openSong(id) {
   state.engine = new HapticEngine(state.score, () => state.sync.position(), state.enabled, PWM);
   $('song-title').textContent = state.score.title;
   setPlaying(false);
+  refreshAudioLine();
   renderTime(0);
   renderCaptions();
   show('player');
@@ -209,6 +212,7 @@ function setPlaying(playing) {
 
 function start() {
   // Runs inside the tap handler: the user gesture unlocks vibration.
+  state.sync = tapClock;
   beatTaps = [];
   $('sync-hint').textContent = 'Tap the big button on 4 kicks in a row. Fine-tune with ±100 ms.';
   state.sync.start(0);
@@ -243,6 +247,82 @@ function leavePlayer() {
 function nudge(seconds) {
   state.sync.nudge(seconds);
   state.engine?.refresh();
+}
+
+// ---------- Demo: play the song on this phone ----------
+// Vibrations follow the audio clock, so sync is exact. Copyrighted audio is never hosted: the user
+// picks the file on their phone once (remembered there). Synthetic songs get a generated beat.
+
+const tapClock = state.sync;
+
+async function refreshAudioLine() {
+  const entry = state.entry || {};
+  const status = $('audio-status');
+  $('pick-audio').hidden = true;
+  if (entry.audio === 'synth') { status.textContent = 'Built-in beat, no file needed'; return; }
+  const saved = await loadSavedAudio(entry.id);
+  status.textContent = saved ? `Using ${saved.name || 'saved file'}` : `Pick the song's audio file once (e.g. ${entry.id}.mp3)`;
+  $('pick-audio').hidden = !saved;
+}
+
+function audioCtx() {
+  if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  state.audioCtx.resume(); // inside the tap: unlocks playback
+  return state.audioCtx;
+}
+
+async function playWithSound() {
+  const ctx = audioCtx();
+  const entry = state.entry || {};
+  $('audio-status').textContent = 'Loading…';
+  try {
+    if (entry.audio === 'synth') return beginAudio(await synthBeat(state.score));
+    const saved = await loadSavedAudio(entry.id);
+    if (!saved) { $('audio-file').click(); refreshAudioLine(); return; } // still within the tap's activation window
+    beginAudio(await ctx.decodeAudioData(await saved.arrayBuffer()));
+  } catch (err) {
+    console.warn(err);
+    $('audio-status').textContent = 'Could not play that file. Pick another one.';
+    $('pick-audio').hidden = false;
+  }
+}
+
+async function onAudioPicked(file) {
+  if (!file) return;
+  $('audio-status').textContent = 'Loading…';
+  try {
+    const buffer = await audioCtx().decodeAudioData(await file.arrayBuffer());
+    if (!checkDuration(buffer)) return;
+    await saveAudio(state.entry.id, file);
+    refreshAudioLine();
+    beginAudio(buffer);
+  } catch (err) {
+    console.warn(err);
+    $('audio-status').textContent = 'That file could not be read. Pick an mp3.';
+    $('pick-audio').hidden = false;
+  }
+}
+
+/** The file must be the same recording the score was made from (e.g. the 30 s clip, not the full song). */
+function checkDuration(buffer) {
+  const want = state.score.duration;
+  if (Math.abs(buffer.duration - want) <= 2) return true;
+  $('audio-status').textContent = `That file is ${Math.round(buffer.duration)} s, this song needs the ${Math.round(want)} s one.`;
+  $('pick-audio').hidden = false;
+  return false;
+}
+
+function beginAudio(buffer) {
+  if (!checkDuration(buffer)) return;
+  const clock = new AudioClock(audioCtx(), buffer);
+  state.sync = clock;
+  beatTaps = [];
+  $('sync-hint').textContent = 'Playing with sound: vibrations follow the audio. Fine-tune with ±100 ms.';
+  clock.start(0);
+  state.engine.start();
+  setPlaying(true);
+  loop();
+  requestWakeLock();
 }
 
 // "Tap the beat": taps along with the kick line the vibrations up with the music.
@@ -440,6 +520,9 @@ $('back').addEventListener('click', leavePlayer);
 $('nudge-minus').addEventListener('click', () => nudge(-NUDGE_S));
 $('nudge-plus').addEventListener('click', () => nudge(NUDGE_S));
 $('resync').addEventListener('click', resync);
+$('play-audio').addEventListener('click', playWithSound);
+$('pick-audio').addEventListener('click', () => $('audio-file').click());
+$('audio-file').addEventListener('change', (e) => { onAudioPicked(e.target.files[0]); e.target.value = ''; });
 $('tap-beat').addEventListener('pointerdown', (e) => { e.preventDefault(); tapBeat(); }); // pointerdown: no click delay
 $('speech-toggle').addEventListener('click', () => toggleSpeech());
 for (const b of document.querySelectorAll('[data-live-mode]')) {

@@ -7,6 +7,7 @@
   {
     "id": "demo-beat",
     "title": "Demo beat",
+    "audio": "synth",
     "artist": "Synthetic test score · 126 BPM"
   }
 ]
