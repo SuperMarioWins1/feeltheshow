@@ -2,6 +2,9 @@
   "appId": "com.feeltheshow.app",
   "appName": "Feel the Show",
   "webDir": "../app",
+  "server": {
+    "url": "https://supermariowins1.github.io/feeltheshow/app/"
+  },
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#030403"

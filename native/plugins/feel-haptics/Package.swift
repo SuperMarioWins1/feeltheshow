@@ -8,12 +8,12 @@ let package = Package(
         .library(name: "FeelHaptics", targets: ["FeelHapticsPlugin"])
     ],
     dependencies: [
-        .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0")
+        .package(name: "capacitor-ios", path: "../../ios/App/CapApp-SPM/symlinks/capacitor-ios")
     ],
     targets: [
         .target(
             name: "FeelHapticsPlugin",
-            dependencies: [.product(name: "Capacitor", package: "capacitor")],
+            dependencies: [.product(name: "Capacitor", package: "capacitor-ios")],
             path: "ios/Sources/FeelHapticsPlugin")
     ]
 )

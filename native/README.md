@@ -35,10 +35,13 @@ Sharing it with other people (TestFlight) needs the paid Apple Developer Program
 
 ## After changing the app
 
-```sh
-sh native/sync-ios.sh
-```
-Then press Run in Xcode. Change the plugin's Swift code and you only need Run.
+The app loads the live site (`server.url` in `capacitor.config.json`:
+https://supermariowins1.github.io/feeltheshow/app/), so a push to main reaches the iPhone the
+next time the app opens, once the Pages deploy finishes (about a minute; give it a few more
+minutes for caches). It needs internet to open.
+
+Only these still need `sh native/sync-ios.sh` and Run in Xcode: changes to the Swift plugin or to
+`capacitor.config.json`. To bundle the app offline instead, remove the `server` block and sync.
 
 ## Notes
 
