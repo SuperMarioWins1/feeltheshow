@@ -115,7 +115,8 @@ function openSpeechOnly() {
 // the mic to captions (double-tap cue); after ~4 s without new words, take it back.
 
 const CAPTION_IDLE_MS = 4000;    // no new words for this long → back to vibration
-const CAPTION_MAX_MS = 15000;    // re-check for music at least this often (captions can't hear the beat)
+const CAPTION_MAX_MS = 10000;    // re-check for music at least this often (captions can't hear the beat;
+                                 // sung lyrics keep them busy). Each re-check costs ~3–4 s of captions.
 const live_ = { mode: 'auto', state: null, since: 0 };
 
 function savedLiveMode() {
@@ -185,6 +186,7 @@ function liveLoop() {
       `mode ${live_.mode}  state ${live_.state} ${((now - live_.since) / 1000).toFixed(1)}s  mic ${live.analyser ? 'on' : 'off'}  hits ${s.hits ?? 0}`,
       `dB ${f(s.db)}  floor ${f(s.floor)}  ceil ${f(s.ceil)}  level ${f(s.level, 2)}`,
       `flux ${f(s.flux, 4)}  thr ${f(s.threshold, 4)}  dip ${f(s.dip)}dB  voice ${s.voiceMs ?? 0}ms`,
+      `music ${s.music ? 'yes' : 'no'}  beat ${s.beat ? Math.round(s.beat) + 'ms' : '-'}  periodic ${f(s.periodic, 2)}`,
       `pwm slot ${PWM.slotMs} minon ${PWM.minOnMs}`,
       `speech ${speech.active ? speech.lang : 'off'}  results ${speech.results || 0}  err ${speech.lastError || '-'}`,
     ].join('\n');

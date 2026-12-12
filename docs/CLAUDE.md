@@ -104,6 +104,10 @@ app/
 
 - Synced lyrics from `lyrics.lrc`, driven by the same song position.
 - Live speech between songs: Chrome Web Speech API (`webkitSpeechRecognition`), continuous, interim results.
+- Live mode (auto): mic → kick hits + "music" detection (evenly spaced hits OR periodic onsets,
+  see `app/live.js`); no music + speech-like loudness dips → hand the mic to captions. Never trust a
+  frequency-band ratio to tell voice from music. Tune with real songs through a 120 Hz high-pass
+  (phone mic), not synthetic beats: the kick is usually quieter than vocals and synths there.
 
 ## Build order (test each step on a real Android phone before moving on)
 
