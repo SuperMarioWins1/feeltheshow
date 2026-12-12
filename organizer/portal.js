@@ -68,6 +68,58 @@ async function defaultDraft() {
 
 // ---------- songs ----------
 
+// Demo-only set list entries around the real songs, so the configured concerts look like full sets.
+// UI only: no score, so no ▶, skipped by "Simulate set" and left out when publishing.
+// "ID" = an unreleased track, as set lists write it.
+const DEMO_SETS = {
+  'up-chorus': {
+    before: [['Intro', 'INNA', 75], ['Hot', 'INNA', 220, 128], ['Amazing', 'INNA', 210, 128]],
+    after: [['Sun Is Up', 'INNA', 195, 128], ['Déjà Vu', 'INNA', 200, 128], ['Flashbacks', 'INNA', 176, 120]],
+  },
+  'addicted-chorus': {
+    before: [['Intro', 'SICKOTOY', 60], ['ID', 'SICKOTOY', 205, 124]],
+    after: [['You Don\'t Love Me', 'SICKOTOY & Roxen', 168, 124], ['ID', 'SICKOTOY', 190, 122], ['Outro', 'SICKOTOY', 90]],
+  },
+  'femei-in-parlament-chorus': {
+    before: [['Intro', 'Erika Isac', 70], ['ID', 'Erika Isac', 185, 95]],
+    after: [['ID', 'Erika Isac', 200, 100], ['ID', 'Erika Isac', 175, 92], ['Outro', 'Erika Isac', 80]],
+  },
+};
+const DEMO_SEEDED = 'fts-organizer-demo-sets';
+
+function registerDemoSongs() {
+  for (const [anchor, parts] of Object.entries(DEMO_SETS)) {
+    for (const side of ['before', 'after']) {
+      parts[side].forEach(([title, artist, duration, bpm], k) => {
+        const id = `demo-${anchor}-${side}-${k}`;
+        state.songs.set(id, { id, title, artist, duration, bpm, own: false, demo: true });
+      });
+    }
+  }
+}
+
+/** The demo set around a real song: [...before, anchor, ...after] ids. */
+const demoSet = (anchor) => [
+  ...DEMO_SETS[anchor].before.map((_, k) => `demo-${anchor}-before-${k}`),
+  anchor,
+  ...DEMO_SETS[anchor].after.map((_, k) => `demo-${anchor}-after-${k}`),
+];
+
+/** Once per browser: concerts that play just one of the demo songs get the full demo set. */
+function seedDemoSets(draft) {
+  if (localStorage.getItem(DEMO_SEEDED)) return false;
+  localStorage.setItem(DEMO_SEEDED, '1');
+  let changed = false;
+  for (const st of draft.stages) {
+    for (const c of st.concerts) {
+      if (c.setlist.length === 1 && DEMO_SETS[c.setlist[0]]) { c.setlist = demoSet(c.setlist[0]); changed = true; }
+    }
+  }
+  return changed;
+}
+
+const playable = (id) => state.scores.has(id);
+
 async function loadSongs() {
   const index = await (await fetch('../app/songs/index.json', { cache: 'no-cache' })).json();
   await Promise.all(index.map(async (s) => {
@@ -92,7 +144,7 @@ const durationOf = (setlist) => setlist.reduce((a, id) => a + (state.songs.get(i
 function fmtLong(s) {
   s = Math.round(s);
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-  return h ? `${h} h ${pad(m)} min` : `${m}:${pad(s % 60)}`;
+  return h ? `${h} h ${pad(m)} min` : m ? `${m} min` : `${s} s`;
 }
 
 /** "20:00 – 20:12" (or "") from a start "HH:MM[:SS]" and a length in seconds. */
@@ -169,14 +221,15 @@ function renderConcert(stage, c, k) {
   c.setlist.forEach((id, n) => {
     const song = state.songs.get(id);
     const move = (dir) => { const j = n + dir; [c.setlist[n], c.setlist[j]] = [c.setlist[j], c.setlist[n]]; save(); renderLineup(); };
-    list.append(el('li', { class: song ? '' : 'missing' },
+    list.append(el('li', { class: song ? (song.demo ? 'demo' : '') : 'missing' },
       el('span', { class: 'n', text: String(n + 1) }),
       el('span', { class: 'title' },
         el('strong', { text: song ? song.title : 'Missing song' }),
-        el('small', { class: 'muted', text: song ? [song.artist, song.bpm && `${Math.round(song.bpm)} BPM`, fmt(song.duration), song.own && 'generated'].filter(Boolean).join(' · ') : 'Deleted from Songs' })),
+        el('small', { class: 'muted', text: song ? [song.artist, song.bpm && `${Math.round(song.bpm)} BPM`, fmt(song.duration), song.own && 'generated', song.demo && 'demo'].filter(Boolean).join(' · ') : 'Deleted from Songs' })),
       el('span', { class: 'row-actions' },
-        song && el('button', { class: 'icon-btn', type: 'button', text: '▶', 'aria-label': `Simulate ${song.title}`,
-          onclick: () => simulate(c.setlist.filter((x) => state.songs.has(x)), c.setlist.slice(0, n).filter((x) => state.songs.has(x)).length, `${c.artist || 'Concert'} on ${stage.name}`) }),
+        song && !song.demo && el('button', { class: 'icon-btn', type: 'button', text: '▶', 'aria-label': `Simulate ${song.title}`,
+          onclick: () => simulate(c.setlist.filter(playable), c.setlist.slice(0, n).filter(playable).length, `${c.artist || 'Concert'} on ${stage.name}`) }),
+        song?.demo && el('span', { class: 'icon-btn spacer', 'aria-hidden': 'true' }),
         el('button', { class: 'icon-btn', type: 'button', text: '↑', 'aria-label': 'Move up', disabled: n === 0, onclick: () => move(-1) }),
         el('button', { class: 'icon-btn', type: 'button', text: '↓', 'aria-label': 'Move down', disabled: n === c.setlist.length - 1, onclick: () => move(1) }),
         el('button', { class: 'icon-btn', type: 'button', text: '✕', 'aria-label': 'Remove from set list', onclick: () => { c.setlist.splice(n, 1); save(); renderLineup(); } }))));
@@ -186,7 +239,7 @@ function renderConcert(stage, c, k) {
     onchange: (e) => { if (e.target.value) { c.setlist.push(e.target.value); save(); renderLineup(); } } });
   add.append(el('option', { value: '', text: '+ Add a song…' }));
   for (const [label, own] of [['App songs', false], ['Generated', true]]) {
-    const ids = [...state.songs.values()].filter((s) => s.own === own);
+    const ids = [...state.songs.values()].filter((s) => s.own === own && !s.demo);
     if (!ids.length) continue;
     const group = el('optgroup', { label });
     for (const s of ids) group.append(el('option', { value: s.id, text: `${s.title}${s.artist ? ` – ${s.artist}` : ''} (${fmt(s.duration)})` }));
@@ -207,8 +260,8 @@ function renderConcert(stage, c, k) {
       el('input', { class: 'artist', type: 'text', value: c.artist, placeholder: 'Artist', 'aria-label': 'Artist',
         oninput: (e) => { c.artist = e.target.value; save(); } }),
       el('span', { class: 'head-actions' },
-        el('button', { class: 'btn ghost small', type: 'button', text: '▶ Simulate set', disabled: !c.setlist.some((x) => state.songs.has(x)),
-          onclick: () => simulate(c.setlist.filter((x) => state.songs.has(x)), 0, `${c.artist || 'Concert'} on ${stage.name}`) }),
+        el('button', { class: 'btn ghost small', type: 'button', text: '▶ Simulate set', disabled: !c.setlist.some(playable),
+          onclick: () => simulate(c.setlist.filter(playable), 0, `${c.artist || 'Concert'} on ${stage.name}`) }),
         el('button', { class: 'icon-btn', type: 'button', text: '✕', 'aria-label': 'Remove concert',
           onclick: () => { stage.concerts = stage.concerts.filter((x) => x !== c); save(); renderLineup(); } }))),
     el('p', { class: 'concert-meta' }, summary, overlap),
@@ -433,7 +486,7 @@ function compile(withOwn = true) {
       concerts: st.concerts.map((c) => ({
         artist: c.artist,
         start: c.start,
-        setlist: c.setlist.map((id) => state.songs.get(id)).filter((s) => s && (withOwn || !s.own))
+        setlist: c.setlist.map((id) => state.songs.get(id)).filter((s) => s && !s.demo && (withOwn || !s.own))
           .map((s) => ({ id: s.id, title: s.title, artist: s.artist, bpm: s.bpm, duration: s.duration })),
       })).filter((c) => c.setlist.length),
     })).filter((st) => st.concerts.length),
@@ -450,6 +503,7 @@ $('publish').addEventListener('click', async () => {
   $('share-link').value = link.href;
   $('share-own').hidden = !own;
   $('official-own').hidden = !own;
+  $('demo-note').hidden = !state.draft.stages.some((st) => st.concerts.some((c) => c.setlist.some((id) => state.songs.get(id)?.demo)));
   $('share-copy').textContent = 'Copy';
   $('publish-dialog').showModal();
 });
@@ -503,8 +557,10 @@ $('import-file').addEventListener('change', async (e) => {
 
 (async function init() {
   await loadSongs();
+  registerDemoSongs();
   try { state.draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch { state.draft = null; }
   if (!state.draft?.stages) state.draft = await defaultDraft();
+  if (seedDemoSets(state.draft)) save();
   renderLineup();
   renderLibrary();
   renderSim();
