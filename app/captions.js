@@ -56,15 +56,23 @@ export class LiveSpeech {
       this.onText((finalText || interim).trim(), !interim);
     };
     // Chrome ends sessions after silence; keep it alive while the user wants captions.
+    // Short delay so a recogniser that fails instantly can't spin in a tight restart loop.
     this.rec.onend = () => {
-      if (this.active) {
+      if (!this.active) return;
+      clearTimeout(this.restartTimer);
+      this.restartTimer = setTimeout(() => {
+        if (!this.active) return;
         try { this.rec.start(); } catch { /* already started */ }
-      }
+      }, 300);
     };
     this.rec.onerror = (ev) => {
+      this.lastError = ev.error;
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
         this.active = false;
         this.onText('Microphone permission denied', true);
+      } else if (ev.error === 'audio-capture') {
+        // Usually another mic user (e.g. live haptics) holds the microphone.
+        this.onText('Captions can’t reach the microphone right now', true);
       }
     };
   }
@@ -88,6 +96,7 @@ export class LiveSpeech {
 
   stop() {
     this.active = false;
+    clearTimeout(this.restartTimer);
     if (this.supported) this.rec.stop();
   }
 }

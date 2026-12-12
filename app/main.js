@@ -1,6 +1,7 @@
 import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS, STRENGTHS, samplePattern, capPattern } from './haptics.js?v=__V__';
 import { TapSync, NUDGE_S } from './sync.js?v=__V__';
 import { parseLRC, Lyrics, LiveSpeech } from './captions.js?v=__V__';
+import { LiveHaptics } from './live.js?v=__V__';
 
 const $ = (id) => document.getElementById(id);
 const PARAMS = new URLSearchParams(location.search);
@@ -89,17 +90,45 @@ async function openSong(id) {
   show('player');
 }
 
+// Live mode: no song; vibration follows the room sound from the mic, plus live captions.
+const live = new LiveHaptics(PWM);
+
 function openSpeechOnly() {
   state.mode = 'speech';
   state.score = null;
   state.engine = null;
-  $('song-title').textContent = 'Live captions';
+  $('song-title').textContent = 'Live';
   $('song-time').textContent = 'Listening…';
   state.speechText = speech.supported ? 'Waiting for speech…' : 'Live captions need Chrome.';
   setPlaying(false);
   show('player');
+  // Still inside the tap: start the mic (and its AudioContext) and captions now.
+  live.start().catch((err) => {
+    console.warn('Live haptics unavailable', err);
+    $('song-time').textContent = 'Mic blocked: no vibration';
+    state.speechText = 'Allow the microphone to feel the sound (tap the lock icon in the address bar).';
+    lastCaption = '';
+    renderCaptions();
+  });
   toggleSpeech(true);
   renderCaptions();
+  requestWakeLock();
+  liveLoop();
+}
+
+function liveLoop() {
+  renderPulse(live.intensity, 'kick');
+  if (DEBUG) {
+    const s = live.stats;
+    const f = (x, n = 1) => (x === undefined ? '-' : x.toFixed(n));
+    $('debug').textContent = [
+      `live mic ${live.running && live.analyser ? 'on' : 'off'}  hits ${s.hits ?? 0}  vibrate:${live.canVibrate}`,
+      `dB ${f(s.db)}  floor ${f(s.floor)}  ceil ${f(s.ceil)}  level ${f(s.level, 2)}`,
+      `flux ${f(s.flux, 4)}  threshold ${f(s.threshold, 4)}`,
+      `pwm slot ${PWM.slotMs} minon ${PWM.minOnMs}  speech ${speech.active ? speech.lang : 'off'} ${speech.lastError || ''}`,
+    ].join('\n');
+  }
+  state.raf = requestAnimationFrame(liveLoop);
 }
 
 /** Toggles the bottom area between the START button and the playing controls. */
@@ -126,6 +155,7 @@ function start() {
 
 function stop({ finished = false } = {}) {
   state.engine?.stop();
+  live.stop();
   state.sync.stop();
   cancelAnimationFrame(state.raf);
   state.shown = 0;
@@ -303,7 +333,7 @@ function releaseWakeLock() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !state.sync.running) return;
+  if (document.visibilityState !== 'visible' || !(state.sync.running || live.running)) return;
   // The lock is dropped when the page is hidden, and timers were throttled: catch up.
   requestWakeLock();
   state.engine?.refresh();
