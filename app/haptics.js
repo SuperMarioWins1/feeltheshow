@@ -1,0 +1,162 @@
+// PWM haptic engine. Android's navigator.vibrate is on/off only, so intensity is
+// faked by pulsing inside 20 ms slots: on-time ≈ i * 20 ms (min 4 ms).
+// navigator.vibrate() replaces the running pattern, so we schedule rolling windows
+// of WINDOW_S seconds and rebuild them every REBUILD_S seconds from the song position.
+
+export const SLOT_MS = 20;
+export const MIN_ON_MS = 4;
+export const WINDOW_S = 1.5;
+export const REBUILD_S = 1.2;
+
+// Priority order when events overlap. 'drop' (build-up + drop hit) is synthetic and always on top.
+export const LAYERS = ['kick', 'snare', 'bass', 'vocals'];
+const PRIORITY = ['drop', ...LAYERS];
+
+const BUILDUP_S = 4;
+
+/** Build-up pulses accelerating over ~4 s, then one long hit on the drop. */
+export function buildupEvents(drops) {
+  const out = [];
+  for (const d of drops || []) {
+    let t = Math.max(0, d - BUILDUP_S);
+    let gap = 0.5;
+    while (t < d - 0.06) {
+      const progress = 1 - (d - t) / BUILDUP_S; // 0 → 1
+      out.push({ t, ms: Math.round(Math.min(60, gap * 500)), i: 0.4 + 0.6 * progress });
+      t += gap;
+      gap = Math.max(0.08, gap * 0.85);
+    }
+    out.push({ t: d, ms: 600, i: 1 });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+
+/** Normalise a score.json into sorted per-layer event arrays (incl. the synthetic 'drop' layer). */
+export function prepareScore(score) {
+  const layers = {};
+  for (const name of LAYERS) {
+    layers[name] = [...(score.layers?.[name] || [])].sort((a, b) => a.t - b.t);
+  }
+  layers.drop = buildupEvents(score.drops);
+  return { ...score, layers };
+}
+
+// Index of the last event with e.t <= t, or -1.
+function lastStartingBefore(events, t) {
+  let lo = 0, hi = events.length - 1, ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (events[mid].t <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+
+function activeEvent(events, t) {
+  // Check the last two starters: covers short overlaps inside one layer.
+  const idx = lastStartingBefore(events, t);
+  for (let k = idx; k >= 0 && k >= idx - 1; k--) {
+    const e = events[k];
+    if (t < e.t + e.ms / 1000) return e;
+  }
+  return null;
+}
+
+/**
+ * Intensity at song time t, honouring layer priority.
+ * @returns {{i:number, layer:string|null}}
+ */
+export function intensityAt(prepared, t, enabled) {
+  if (t < 0 || t > prepared.duration) return { i: 0, layer: null };
+  for (const name of PRIORITY) {
+    if (name !== 'drop' && !enabled.has(name)) continue;
+    const e = activeEvent(prepared.layers[name], t);
+    if (e && e.i > 0) return { i: Math.min(1, e.i), layer: name };
+  }
+  return { i: 0, layer: null };
+}
+
+/** Every layer active at t (used for the on-screen indicators, ignores priority). */
+export function activeLayers(prepared, t, enabled) {
+  const out = [];
+  for (const name of PRIORITY) {
+    if (name !== 'drop' && !enabled.has(name)) continue;
+    if (activeEvent(prepared.layers[name], t)) out.push(name);
+  }
+  return out;
+}
+
+/**
+ * Build a navigator.vibrate pattern ([on, off, on, off, ...] ms) covering
+ * [startPos, startPos + durationS) of the song.
+ */
+export function buildPattern(prepared, startPos, durationS, enabled) {
+  const slots = Math.ceil((durationS * 1000) / SLOT_MS);
+  const pattern = [];
+  let curOn = true; // pattern[0] is always a vibrate segment
+  let acc = 0;
+  const push = (isOn, ms) => {
+    if (ms <= 0) return;
+    if (isOn === curOn) { acc += ms; return; }
+    pattern.push(acc);
+    curOn = isOn;
+    acc = ms;
+  };
+  for (let k = 0; k < slots; k++) {
+    const t = startPos + (k * SLOT_MS + SLOT_MS / 2) / 1000; // sample slot centre
+    const { i } = intensityAt(prepared, t, enabled);
+    const on = i > 0 ? Math.min(SLOT_MS, Math.max(MIN_ON_MS, Math.round(i * SLOT_MS))) : 0;
+    push(true, on);
+    push(false, SLOT_MS - on);
+  }
+  pattern.push(acc);
+  // Trailing pause is pointless; an all-silent window collapses to [].
+  if (pattern.length % 2 === 0) pattern.pop();
+  if (pattern.length === 1 && pattern[0] === 0) return [];
+  return pattern;
+}
+
+/** Drives navigator.vibrate from a clock. Call start() from a user gesture. */
+export class HapticEngine {
+  /**
+   * @param {object} prepared  result of prepareScore()
+   * @param {() => number} clock  current song position in seconds
+   * @param {Set<string>} enabled  enabled layer names (mutated by the UI)
+   */
+  constructor(prepared, clock, enabled) {
+    this.prepared = prepared;
+    this.clock = clock;
+    this.enabled = enabled;
+    this.timer = null;
+    this.lastPattern = [];
+    this.lastBuiltAt = 0;
+    this.supported = typeof navigator !== 'undefined' && 'vibrate' in navigator;
+  }
+
+  start() {
+    this.stop();
+    this.running = true;
+    this._tick();
+  }
+
+  /** Rebuild immediately (after a nudge, re-sync or layer toggle). */
+  refresh() {
+    if (!this.running) return;
+    clearTimeout(this.timer);
+    this._tick();
+  }
+
+  stop() {
+    this.running = false;
+    clearTimeout(this.timer);
+    this.timer = null;
+    if (this.supported) navigator.vibrate(0);
+  }
+
+  _tick() {
+    const pos = this.clock();
+    this.lastBuiltAt = pos;
+    this.lastPattern = buildPattern(this.prepared, pos, WINDOW_S, this.enabled);
+    if (this.supported) navigator.vibrate(this.lastPattern.length ? this.lastPattern : 0);
+    this.timer = setTimeout(() => this._tick(), REBUILD_S * 1000);
+  }
+}

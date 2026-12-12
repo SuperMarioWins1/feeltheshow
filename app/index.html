@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0908">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Feel the Show</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+
+<!-- Screen 1: song picker -->
+<section id="picker" class="screen" aria-labelledby="picker-title">
+  <header class="top">
+    <span class="logo"><span class="logo-dot" aria-hidden="true"></span>FEEL THE SHOW</span>
+  </header>
+  <div class="picker-body">
+    <h1 id="picker-title">Pick the song</h1>
+    <p class="muted">Hold your phone in your hand or pocket. It vibrates with the music.</p>
+    <ul id="song-list" class="song-list" aria-live="polite"></ul>
+    <p id="vibrate-warning" class="warning" hidden>
+      This browser can't vibrate. You'll get the visual pulse and captions only. Use Chrome on Android for haptics.
+    </p>
+  </div>
+  <div class="bottom">
+    <button id="speech-only" class="btn btn-ghost btn-block" type="button">Live captions only</button>
+  </div>
+</section>
+
+<!-- Screen 2: player -->
+<section id="player" class="screen" hidden aria-labelledby="song-title">
+  <header class="top">
+    <button id="back" class="icon-btn" type="button" aria-label="Back to songs">←</button>
+    <div class="title-block">
+      <h2 id="song-title">Song</h2>
+      <span id="song-time" class="mono">0:00 / 0:00</span>
+    </div>
+    <button id="speech-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Live speech captions">CC</button>
+  </header>
+
+  <div class="stage" aria-hidden="true">
+    <div id="pulse" class="pulse"><div class="pulse-core"></div></div>
+    <div id="drop-callout" class="drop-callout"></div>
+  </div>
+
+  <div class="captions" aria-live="polite">
+    <p id="caption-current" class="caption-current"></p>
+    <p id="caption-next" class="caption-next"></p>
+  </div>
+
+  <div id="layers" class="layers" role="group" aria-label="Haptic layers">
+    <button class="layer" data-layer="kick" type="button" aria-pressed="true"><span class="dot"></span>Kick</button>
+    <button class="layer" data-layer="snare" type="button" aria-pressed="true"><span class="dot"></span>Snare</button>
+    <button class="layer" data-layer="bass" type="button" aria-pressed="true"><span class="dot"></span>Bass</button>
+    <button class="layer" data-layer="vocals" type="button" aria-pressed="true"><span class="dot"></span>Vocals</button>
+  </div>
+
+  <div class="bottom">
+    <!-- Before start -->
+    <div id="ready" class="ready">
+      <p class="muted center">Tap the moment the song starts.</p>
+      <button id="start" class="btn btn-primary btn-huge" type="button">START</button>
+    </div>
+    <!-- While playing -->
+    <div id="controls" class="controls" hidden>
+      <div class="nudge-row">
+        <button id="nudge-minus" class="btn btn-ghost" type="button" aria-label="Move back 100 milliseconds">−100 ms</button>
+        <button id="resync" class="btn btn-ghost" type="button">Restart</button>
+        <button id="nudge-plus" class="btn btn-ghost" type="button" aria-label="Move ahead 100 milliseconds">+100 ms</button>
+      </div>
+      <p class="hint center">Vibrations late? Tap +100 ms. Early? Tap −100 ms.</p>
+      <button id="stop" class="btn btn-stop btn-block" type="button">STOP</button>
+    </div>
+  </div>
+</section>
+
+<!-- ?debug=1 -->
+<pre id="debug" class="debug" hidden></pre>
+
+</body>
+</html>

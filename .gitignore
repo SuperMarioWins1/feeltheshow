@@ -1,0 +1,10 @@
+# Copyrighted audio must never be committed
+*.mp3
+*.wav
+*.flac
+pipeline/input/
+pipeline/stems/
+
+__pycache__/
+.venv/
+.DS_Store
