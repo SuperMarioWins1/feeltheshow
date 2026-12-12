@@ -12,10 +12,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Feel the Show</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=__V__">
 <script type="module" src="main.js?v=__V__"></script>
 <script type="module" src="parallax.js?v=__V__"></script>
@@ -26,7 +26,7 @@
 <!-- Screen 1: song picker -->
 <section id="picker" class="screen" aria-labelledby="picker-title">
   <header class="top">
-    <a href="../" class="logo"><img class="logo-mark" src="icon.svg?v=3" alt="" width="30" height="30"><span>Feel the Show</span></a>
+    <a href="../" class="logo"><img class="logo-mark" src="icon.svg?v=4" alt="" width="30" height="30"><span>Feel the Show</span></a>
     <a href="../" class="home-link" aria-label="Back to the Feel the Show homepage">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
       <span>Homepage</span>
@@ -37,24 +37,35 @@
     </button>
   </header>
   <div class="picker-body">
-    <h1 id="picker-title">Pick the song</h1>
-    <p class="muted">Hold your phone in your hand or pocket. It vibrates with the music. No song in the list? Use Live mode.</p>
-    <ul id="song-list" class="song-list" aria-live="polite"></ul>
-    <p id="vibrate-warning" class="warning" hidden>
-      This browser can't vibrate. You'll get the visual pulse and captions only. Use Chrome on Android for haptics.
-    </p>
-    <p id="vibrate-status" class="vibrate-status" aria-live="polite" hidden></p>
-    <p id="build" class="build mono"></p>
-  </div>
-  <div class="bottom">
-    <p class="label" aria-hidden="true">Vibration strength</p>
-    <div class="strength" role="radiogroup" aria-label="Vibration strength">
-      <button type="button" role="radio" data-strength="fine" aria-checked="false">Fine</button>
-      <button type="button" role="radio" data-strength="normal" aria-checked="true">Normal</button>
-      <button type="button" role="radio" data-strength="strong" aria-checked="false">Strong</button>
+    <h1 id="picker-title">Pick a song</h1>
+    <p class="muted">Hold your phone in your hand or pocket. It vibrates with the music.</p>
+
+    <div class="block">
+      <p class="block-head"><b>1</b><span class="label">Songs</span></p>
+      <ul id="song-list" class="song-list" aria-live="polite"></ul>
+      <p id="vibrate-warning" class="warning" hidden>
+        This browser can't vibrate. You'll get the visual pulse and captions only. Use Chrome on Android for haptics.
+      </p>
     </div>
-    <button id="vibrate-test" class="btn btn-ghost btn-block" type="button">Test vibration</button>
-    <button id="speech-only" class="btn btn-ghost btn-block" type="button">Live mode</button>
+
+    <div class="block">
+      <p class="block-head"><b>2</b><span class="label">Vibration strength</span></p>
+      <div class="strength" role="radiogroup" aria-label="Vibration strength">
+        <button type="button" role="radio" data-strength="fine" aria-checked="false">Fine</button>
+        <button type="button" role="radio" data-strength="normal" aria-checked="true">Normal</button>
+        <button type="button" role="radio" data-strength="strong" aria-checked="false">Strong</button>
+      </div>
+      <button id="vibrate-test" class="btn btn-ghost btn-block" type="button">Test vibration</button>
+      <p id="vibrate-status" class="vibrate-status" aria-live="polite" hidden></p>
+    </div>
+
+    <div class="block">
+      <p class="block-head"><b>3</b><span class="label">Song not in the list?</span></p>
+      <button id="speech-only" class="btn btn-ghost btn-block" type="button">Use Live mode</button>
+      <p class="hint">Live mode listens through the mic and vibrates on the beat it hears.</p>
+    </div>
+
+    <p id="build" class="build mono"></p>
   </div>
 </section>
 
@@ -85,6 +96,7 @@
   </div>
 
   <div id="layers" class="layers" role="group" aria-label="Haptic layers">
+    <p class="zone-head"><span class="label">Layers</span><span class="zone-note">Tap to turn on or off</span></p>
     <button class="layer" data-layer="kick" type="button" aria-pressed="true"><span class="dot"></span>Kick</button>
     <button class="layer" data-layer="snare" type="button" aria-pressed="true"><span class="dot"></span>Snare</button>
     <button class="layer" data-layer="bass" type="button" aria-pressed="false"><span class="dot"></span>Bass</button>

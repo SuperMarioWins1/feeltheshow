@@ -11,10 +11,10 @@
 </script>
 <title>Feel the Show — Live music you can feel</title>
 <meta name="description" content="Feel the Show turns any phone into a haptic concert device for deaf and hard-of-hearing fans. AI haptics and live captions, in sync with the show.">
-<link rel="icon" href="app/icon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="app/icon.svg?v=4" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300..700&display=swap" rel="stylesheet">
 <style>
   /* Sound as a physical body. Every section is one composition built around one lit body (or, for
      the spec sheet, none), annotated like an instrument readout. Monochrome + one green. */
@@ -73,7 +73,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { overflow-x: hidden; overflow-x: clip; }
   html { background: var(--bg); scroll-behavior: smooth; transition: background .5s; }
-  body { color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.7; font-weight: 300; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.65; font-weight: 450; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   body::after {
     content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none;
     opacity: var(--grain-op); mix-blend-mode: var(--grain-blend);
@@ -87,16 +87,22 @@
   .green { color: var(--accent-ink); }
 
   /* Titles */
-  .title { font-weight: 200; text-transform: uppercase; letter-spacing: .08em; line-height: 1; font-size: clamp(40px, 7vw, 104px); }
+  .title { font-weight: 400; text-transform: uppercase; letter-spacing: .05em; line-height: 1; font-size: clamp(40px, 7vw, 104px); }
   .title-sm { font-size: clamp(34px, 4.6vw, 64px); }
-  .kicker { margin-top: 26px; text-transform: uppercase; letter-spacing: .2em; font-size: 13px; font-weight: 400; color: var(--ink-2); line-height: 1.9; }
-  .lede { color: var(--ink-2); max-width: 460px; font-size: 16px; }
+  .kicker { margin-top: 26px; text-transform: uppercase; letter-spacing: .16em; font-size: 13px; font-weight: 500; color: var(--ink-2); line-height: 1.9; }
+  .lede { color: var(--ink-2); max-width: 500px; font-size: 17px; margin-top: 22px; }
   .lede b { font-weight: 500; color: var(--ink); }
+  /* Section template: every section opens with the same head: number + topic, title, one paragraph */
+  .eyebrow { display: flex; gap: 14px; align-items: baseline; margin-bottom: 20px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .eyebrow b { color: var(--accent-ink); font-weight: 600; }
+  .head { position: relative; z-index: 2; max-width: 560px; }
 
   /* Readouts: LABEL: value */
   .readout { display: grid; gap: 10px; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; line-height: 1.3; }
   .readout b { font-weight: 600; }
-  .readout span { font-weight: 300; color: var(--ink-2); }
+  .readout span { font-weight: 450; color: var(--ink-2); }
+  .readout .tag { font-weight: 600; letter-spacing: .14em; font-size: 12px; color: var(--ink-3); margin-bottom: 4px; }
+  .readout .tag.green { color: var(--accent-ink); }
   .readout .green { color: var(--accent-ink); font-weight: 400; }
   /* Crosshair mark */
   .xh { position: absolute; width: 56px; height: 56px; pointer-events: none; }
@@ -114,7 +120,7 @@
   nav .wrap { max-width: none; height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .wordmark { display: inline-flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .28em; font-size: 12px; font-weight: 500; white-space: nowrap; }
   .wordmark img { width: 26px; height: 26px; border-radius: 7px; }
-  nav ul { display: flex; gap: 36px; list-style: none; text-transform: uppercase; letter-spacing: .2em; font-size: 11px; font-weight: 500; }
+  nav ul { display: flex; gap: 34px; list-style: none; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 500; }
   nav ul a { color: var(--ink-2); transition: color .2s; }
   nav ul a:hover { color: var(--ink); }
   .nav-end { display: flex; align-items: center; gap: 10px; }
@@ -167,32 +173,30 @@
   /* ---------- 2. Access: scale comparison ---------- */
   .access { min-height: 100svh; padding: 140px 0 70px; display: flex; flex-direction: column; justify-content: space-between; }
   .crescent {
-    width: 1100px; height: 1100px; left: -760px; top: 50%; margin-top: -550px;
+    width: 1100px; height: 1100px; right: -760px; top: 50%; margin-top: -550px;
     box-shadow:
       inset 120px 0 120px -50px rgba(var(--accent-rgb), .9),
       inset 34px 0 34px -14px rgba(220, 255, 215, .85),
       -40px 0 160px rgba(var(--accent-rgb), .3);
   }
-  .moon-row { position: relative; z-index: 2; display: flex; justify-content: flex-end; }
-  .moon-group { display: flex; align-items: center; gap: 28px; translate: 0 var(--py, 0px); }
+  .versus { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; max-width: 860px; align-items: end; }
+  .side-tag { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .side-tag.green { color: var(--accent-ink); }
+  .side-name { margin-top: 8px; font-size: 22px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; line-height: 1.25; }
+  .side-facts { list-style: none; margin-top: 18px; border-top: 1px solid var(--hair); }
+  .side-facts li { padding: 11px 0; border-bottom: 1px solid var(--hair); color: var(--ink-2); font-size: 16px; }
+  .side .moon { margin-bottom: 30px; }
+  /* A line from the phone column to the green crescent: "this one is the phone" */
+  .pointer { position: relative; height: 160px; margin-bottom: 30px; }
+  .pointer i { position: absolute; left: 0; bottom: 50%; width: calc(100% + 150px); height: 1px; background: linear-gradient(90deg, var(--accent-ink) 60%, rgba(var(--accent-rgb), 0)); }
+  .pointer i::before { content: ""; position: absolute; left: 0; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
   .moon {
-    position: relative; width: 220px; height: 220px; flex: none; translate: none;
+    position: relative; width: 160px; height: 160px; flex: none; translate: none;
     box-shadow:
       inset -46px -26px 50px -20px rgba(var(--moon), .9),
       inset -12px -8px 14px -6px rgba(255, 255, 255, .5),
       12px 10px 50px rgba(var(--moon), .12);
   }
-  .access .center { text-align: center; position: relative; z-index: 2; }
-  .orbit-title { position: relative; display: inline-block; padding: 70px 90px; }
-  .orbit-title svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .orbit-title svg * { vector-effect: non-scaling-stroke; }
-  .access .lede { margin: 6px auto 0; text-align: center; max-width: 520px; }
-  .moon-label { text-align: right; }
-  .moon-label .callout { display: inline-flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; color: var(--ink-2); }
-  .moon-label .callout i { display: block; width: 70px; height: 1px; background: var(--ink-3); }
-  .moon-name { display: block; font-size: 22px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
-  .access-data { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-  .access-data .readout:last-child { justify-self: end; text-align: right; }
 
   /* ---------- 3. Layers: anatomy of a song ---------- */
   .anatomy { padding: 160px 0; }
@@ -205,7 +209,6 @@
   }
   .song-body::before { content: ""; position: absolute; inset: -8%; border-radius: 50%; border: 1px solid var(--hair); transform: rotate(-12deg) scaleY(.32); }
   .song-body::after { content: ""; position: absolute; inset: -16%; border-radius: 50%; border: 1px solid var(--hair); opacity: .6; transform: rotate(-12deg) scaleY(.32); }
-  .anatomy-copy .title { margin-bottom: 26px; }
   .callouts { margin-top: 48px; display: grid; gap: 0; border-top: 1px solid var(--hair); }
   .layer {
     --c: var(--accent);
@@ -230,8 +233,7 @@
 
   /* ---------- 4. Sync: orbital diagram ---------- */
   .sync { padding: 150px 0 170px; }
-  .sync-head { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 40px; }
-  .sync-head .lede { text-align: right; }
+  .sync .head { margin-bottom: 40px; }
   .orbit { position: relative; width: min(760px, 100%); aspect-ratio: 1; margin: 0 auto; }
   .orbit-fig { position: absolute; inset: 0; }
   .orbit .ring { position: absolute; inset: 12%; border-radius: 50%; border: 1px solid var(--hair); }
@@ -256,11 +258,10 @@
   /* ---------- 5. Beyond: spec sheet ---------- */
   .specs { padding: 150px 0; }
   .specs .wrap { display: grid; grid-template-columns: 380px 1fr; gap: 60px; align-items: start; }
-  .specs .lede { margin-top: 24px; }
   .sheet { position: relative; border-top: 1px solid var(--hair); }
   .sheet .row { display: grid; grid-template-columns: 260px 1fr; gap: 30px; padding: 24px 0; border-bottom: 1px solid var(--hair); }
   .sheet dt { text-transform: uppercase; letter-spacing: .1em; font-size: 14px; font-weight: 600; }
-  .sheet dt small { display: block; font-weight: 300; color: var(--ink-3); letter-spacing: .14em; font-size: 11px; margin-top: 4px; }
+  .sheet dt small { display: block; font-weight: 500; color: var(--ink-3); letter-spacing: .14em; font-size: 12px; margin-top: 4px; }
   .sheet dd { color: var(--ink-2); }
   .sheet .xh.tl { left: -28px; top: -28px; } .sheet .xh.br { right: -28px; bottom: -28px; }
 
@@ -300,25 +301,22 @@
     .station { width: 180px; }
   }
   @media (max-width: 700px) {
+    .versus { grid-template-columns: 1fr; gap: 44px; padding-right: 64px; }
+    .access .head { padding-right: 64px; }
+    .side .moon { width: 96px; height: 96px; margin-bottom: 20px; }
+    .pointer { height: 24px; margin-bottom: 14px; }
+    .pointer i { width: calc(100% + 120px); }
     .wrap { padding: 0 20px; }
     .wordmark span { display: none; }
     .hero { padding-top: 130px; }
     .rise { width: 1000px; height: 1000px; margin-left: -500px; top: calc(300px + (100% - 600px) * .7); }
     .access { min-height: 0; padding: 120px 0 60px; gap: 40px; }
-    .crescent { width: 620px; height: 620px; left: -470px; margin-top: -310px; top: calc(300px + (100% - 600px) * .4); }
-    .moon { width: 110px; height: 110px; }
-    .moon-group { gap: 16px; }
-    .moon-label .callout i { width: 40px; }
-    .orbit-title { padding: 50px 30px; }
-    .access-data { grid-template-columns: 1fr; gap: 28px; }
-    .access-data .readout:last-child { justify-self: start; text-align: left; }
+    .crescent { width: 620px; height: 620px; right: -548px; margin-top: -310px; top: calc(300px + (100% - 600px) * .4); }
     .anatomy { padding: 110px 0; }
     .song-body { width: 300px; height: 300px; }
     .layer { grid-template-columns: 44px 1fr; }
     .layer .feel { grid-column: 2; }
     .sync { padding: 110px 0; }
-    .sync-head { flex-direction: column; align-items: start; }
-    .sync-head .lede { text-align: left; }
     .orbit { width: 100%; aspect-ratio: auto; }
     .orbit-fig { position: relative; width: 300px; aspect-ratio: 1; margin: 0 auto; }
     .station { position: static; translate: none !important; width: auto; text-align: left !important; }
@@ -343,14 +341,14 @@
 <nav>
   <div class="wrap">
     <a href="#" class="wordmark" aria-label="Feel the Show">
-      <img src="app/icon.svg?v=3" alt="" width="26" height="26">
+      <img src="app/icon.svg?v=4" alt="" width="26" height="26">
       <span>Feel the Show</span>
     </a>
     <ul>
-      <li><a href="#access">Access</a></li>
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#how">How it works</a></li>
       <li><a href="#layers">Layers</a></li>
-      <li><a href="#sync">Sync</a></li>
-      <li><a href="#beyond">Beyond</a></li>
+      <li><a href="#features">Features</a></li>
     </ul>
     <div class="nav-end">
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
@@ -375,56 +373,74 @@
   </div>
 </header>
 
-<!-- 2. Access: one body every fan already has, one that almost nobody gets -->
-<section class="access" id="access">
+<!-- 01 Problem: one body every fan already has, one that almost nobody gets -->
+<section class="access" id="problem">
   <div class="sky" aria-hidden="true"><div class="body crescent" data-speed="0.08"></div></div>
-  <div class="wrap center">
-    <div class="orbit-title reveal">
-      <svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
-        <ellipse cx="200" cy="100" rx="150" ry="92" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-dasharray="160 40 60 30"/>
-        <line x1="120" y1="190" x2="290" y2="6" stroke="currentColor" stroke-opacity=".28"/>
-        <circle cx="282" cy="15" r="2" fill="currentColor" fill-opacity=".6"/><circle cx="296" cy="2" r="1.5" fill="currentColor" fill-opacity=".5"/>
-      </svg>
-      <h2 class="title title-sm">Access</h2>
-    </div>
-    <p class="lede reveal d1">The need is proven: deaf fans want to feel live music. <b>The solutions don't scale.</b></p>
-  </div>
-  <div class="wrap moon-row">
-    <div class="moon-group reveal d2" data-speed="-0.12">
-      <div class="moon-label">
-        <span class="moon-name">Haptic suits</span>
-        <span class="callout">a handful per event <i aria-hidden="true"></i></span>
-      </div>
-      <div class="body moon" aria-hidden="true"></div>
-    </div>
-  </div>
   <div class="wrap">
-    <div class="access-data reveal">
-      <div class="readout">
-        <div class="green">Feel the Show</div>
-        <div><b>Device:</b> <span>the phone in your pocket</span></div>
-        <div><b>Units per event:</b> <span>every fan</span></div>
-        <div><b>Cost per fan:</b> <span>near zero</span></div>
-        <div><b>Setup:</b> <span>scan a QR code</span></div>
+    <div class="head">
+      <p class="eyebrow reveal"><b>01</b>The problem</p>
+      <h2 class="title title-sm reveal">Access</h2>
+      <p class="lede reveal d1">Deaf fans want to feel live music. Haptic suits work, but only a handful exist per event. <b>Everyone already has a phone.</b></p>
+    </div>
+  </div>
+  <!-- The two bodies, each with its own facts: suits (small grey moon) vs phones (the green crescent) -->
+  <div class="wrap">
+    <div class="versus">
+      <div class="side reveal">
+        <div class="body moon" aria-hidden="true"></div>
+        <p class="side-tag">Today</p>
+        <h3 class="side-name">Haptic suits</h3>
+        <ul class="side-facts">
+          <li>A handful per event</li>
+          <li>Fitted, charged and returned</li>
+          <li>Showcase events only</li>
+        </ul>
       </div>
-      <div class="readout">
-        <div>Today</div>
-        <div><b>Device:</b> <span>specialised haptic suit</span></div>
-        <div><b>Units per event:</b> <span>a handful</span></div>
-        <div><b>Logistics:</b> <span>fitted, charged, returned</span></div>
-        <div><b>Where:</b> <span>showcase events only</span></div>
+      <div class="side ours reveal d1">
+        <div class="pointer" aria-hidden="true"><i></i></div>
+        <p class="side-tag green">Feel the Show</p>
+        <h3 class="side-name">The phone in your pocket</h3>
+        <ul class="side-facts">
+          <li>Every fan, at every event</li>
+          <li>Near-zero cost per fan</li>
+          <li>Scan a QR code to start</li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 3. Layers: the anatomy of a song -->
+<!-- 02 How it works: the beat travelling through the four steps -->
+<section class="sync" id="how">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow reveal"><b>02</b>How it works</p>
+      <h2 class="title title-sm reveal">In sync</h2>
+      <p class="lede reveal d1">Vibrations streamed over venue Wi-Fi arrive late and feel wrong. <b>So each song is prepared in advance and the phone plays it itself, in time with what it hears.</b></p>
+    </div>
+    <div class="orbit reveal">
+      <div class="orbit-fig">
+        <div class="ring"></div><div class="ring inner"></div><div class="travel" aria-hidden="true"></div>
+        <div class="core"><div><p class="title title-sm">Zero lag</p><p class="kicker">No Wi-Fi needed</p></div></div>
+      </div>
+      <div class="stations">
+        <div class="station st1"><span class="n">01</span><h3>Split the song</h3><p>AI separates each track into kick, bass, snare and vocals.</p></div>
+        <div class="station st2"><span class="n">02</span><h3>Compose</h3><p>Each stem becomes a vibration layer: a haptic score.</p></div>
+        <div class="station st3"><span class="n">03</span><h3>Listen</h3><p>At the show, the mic finds the song's exact position.</p></div>
+        <div class="station st4"><span class="n">04</span><h3>Feel</h3><p>The score plays locally. Surprises fall back to live beat detection.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 Layers: the anatomy of a song -->
 <section class="anatomy" id="layers">
   <div class="wrap">
     <div class="song-body" data-speed="0.1" aria-hidden="true"></div>
     <div class="anatomy-copy">
+      <p class="eyebrow reveal"><b>03</b>What you feel</p>
       <h2 class="title title-sm reveal">Layers</h2>
-      <p class="lede reveal d1">Every song is split into four bodies of vibration, each with its own weight and texture. <b>Follow one, or feel them all.</b></p>
+      <p class="lede reveal d1">Every song is split into four layers of vibration, each with its own weight and texture. <b>Tap one to feel it.</b></p>
       <div class="callouts">
         <button class="layer reveal" data-layer="kick" data-pattern="80,320,80,320,80,320,80" type="button">
           <span class="lead" aria-hidden="true"><i></i><b></b></span>
@@ -452,34 +468,13 @@
   </div>
 </section>
 
-<!-- 4. Sync: the beat travelling through the pipeline -->
-<section class="sync" id="sync">
+<!-- 04 Features: specification sheet -->
+<section class="specs" id="features">
   <div class="wrap">
-    <div class="sync-head">
-      <h2 class="title title-sm reveal">Sync</h2>
-      <p class="lede reveal d1">Vibrations streamed over venue Wi-Fi arrive late and feel wrong. <b>So the phone plays everything itself, in time with what it hears.</b></p>
-    </div>
-    <div class="orbit reveal">
-      <div class="orbit-fig">
-        <div class="ring"></div><div class="ring inner"></div><div class="travel" aria-hidden="true"></div>
-        <div class="core"><div><p class="title title-sm">Zero lag</p><p class="kicker">No Wi-Fi needed</p></div></div>
-      </div>
-      <div class="stations">
-        <div class="station st1"><span class="n">01</span><h3>Split the song</h3><p>AI separates each track into kick, bass, snare and vocals.</p></div>
-        <div class="station st2"><span class="n">02</span><h3>Compose</h3><p>Each stem becomes a vibration layer: a haptic score.</p></div>
-        <div class="station st3"><span class="n">03</span><h3>Listen</h3><p>At the show, the mic finds the song's exact position.</p></div>
-        <div class="station st4"><span class="n">04</span><h3>Feel</h3><p>The score plays locally. Surprises fall back to live beat detection.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 5. Beyond: specification sheet -->
-<section class="specs" id="beyond">
-  <div class="wrap">
-    <div>
+    <div class="head">
+      <p class="eyebrow reveal"><b>04</b>Features</p>
       <h2 class="title title-sm reveal">Beyond</h2>
-      <p class="lede reveal d1">The whole show, not just the beat. <b>What comes with every ticket.</b></p>
+      <p class="lede reveal d1">The whole show, not just the beat. <b>Everything a fan needs, on one screen.</b></p>
     </div>
     <dl class="sheet reveal">
       <span class="xh tl" aria-hidden="true"></span><span class="xh br" aria-hidden="true"></span>
@@ -494,7 +489,7 @@
 </section>
 
 <!-- 6. Eclipse -->
-<section class="eclipse" id="stage">
+<section class="eclipse" id="contact">
   <div class="eclipse-stage">
     <div class="body corona" aria-hidden="true"></div>
     <div class="eclipse-copy">
@@ -510,7 +505,7 @@
 
 <footer>
   <div class="wrap">
-    <a href="#" class="wordmark"><img src="app/icon.svg?v=3" alt="" width="26" height="26"><span>Feel the Show</span></a>
+    <a href="#" class="wordmark"><img src="app/icon.svg?v=4" alt="" width="26" height="26"><span>Feel the Show</span></a>
   </div>
 </footer>
 
