@@ -191,15 +191,15 @@
      motion from it at its own speed, so the copy sinks away, the planet rises and the impact arrives in depth. */
   .hero { height: 100svh; text-align: center; }
   .js .hero { height: 240svh; }
-  .hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: 150px 0 44px; }
+  .hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: 116px 0 44px; }
   .hero .hero-copy { position: relative; z-index: 1; opacity: clamp(0, 1 - var(--hp, 0) * 2.8, 1); will-change: opacity; }
   /* hl = hero layer: drifts by --v px over the scene, plus pointer depth --d */
   .hl { will-change: translate; translate: calc(var(--mx, 0) * var(--d, 0) * 1px) calc(var(--hp, 0) * var(--v, 0) * 1px + var(--my, 0) * var(--d, 0) * 1px); }
   .hero-sky { position: absolute; inset: 0; z-index: 2; pointer-events: none;
     -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
   .hero-sky .body { translate: calc(var(--mx, 0) * 10px) calc(var(--hp, 0) * var(--lift) + var(--my, 0) * 10px); }
-  .rise { --lift: -40svh; scale: calc(1 + var(--hp, 0) * .22);
-    width: 1700px; height: 1700px; left: 50%; top: max(56svh, 500px); margin-left: -850px;
+  .rise { --lift: -47svh; scale: calc(1 + var(--hp, 0) * .22);
+    width: 1700px; height: 1700px; left: 50%; top: max(68svh, 680px); margin-left: -850px;
   }
   /* The light lives on a pseudo-element so the beat pulses only the light, never the body's fill */
   .rise::after, .corona::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: breathe 1.2s ease-in-out infinite; }
@@ -212,9 +212,9 @@
   }
   /* Atmosphere: soft light above the horizon only (the opaque body hides the lower half) */
   .atmo {
-    --lift: -40svh; opacity: calc(.75 + var(--hp, 0) * .6);
+    --lift: -47svh; opacity: calc(.75 + var(--hp, 0) * .6);
     width: 1600px; height: 760px; left: 50%; margin-left: -800px; border-radius: 0; background: radial-gradient(ellipse 45% 38% at 50% 62%, rgba(var(--accent-rgb), .28), rgba(var(--accent-rgb), .08) 50%, transparent 100%);
-    top: calc(max(56svh, 500px) - 430px);
+    top: calc(max(68svh, 680px) - 430px);
   }
   /* Starfield on two depths (far = small and slow, near = brighter and faster). Dark theme only. */
   .stars { position: absolute; inset: -120px 0; pointer-events: none; opacity: var(--stars);
@@ -232,6 +232,13 @@
       radial-gradient(2px 2px at 92% 6%, rgba(200, 255, 200, 1), transparent); }
   @keyframes breathe { 0%, 100% { opacity: .78; } 12% { opacity: 1; } }
   .hero .title { font-size: clamp(42px, 8vw, 120px); }
+  /* Dust: light particles at many depths across the hero; scroll and pointer move near ones more (canvas) */
+  .dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .orb.grab { cursor: grabbing; }
+  /* Orb above the title: a planet of light points (canvas). Colours come from these per-theme values. */
+  .orb { display: block; width: 290px; height: 290px; margin: -30px auto 4px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; --orb: 13, 127, 8; --orb-hi: 4, 66, 2; }
+  :root[data-theme="dark"] .orb { --orb: 48, 253, 40; --orb-hi: 232, 255, 226; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .orb { --orb: 48, 253, 40; --orb-hi: 232, 255, 226; } }
   .hero-cta { margin-top: 40px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
   /* ---------- 2. Access: scale comparison ---------- */
@@ -482,10 +489,11 @@
     .pointer i { width: calc(100% + 120px); }
     .wrap { padding: 0 20px; }
     .wordmark span { display: none; }
-    .hero-stage { padding-top: 130px; }
+    .hero-stage { padding-top: 96px; }
+    .orb { width: 190px; height: 190px; margin: -12px auto 4px; }
     .js .hero { height: 220svh; }
-    .rise { width: 1000px; height: 1000px; margin-left: -500px; top: max(66svh, 560px); --lift: -42svh; }
-    .atmo { width: 900px; margin-left: -450px; height: 520px; top: calc(max(66svh, 560px) - 300px); --lift: -42svh; }
+    .rise { width: 1000px; height: 1000px; margin-left: -500px; top: max(72svh, 640px); --lift: -50svh; }
+    .atmo { width: 900px; margin-left: -450px; height: 520px; top: calc(max(72svh, 640px) - 300px); --lift: -50svh; }
     .impact-layer { padding-top: 22svh; }
     .impact-help { font-size: 15px; margin-top: 22px; padding-top: 16px; }
     .access { min-height: 0; padding: 120px 0 60px; gap: 40px; }
@@ -573,8 +581,11 @@
   <div class="hero-stage">
     <div class="stars far hl" style="--v:40; --d:6" aria-hidden="true"></div>
     <div class="stars near hl" style="--v:110; --d:16" aria-hidden="true"></div>
+    <canvas class="dust" id="dust" aria-hidden="true"></canvas>
     <div class="hero-sky" aria-hidden="true"><div class="body atmo"></div><div class="body rise"></div></div>
     <div class="wrap hero-copy">
+      <!-- A small planet of light points: every beat sweeps through it as a wave (drawn in the script below) -->
+      <canvas class="orb reveal hl" id="orb" style="--v:-420; --d:10" aria-hidden="true"></canvas>
       <h1 class="title reveal hl" style="--v:-320; --d:4">Feel the show</h1>
       <p class="kicker reveal d1 hl" style="--v:-230; --d:3">Live music you can feel.<br>Haptics and live captions for deaf and hard-of-hearing fans.</p>
     <div class="hero-cta reveal d2 hl" style="--v:-160; --d:2">
@@ -934,6 +945,150 @@
       padTimers.push(setTimeout(() => pad.classList.remove("playing"), t + 400));
     });
   });
+</script>
+<script>
+  // Orb: ~560 points on a sphere, turning slowly. Each beat (1.2 s, like the planets' pulse) a wave sweeps
+  // from the top pole to the bottom and pushes the points outward; "Feel the drop" makes it fast and strong.
+  (() => {
+    const cv = document.getElementById("orb");
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext("2d");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const N = matchMedia("(max-width: 700px)").matches ? 420 : 560, GA = Math.PI * (3 - Math.sqrt(5));
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), a = i * GA;
+      pts.push([Math.cos(a) * r, y, Math.sin(a) * r]);
+    }
+    let W = 0, dpr = 1, col = "48,253,40", hi = "232,255,226", visible = true, raf = 0, t0 = performance.now();
+    let lastBeat = -1, burst = 0;
+    // drag to spin (with inertia), click / tap for a strong pulse
+    let dragY = 0, dragX = 0, vel = 0, velX = 0, dragging = false, kickAt = -9, kickNow = false;
+    const dust = document.getElementById("dust"), dctx = dust.getContext("2d"), hero = document.getElementById("hero");
+    const ND = matchMedia("(max-width: 700px)").matches ? 34 : 70;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    // z: 0.15 (far, small, slow) .. 1 (near, bigger, fast). Positions in stage fractions; they wrap around.
+    const motes = Array.from({ length: ND }, () => ({ x: Math.random(), y: Math.random(), z: rnd(.15, 1) ** 1.6, ph: rnd(0, 6.28), vy: rnd(.004, .012) }));
+    const sparks = [];                                   // shed by the orb on each beat, then drift into the parallax
+    let DW = 0, DH = 0;
+    const dsize = () => { DW = dust.clientWidth; DH = dust.clientHeight; dust.width = Math.round(DW * dpr); dust.height = Math.round(DH * dpr); };
+    const drawDust = (t, dt, beat, hp, mx, my) => {
+      const ctxd = dctx; ctxd.clearRect(0, 0, dust.width, dust.height);
+      const lift = hp * DH * 1.6;                        // how far the scroll has carried the scene
+      if (beat || burst) {                               // sparks leave the orb's rim (a click sends a big burst)
+        const o = cv.getBoundingClientRect(), st = dust.getBoundingClientRect();
+        const ox = o.left - st.left + o.width / 2, oy = o.top - st.top + o.height / 2, R = o.width * .33;
+        const n = burst || (document.body.classList.contains("feeling") ? 9 : 3); burst = 0;
+        for (let i = 0; i < n; i++) {
+          const a = rnd(0, 6.28), z = rnd(.4, 1), sp = rnd(26, 70);
+          sparks.push({ x: ox + Math.cos(a) * R, y: oy + Math.sin(a) * R + lift * z, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 6, z, life: 0, max: rnd(2.6, 4.2) });
+        }
+        if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
+      }
+      for (const m of motes) {
+        m.y -= m.vy * dt * m.z;                          // slow upward drift
+        const px = ((m.x * DW + mx * 40 * m.z) % DW + DW) % DW;
+        const py = ((m.y * DH - lift * m.z + my * 30 * m.z) % DH + DH) % DH;
+        const tw = .55 + .45 * Math.sin(t * 1.3 + m.ph);
+        const a = (.08 + m.z * .42) * tw, r = (.4 + m.z * 1.4) * dpr;
+        const c1 = m.z > .65 ? hi : col;
+        if (m.z > .8) {                                  // only the nearest motes get a faint halo
+          ctxd.fillStyle = `rgba(${col},${a * .08})`;
+          ctxd.beginPath(); ctxd.arc(px * dpr, py * dpr, r * 3, 0, 6.2832); ctxd.fill();
+        }
+        ctxd.fillStyle = `rgba(${c1},${a})`;
+        ctxd.beginPath(); ctxd.arc(px * dpr, py * dpr, r, 0, 6.2832); ctxd.fill();
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.life += dt;
+        if (p.life > p.max) { sparks.splice(i, 1); continue; }
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy *= .985;
+        const k = p.life / p.max, a = (1 - k) * (k < .08 ? k / .08 : 1) * .6;
+        const px = p.x + mx * 40 * p.z, py = p.y - lift * p.z + my * 30 * p.z;
+        const r = (.6 + p.z * 1.1) * dpr;
+        ctxd.fillStyle = `rgba(${col},${a * .1})`;
+        ctxd.beginPath(); ctxd.arc(px * dpr, py * dpr, r * 3, 0, 6.2832); ctxd.fill();
+        ctxd.fillStyle = `rgba(${hi},${a})`;
+        ctxd.beginPath(); ctxd.arc(px * dpr, py * dpr, r, 0, 6.2832); ctxd.fill();
+      }
+    };
+    let lastT = 0;
+    const size = () => {
+      dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth;
+      cv.width = cv.height = Math.round(W * dpr);
+    };
+    const colours = () => { const cs = getComputedStyle(cv); col = cs.getPropertyValue("--orb").trim() || col; hi = cs.getPropertyValue("--orb-hi").trim() || hi; };
+    const root = document.documentElement.style;
+    const frame = (now) => {
+      const t = (now - t0) / 1000, fast = document.body.classList.contains("feeling");
+      const period = fast ? .5 : 1.2;
+      if (kickNow) { kickAt = t; kickNow = false; }    // stamp the click on the frame clock
+      const kick = Math.exp(-Math.max(0, t - kickAt) * 3.2); // 1 right after a click, fading out
+      const amp = (fast ? .2 : .11) + kick * .3;
+      const ph = (t % period) / period;                 // 0..1 through the current beat
+      const front = 1.3 - ph * 2.6;                     // wave front: from above the top pole to below the bottom
+      const mx = parseFloat(root.getPropertyValue("--mx")) || 0, my = parseFloat(root.getPropertyValue("--my")) || 0;
+      if (!dragging) { dragY += vel; dragX += velX; vel *= .95; velX *= .9; dragX *= .97; }
+      const ry = t * .25 + mx * .5 + dragY, rx = Math.max(-1.3, Math.min(1.3, -.38 + my * .3 + dragX));
+      const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+      const c = W * dpr / 2, R = c * .66 * (1 + kick * .12);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      // soft light behind the sphere, swelling with the beat
+      const k = Math.min(1, Math.exp(-ph * 5) + kick);
+      const g = ctx.createRadialGradient(c, c, R * .2, c, c, c);
+      g.addColorStop(0, `rgba(${col},${.10 + k * .10})`); g.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+      for (const [px, py, pz] of pts) {
+        const d = py - front;                           // distance from the wave front
+        const push = 1 + amp * Math.exp(-d * d * 60);
+        let x = px * cy + pz * sy, z = -px * sy + pz * cy, y = py;
+        const y2 = y * cx - z * sx; z = y * sx + z * cx; y = y2;
+        const depth = (z + 1) / 2;                      // 0 = back, 1 = front
+        const near = (push - 1) / amp;                   // 0..1: how close to the wave front
+        const a = .12 + depth * .68 + near * .35;
+        const r = (.5 + depth * 1.05 + near * .9) * dpr;
+        ctx.fillStyle = near > .45 ? `rgba(${hi},${Math.min(1, a)})` : `rgba(${col},${Math.min(1, a)})`;
+        ctx.beginPath(); ctx.arc(c + x * R * push, c - y * R * push, r, 0, 6.2832); ctx.fill();
+      }
+      const beatN = Math.floor(t / period), beat = beatN !== lastBeat && lastBeat !== -1; lastBeat = beatN;
+      const dt = Math.min(.05, lastT ? t - lastT : 0); lastT = t;
+      drawDust(t, dt, beat && !still, parseFloat(hero.style.getPropertyValue("--hp")) || 0, mx, my);
+      if (visible && (!still || dragging || kick > .02 || Math.abs(vel) > .001)) raf = requestAnimationFrame(frame);
+    };
+    const start = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
+    let downX = 0, downY = 0, lastX = 0, lastY = 0, moved = 0;
+    cv.addEventListener("pointerdown", (e) => {
+      dragging = true; moved = 0; downX = lastX = e.clientX; downY = lastY = e.clientY; vel = velX = 0;
+      try { cv.setPointerCapture(e.pointerId); } catch {} cv.classList.add("grab"); start();
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+      moved = Math.max(moved, Math.hypot(e.clientX - downX, e.clientY - downY));
+      vel = dx * .012; velX = dy * .008; dragY += vel; dragX += velX;
+    });
+    const release = (e) => {
+      if (!dragging) return;
+      dragging = false; cv.classList.remove("grab");
+      if (e.type === "pointerup" && moved < 6) {        // a click, not a drag: strong pulse + a burst of sparks
+        kickNow = true; burst = 14;
+        navigator.vibrate?.([70, 40, 40]);
+      }
+      start();
+    };
+    cv.addEventListener("pointerup", release);
+    cv.addEventListener("pointercancel", release);
+    size(); dsize(); colours();
+    addEventListener("resize", () => { size(); dsize(); if (still) start(); });
+    // theme switches: re-read the colours
+    new MutationObserver(() => { colours(); if (still) start(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", colours);
+    // draw only while the hero copy is on screen
+    // the dust keeps flying through the whole pinned hero, so watch the hero, not just the orb
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting && !document.hidden; if (visible) start(); }).observe(hero);
+    document.addEventListener("visibilitychange", () => { visible = !document.hidden; if (visible) start(); });
+    start();
+  })();
 </script>
 </body>
 </html>
