@@ -1,6 +1,7 @@
 """Turn stems into app/songs/<song-id>/score.json (the pipeline → app contract, see docs/CLAUDE.md).
 
 Usage:  .venv/bin/python pipeline/score.py <song-id> [--title T] [--artist A] [--drops 62.4,140.8]
+Drops:  --drops, else pipeline/overrides/<song-id>.json {"drops": [...]}, else auto-detected (not in the first 20 s).
 Reads   pipeline/stems/<song-id>/*.wav (from split.py) and pipeline/input/<song-id>.mp3
 Writes  app/songs/<song-id>/score.json and adds/updates the song in app/songs/index.json.
 Title/artist default to the [ti:]/[ar:] tags of app/songs/<song-id>/lyrics.lrc.
@@ -18,7 +19,9 @@ APP_SONGS = ROOT.parent / "app" / "songs"
 
 SR = 22050
 HOP = 128                 # onset analysis hop (~5.8 ms: ±3 ms timing)
-KICK_MS, SNARE_MS, BASS_MS, VOCAL_MS = 70, 40, 60, 50
+KICK_MS, SNARE_MS, BASS_MS, VOCAL_MS = 80, 40, 60, 50
+DUCK_S = 0.06            # no bass/vocal pulse may start this soon after a kick/snare: the hit must stay clean
+DROP_MIN_S = 20          # the beat coming in at the start of a song is not a drop
 SNAP_S = 0.04             # a grid beat snaps to the real attack within ±40 ms
 PRESENT = 0.3             # an instrument "plays" on a beat if its level ≥ 30 % of its loud level (p95)
 
@@ -118,7 +121,7 @@ def grid_layers(kick, drums, beats):
     on = kick_level >= PRESENT * np.percentile(kick_level, 95)
     kt = snap(beats[on], kick_env, np.percentile(kick_env, 99))
     kl = kick_level[on] / np.percentile(kick_level, 95)
-    kicks = [{"t": round(float(t), 3), "ms": KICK_MS, "i": round(float(np.clip(l, 0.7, 1.0)), 2)} for t, l in zip(kt, kl)]
+    kicks = [{"t": round(float(t), 3), "ms": KICK_MS, "i": round(0.75 + 0.25 * float(np.clip(l, 0, 1)), 2)} for t, l in zip(kt, kl)]
 
     # Measured just after the beat: right on it, the kick's own 150–400 Hz harmonics leak in.
     body = window_rms(band(drums, 150, 400), beats, 0.01, 0.10)
@@ -161,7 +164,7 @@ def detect_drops(y_mix, kick, duration, max_drops=3):
         t = t_rms[k]
         kb = ((kick_t >= t - 4) & (kick_t < t)).sum()
         ka = ((kick_t >= t) & (kick_t < t + 4)).sum()
-        if after < loud or t < 8 or t > duration - 8:
+        if after < loud or t < DROP_MIN_S or t > duration - 8:
             continue
         score = (after / (before + 1e-6)) * ((ka + 1) / (kb + 1))
         cands.append((score, t))
@@ -232,8 +235,22 @@ def main():
     bass = onsets(load_mono(stems / "bass.wav"), BASS_MS, min_gap_s=0.15, keep_ratio=0.35, i_lo=0.35, i_hi=0.6)
     vocals = onsets(load_mono(stems / "vocals.wav"), VOCAL_MS, min_gap_s=0.3, keep_ratio=0.5, i_lo=0.25, i_hi=0.4)
     bpm = round(bpm, 2)
-    drops = ([float(x) for x in args.drops.split(",")] if args.drops
-             else detect_drops(mix, kick, duration))
+    hits = np.sort([e["t"] for e in kick + snare])
+
+    def duck(events):
+        t = np.array([e["t"] for e in events])
+        i = np.searchsorted(hits, t, side="right") - 1
+        near = (i >= 0) & (t - hits[np.clip(i, 0, None)] < DUCK_S)
+        return [e for e, n in zip(events, near) if not n]
+    bass, vocals = duck(bass), duck(vocals)
+    override = ROOT / "overrides" / f"{sid}.json"
+    if args.drops:
+        drops = [float(x) for x in args.drops.split(",")]
+    elif override.exists() and "drops" in json.loads(override.read_text()):
+        drops = [float(x) for x in json.loads(override.read_text())["drops"]]
+        print(f"  drops from {override.relative_to(ROOT.parent)}")
+    else:
+        drops = detect_drops(mix, kick, duration)
     # The drop's long hit must land exactly on a kick: snap each drop to the nearest grid kick.
     kick_t = np.array([e["t"] for e in kick])
     if len(kick_t):

@@ -63,10 +63,14 @@ app/
   each hit snapped to the real attack (±40 ms). kick = beats where the kick stem plays;
   snare = beats with snare body (150–400 Hz, just after the beat) AND crack (1–5 kHz) in the drum stem.
   A plain high-pass "snare" picks up hi-hats; plain onset detection drops beats.
+  Kick = 80 ms, i 0.75–1.0 (always the strongest, clearest tap).
 - bass/vocals = sparse soft pulses on note / phrase starts (onsets), not continuous RMS frames:
   a continuous buzz (active ~90 % of the song) drowned the beat and felt random on a phone.
-- `drops` = auto-detected energy jumps after a build-up, or hand-set (`--drops`); always snapped
-  to the nearest grid kick so the long hit lands on the beat.
+  None may start within 60 ms after a kick/snare (removed in the pipeline, ducked again in the app).
+- `drops` = `--drops`, else `pipeline/overrides/<song-id>.json` `{"drops": [...]}`, else auto-detected
+  energy jumps (never in the first 20 s: the beat coming in is not a drop). Always snapped to the
+  nearest grid kick so the long hit lands on the beat. Check drops by ear / stem levels, not by
+  empty LRC lines.
 - `envelope` = onset-strength envelope of the full mix at 100 Hz, normalised; used for mic sync.
   Must be computed the SAME way in Python and JS (same frame size, same normalisation).
 
@@ -79,7 +83,9 @@ app/
 - `navigator.vibrate()` replaces the previous pattern → schedule in rolling windows of ~1.5 s,
   rebuilt slightly before each window ends, based on the current song position.
 - Vibration needs a user gesture first → everything starts from the Start button.
-- Layer priority when events overlap: kick > snare > bass > vocals.
+- Layer priority when events overlap: kick > snare > bass > vocals. Bass/vocals are ducked for
+  60 ms after each kick/snare start. Default layers: Kick + Snare on, Bass + Vocals opt-in.
+  Target: motor on ≤ 30 % of the time even with all layers on.
 - Before a drop: build-up pulses accelerating over ~4 s, then one long hit on the drop.
 - Use the Wake Lock API so the screen never sleeps during playback.
 - Always mirror haptics with a visual pulse on screen (useful on stage and for debugging).

@@ -29,7 +29,7 @@ const state = {
   lyrics: new Lyrics(),
   sync: new TapSync(),
   engine: null,
-  enabled: new Set(LAYERS),
+  enabled: new Set(['kick', 'snare']),   // bass + vocals opt-in: with everything on the beat gets muddy
   wakeLock: null,
   raf: 0,
   shown: 0,              // smoothed pulse intensity

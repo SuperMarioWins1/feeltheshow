@@ -39,6 +39,9 @@ export function capPattern(pattern) {
 // Priority order when events overlap. 'drop' (build-up + drop hit) is synthetic and always on top.
 export const LAYERS = ['kick', 'snare', 'bass', 'vocals'];
 const PRIORITY = ['drop', ...LAYERS];
+const DUCK_S = 0.06;                      // bass/vocals stay off this long after a kick/snare starts
+const DUCKERS = ['kick', 'snare'];
+const DUCKED = new Set(['bass', 'vocals']);
 
 const BUILDUP_S = 4;
 
@@ -89,14 +92,28 @@ function activeEvent(events, t) {
   return null;
 }
 
+/** True if an enabled kick or snare started less than DUCK_S before t. */
+function justHit(prepared, t, enabled) {
+  for (const name of DUCKERS) {
+    if (!enabled.has(name)) continue;
+    const events = prepared.layers[name];
+    const idx = lastStartingBefore(events, t);
+    if (idx >= 0 && t - events[idx].t < DUCK_S) return true;
+  }
+  return false;
+}
+
 /**
- * Intensity at song time t, honouring layer priority.
+ * Intensity at song time t, honouring layer priority. Bass and vocals are
+ * ducked for DUCK_S after each kick/snare start so the hit stays a clean, separate tap.
  * @returns {{i:number, layer:string|null}}
  */
 export function intensityAt(prepared, t, enabled) {
   if (t < 0 || t > prepared.duration) return { i: 0, layer: null };
+  const ducked = justHit(prepared, t, enabled);
   for (const name of PRIORITY) {
     if (name !== 'drop' && !enabled.has(name)) continue;
+    if (ducked && DUCKED.has(name)) continue;
     const e = activeEvent(prepared.layers[name], t);
     if (e && e.i > 0) return { i: Math.min(1, e.i), layer: name };
   }
