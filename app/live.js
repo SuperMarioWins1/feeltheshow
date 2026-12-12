@@ -62,8 +62,12 @@ const STRONG = 2.5 / 1.5;        // an unlocked hit must clear the threshold by 
 const TEMPO_S = [0.4, 1.0];      // beat period searched (60–150 BPM; faster songs lock on the half beat)
 const PHASE_WIN = 0.07;          // s: an onset this close to the predicted beat confirms it
 const LOCK_BEATS = 3;            // confirmed beats in a row before the tracker drives the hits
-const LEAD_S = 0.03;             // locked: fire this early, to make up for the analysis window (the onset
-                                 // is seen ~20–40 ms late) and the motor spin-up
+// Locked: fire this early. Predicted beats follow the onsets as the phone hears them, so they carry
+// the whole delay: mic input (Chrome reports it as the track's latency; Android is often 40–100 ms),
+// the analysis window (~20 ms), half a poll (10 ms) and the motor spin-up (~20 ms).
+const LEAD_BASE_S = 0.05;        // analysis + poll + motor
+const MIC_LATENCY_S = 0.05;      // mic input delay when the browser doesn't report one
+const LEAD_S = [0.06, 0.16];     // clamp
 const PEAK_DECAY = 0.9983;       // per 20 ms frame: recent kick peak, half-life ~8 s
 const KICK_MS = [45, 90];        // hit length from weak to full kick
 const KICK_MIN_I = 0.2;          // weaker than this (vs the recent peak): no hit
@@ -201,7 +205,7 @@ export class LiveHaptics {
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, latency: { ideal: 0 } },
       });
     } catch (err) {
       this.release();
@@ -209,6 +213,9 @@ export class LiveHaptics {
     }
     if (!this.running) { stream.getTracks().forEach((t) => t.stop()); return; } // released meanwhile
     this.stream = stream;
+    const micLat = stream.getAudioTracks()[0]?.getSettings?.().latency;
+    this.lead = Math.min(LEAD_S[1], Math.max(LEAD_S[0],
+      LEAD_BASE_S + (typeof micLat === 'number' && micLat > 0 ? micLat : MIC_LATENCY_S)));
 
     this.source = this.ctx.createMediaStreamSource(stream);
     this.analyser = this.ctx.createAnalyser();
@@ -369,7 +376,7 @@ export class LiveHaptics {
     // Visual: hits flash full, loudness glows underneath, smooth release.
     const target = now < this.hitUntil ? (this.layer === 'vocals' ? 0.55 : 1) : this._buzz() * 2;
     this.intensity = Math.max(target, this.intensity * 0.85);
-    this.stats = { db, floor: this.floor, ceil: this.ceil, level: this.level, flux: f, threshold, hits: this.hits, voiceRatio, dip, voiceMs: this.voiceMs, beat: this.beat, periodic: this.periodic, music: this.music, tempo: this.tr.P, locked: this.tr.conf >= LOCK_BEATS && this.tr.miss <= 1, vocal: this.vocalTaps || 0 };
+    this.stats = { db, floor: this.floor, ceil: this.ceil, level: this.level, flux: f, threshold, hits: this.hits, voiceRatio, dip, voiceMs: this.voiceMs, beat: this.beat, periodic: this.periodic, music: this.music, tempo: this.tr.P, locked: this.tr.conf >= LOCK_BEATS && this.tr.miss <= 1, vocal: this.vocalTaps || 0, lead: this.lead };
   }
 
   /** One vibration now: kick hits and vocal taps share this so they never cut each other off. */
@@ -414,7 +421,7 @@ export class LiveHaptics {
       tr.next += tr.P; tr.confirmed = false; tr.fired = false;
     }
     let kick = 0; // intensity of a hit to play now, 0 = none
-    if (locked && tr.next !== null && !tr.fired && t >= tr.next - LEAD_S && now - this.lastKick > 200) {
+    if (locked && tr.next !== null && !tr.fired && t >= tr.next - this.lead && now - this.lastKick > 200) {
       tr.fired = true; kick = tr.beatI;                       // on the predicted beat
     }
     if (cand && tr.P) {
