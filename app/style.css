@@ -188,6 +188,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .nudge-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 .nudge-row .btn { padding: 0 8px; font-size: 16px; }
 .hint { font-size: 14px; color: var(--muted); }
+.vibe-btn[aria-pressed="true"] { border-color: var(--pulse); color: var(--pulse); }
 
 /* Debug overlay (?debug=1) */
 .debug {

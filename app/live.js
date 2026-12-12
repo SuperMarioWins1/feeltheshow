@@ -33,6 +33,11 @@ export class LiveHaptics {
     this.canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
   }
 
+  /** The open mic track (shared with live captions), or null. */
+  get track() {
+    return this.stream?.getAudioTracks()[0] || null;
+  }
+
   /** Call synchronously inside a tap handler. Resolves once the mic is live; rejects if denied. */
   async start() {
     this.stop();

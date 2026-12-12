@@ -102,18 +102,40 @@ function openSpeechOnly() {
   state.speechText = speech.supported ? 'Waiting for speech…' : 'Live captions need Chrome.';
   setPlaying(false);
   show('player');
-  // Still inside the tap: start the mic (and its AudioContext) and captions now.
-  live.start().catch((err) => {
+  // Still inside the tap: start captions and the mic (and its AudioContext) now.
+  toggleSpeech(true);
+  startLiveVibration();
+  renderCaptions();
+  requestWakeLock();
+  liveLoop();
+}
+
+/** Mic haptics on; once the mic is open, captions switch to that same track (one shared mic). */
+function startLiveVibration() {
+  setVibeButton(true);
+  live.start().then(() => {
+    if (live.running) speech.setTrack(live.track);
+  }).catch((err) => {
     console.warn('Live haptics unavailable', err);
+    setVibeButton(false);
     $('song-time').textContent = 'Mic blocked: no vibration';
     state.speechText = 'Allow the microphone to feel the sound (tap the lock icon in the address bar).';
     lastCaption = '';
     renderCaptions();
   });
-  toggleSpeech(true);
-  renderCaptions();
-  requestWakeLock();
-  liveLoop();
+}
+
+/** Mic haptics off: frees the microphone so captions can use it on their own. */
+function stopLiveVibration() {
+  live.stop();
+  speech.setTrack(null);
+  setVibeButton(false);
+}
+
+function setVibeButton(on) {
+  const btn = $('live-vibe');
+  btn.setAttribute('aria-pressed', String(on));
+  btn.textContent = on ? 'Vibration on' : 'Vibration off';
 }
 
 function liveLoop() {
@@ -125,7 +147,8 @@ function liveLoop() {
       `live mic ${live.running && live.analyser ? 'on' : 'off'}  hits ${s.hits ?? 0}  vibrate:${live.canVibrate}`,
       `dB ${f(s.db)}  floor ${f(s.floor)}  ceil ${f(s.ceil)}  level ${f(s.level, 2)}`,
       `flux ${f(s.flux, 4)}  threshold ${f(s.threshold, 4)}`,
-      `pwm slot ${PWM.slotMs} minon ${PWM.minOnMs}  speech ${speech.active ? speech.lang : 'off'} ${speech.lastError || ''}`,
+      `pwm slot ${PWM.slotMs} minon ${PWM.minOnMs}`,
+      `speech ${speech.active ? speech.lang : 'off'} via ${speech.source || '-'}  results ${speech.results || 0}  err ${speech.lastError || '-'}`,
     ].join('\n');
   }
   state.raf = requestAnimationFrame(liveLoop);
@@ -139,6 +162,7 @@ function setPlaying(playing) {
   $('layers').hidden = speechMode;
   document.querySelector('.nudge-row').hidden = speechMode;
   document.querySelector('.controls .hint').hidden = speechMode;
+  $('live-vibe').hidden = !speechMode;
   $('start').textContent = 'START';
 }
 
@@ -270,7 +294,7 @@ function renderDebug(pos) {
 // ---------- Live speech ----------
 
 function toggleSpeech(on = !speech.active) {
-  if (on) speech.start();
+  if (on) speech.start(live.track);
   else speech.stop();
   $('speech-toggle').setAttribute('aria-pressed', String(speech.active));
   if (!speech.active) state.speechText = '';
@@ -348,6 +372,7 @@ $('nudge-minus').addEventListener('click', () => nudge(-NUDGE_S));
 $('nudge-plus').addEventListener('click', () => nudge(NUDGE_S));
 $('resync').addEventListener('click', resync);
 $('speech-toggle').addEventListener('click', () => toggleSpeech());
+$('live-vibe').addEventListener('click', () => (live.running ? stopLiveVibration() : startLiveVibration()));
 $('speech-only').addEventListener('click', openSpeechOnly);
 $('vibrate-test').addEventListener('click', testVibration);
 for (const btn of document.querySelectorAll('.lang-btn')) btn.addEventListener('click', cycleLang);

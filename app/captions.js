@@ -53,6 +53,8 @@ export class LiveSpeech {
         if (r.isFinal) finalText += r[0].transcript;
         else interim += r[0].transcript;
       }
+      this.results = (this.results || 0) + 1;
+      this.lastError = '';
       this.onText((finalText || interim).trim(), !interim);
     };
     // Chrome ends sessions after silence; keep it alive while the user wants captions.
@@ -61,19 +63,21 @@ export class LiveSpeech {
       if (!this.active) return;
       clearTimeout(this.restartTimer);
       this.restartTimer = setTimeout(() => {
-        if (!this.active) return;
-        try { this.rec.start(); } catch { /* already started */ }
+        if (this.active) this._begin();
       }, 300);
     };
     this.rec.onerror = (ev) => {
       this.lastError = ev.error;
-      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-        this.active = false;
-        this.onText('Microphone permission denied', true);
-      } else if (ev.error === 'audio-capture') {
-        // Usually another mic user (e.g. live haptics) holds the microphone.
-        this.onText('Captions can’t reach the microphone right now', true);
-      }
+      // 'no-speech' and 'aborted' are routine (silence, restarts): the session just restarts.
+      const msg = {
+        'not-allowed': 'Microphone permission denied',
+        'service-not-allowed': 'Microphone permission denied',
+        'audio-capture': 'Captions can’t reach the microphone. Turn vibration off to free it.',
+        network: 'Captions need an internet connection',
+        'language-not-supported': 'This language isn’t available for captions on this phone',
+      }[ev.error];
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') this.active = false;
+      if (msg) this.onText(msg, true);
     };
   }
 
@@ -88,10 +92,35 @@ export class LiveSpeech {
     if (this.active) this.rec.stop();
   }
 
-  start() {
+  /**
+   * @param {MediaStreamTrack} [track]  mic track already open in the page (live haptics).
+   *   Recent Chrome can recognise from it, so captions and haptics share one microphone instead of
+   *   fighting over it (Android gives the mic to one recorder only). Older Chrome ignores it.
+   */
+  start(track) {
     if (!this.supported || this.active) return;
     this.active = true;
-    try { this.rec.start(); } catch { /* already started */ }
+    this.track = track;
+    this._begin();
+  }
+
+  /** Switch the audio source of a running session (null = Chrome opens its own mic). */
+  setTrack(track) {
+    this.track = track;
+    if (this.active) this.rec.abort(); // onend restarts with the new source
+  }
+
+  _begin() {
+    const track = this.track?.readyState === 'live' ? this.track : null;
+    try {
+      if (track) this.rec.start(track);
+      else this.rec.start();
+      this.source = track ? 'shared mic' : 'own mic';
+    } catch (err) {
+      if (err.name === 'InvalidStateError') return; // already running
+      // Chrome without track support may reject the argument: fall back to its own mic.
+      try { this.rec.start(); this.source = 'own mic'; } catch { /* already started */ }
+    }
   }
 
   stop() {
