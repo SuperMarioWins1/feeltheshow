@@ -1,6 +1,6 @@
-import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS } from './haptics.js';
-import { TapSync, NUDGE_S } from './sync.js';
-import { parseLRC, Lyrics, LiveSpeech } from './captions.js';
+import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS } from './haptics.js?v=__V__';
+import { TapSync, NUDGE_S } from './sync.js?v=__V__';
+import { parseLRC, Lyrics, LiveSpeech } from './captions.js?v=__V__';
 
 const $ = (id) => document.getElementById(id);
 const PARAMS = new URLSearchParams(location.search);

@@ -29,6 +29,9 @@ jobs:
           cp index.html _site/
           cp -r app _site/app
           touch _site/.nojekyll
+          # Cache-bust: Pages serves files with max-age=600, so stamp each deploy's
+          # script/style URLs with the commit id. Keep every import on ?v=__V__.
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/app/index.html _site/app/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
