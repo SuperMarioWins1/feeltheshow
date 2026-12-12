@@ -251,7 +251,7 @@ function simulate(ids, index, label) {
   queueLabel = label;
   sim.load(ids.map(songEntry), index);
   sim.play();
-  $('sim-title').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  document.querySelector('.panel.sim').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function renderSim() {
