@@ -51,6 +51,16 @@ Only these still need `sh native/sync-ios.sh` and Run in Xcode: changes to the S
   speech recognition inside the app's web view; if that doesn't work on a given iOS version, native
   speech recognition (`SFSpeechRecognizer`) is the next step.
 
+## Share it without paying (sideload)
+
+```sh
+sh native/build-ipa.sh
+```
+builds an unsigned `download/feeltheshow.ipa`. The homepage's "iPhone app" button opens
+`download/iphone.html`, which explains installing it with Sideloadly or AltStore: the tester signs it with
+their own free Apple ID, from a computer, and renews it every 7 days. Commit and push the .ipa to publish
+a new one (only needed after plugin changes: the app loads the live site).
+
 ## Share it with TestFlight
 
 Needs the Apple Developer Program ($99/year, https://developer.apple.com/programs/enroll/).

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feel the Show for iPhone</title>
+<link rel="icon" href="../app/icon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; --bg: #030403; --fg: #e9ece8; --dim: #9aa39a; --acc: #30fd28; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 22px 80px; }
+  a { color: var(--acc); }
+  .back { font-size: 15px; color: var(--dim); text-decoration: none; }
+  h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.1; margin: 28px 0 14px; letter-spacing: -.01em; }
+  .lede { color: var(--dim); margin: 0 0 30px; }
+  .get { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 30px;
+         border-radius: 999px; background: var(--acc); color: #030403; font-weight: 700; text-decoration: none; }
+  .size { color: var(--dim); font-size: 15px; margin-left: 12px; }
+  ol { padding-left: 1.3em; margin: 34px 0; }
+  li { margin: 0 0 18px; padding-left: 6px; }
+  li strong { color: var(--fg); }
+  .note { border-left: 3px solid var(--acc); padding: 4px 0 4px 16px; color: var(--dim); font-size: 16px; margin: 0 0 18px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Feel the Show</a>
+  <h1>Feel the Show for iPhone</h1>
+  <p class="lede">iPhone browsers can't vibrate, so the iPhone version is an app. It isn't on the App Store:
+    you install it yourself from a computer, with your own Apple ID. It takes about 5 minutes.</p>
+
+  <a class="get" href="feeltheshow.ipa" download>Download the app (.ipa)</a><span class="size">about 1 MB</span>
+
+  <ol>
+    <li><strong>On a Mac or Windows computer</strong>, install <a href="https://sideloadly.io">Sideloadly</a> (free).
+      On Windows it also needs iTunes and iCloud from Apple's website, not the Microsoft Store.</li>
+    <li><strong>Download</strong> the app file above onto that computer.</li>
+    <li><strong>Connect your iPhone</strong> with a cable, unlock it and tap <em>Trust</em> if it asks.</li>
+    <li><strong>Open Sideloadly</strong>, drag <code>feeltheshow.ipa</code> onto it, type your Apple ID email and press
+      <em>Start</em>. It asks for your Apple ID password; Sideloadly uses it to have Apple sign the app for you.</li>
+    <li><strong>On the iPhone</strong>: Settings → General → VPN &amp; Device Management → tap your Apple ID → <em>Trust</em>.</li>
+    <li>Still on the iPhone: Settings → Privacy &amp; Security → <strong>Developer Mode</strong> → on, and let it restart.</li>
+    <li>Open <strong>Feel the Show</strong>, pick a stage and hold the phone. That's it.</li>
+  </ol>
+
+  <p class="note">With a free Apple ID the app stops opening after 7 days. Do steps 3–4 again to renew it
+    (your settings stay). A free Apple ID can have up to 3 such apps at a time.</p>
+  <p class="note">Prefer an open-source tool? <a href="https://altstore.io">AltStore</a> works too and can renew the app over Wi-Fi.</p>
+  <p class="note">The app needs internet to open: it always shows the latest version of Feel the Show.</p>
+</main>
+</body>
+</html>

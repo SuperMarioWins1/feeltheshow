@@ -520,7 +520,7 @@
     <div class="hero-cta reveal d2 hl" style="--v:-160; --d:2">
         <a href="app/" class="btn btn-primary">Open the app</a>
         <a href="download/feeltheshow.apk" class="btn" data-app="android" download>Android app</a>
-        <a class="btn" data-app="ios" hidden>iPhone app</a>
+        <a href="download/iphone.html" class="btn" data-app="ios">iPhone app</a>
         <button class="btn" id="feelBtn" type="button"><span class="dot" aria-hidden="true"></span>Feel the drop</button>
       </div>
     </div>
@@ -658,7 +658,7 @@
       <div class="hero-cta reveal d2">
         <a href="app/" class="btn btn-primary">Open the app</a>
         <a href="download/feeltheshow.apk" class="btn" data-app="android" download>Android app</a>
-        <a class="btn" data-app="ios" hidden>iPhone app</a>
+        <a href="download/iphone.html" class="btn" data-app="ios">iPhone app</a>
         <a href="https://github.com/SuperMarioWins1/feeltheshow" class="btn">GitHub</a>
       </div>
     </div>
@@ -682,8 +682,8 @@
 <script>
   document.documentElement.classList.add("js");
 
-  // App download buttons. Paste the TestFlight public link here once the iPhone build is up;
-  // until then the iPhone button stays hidden. Phones only see their own platform's button.
+  // App download buttons; phones only see their own platform's. The iPhone button leads to the
+  // sideload page (download/iphone.html) unless a TestFlight public link is pasted here.
   const IOS_APP_URL = "";
   {
     const ua = navigator.userAgent;
@@ -691,8 +691,8 @@
     const isAndroid = /Android/.test(ua);
     for (const a of document.querySelectorAll("[data-app]")) {
       const ios = a.dataset.app === "ios";
-      if (ios && IOS_APP_URL) a.href = IOS_APP_URL;
-      a.hidden = ios ? !IOS_APP_URL || isAndroid : isIOS;
+      if (ios) a.href = IOS_APP_URL || "download/iphone.html";
+      a.hidden = ios ? isAndroid : isIOS;
     }
   }
 
