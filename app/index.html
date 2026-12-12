@@ -28,6 +28,11 @@
     <p id="vibrate-status" class="vibrate-status" aria-live="polite" hidden></p>
   </div>
   <div class="bottom">
+    <div class="strength" role="radiogroup" aria-label="Vibration strength">
+      <button type="button" role="radio" data-strength="fine" aria-checked="false">Fine</button>
+      <button type="button" role="radio" data-strength="normal" aria-checked="true">Normal</button>
+      <button type="button" role="radio" data-strength="strong" aria-checked="false">Strong</button>
+    </div>
     <button id="vibrate-test" class="btn btn-ghost btn-block" type="button">Test vibration</button>
     <div class="row-2">
       <button id="speech-only" class="btn btn-ghost" type="button">Live captions only</button>

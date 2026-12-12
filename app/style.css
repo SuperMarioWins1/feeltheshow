@@ -108,6 +108,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .song .play { margin-left: auto; width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--pulse); color: #140805; display: grid; place-items: center; font-size: 18px; }
 .warning { margin-top: 20px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--pulse-2); color: var(--pulse-2); font-size: 16px; }
 .bottom { padding-top: 16px; display: grid; gap: 12px; }
+.strength { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-2); }
+.strength button { min-height: 52px; border: 0; border-radius: 999px; background: transparent; font-weight: 800; font-size: 16px; color: var(--muted); }
+.strength button[aria-checked="true"] { background: var(--pulse); color: #140805; }
 .row-2 { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
 .lang-btn { font-size: 16px; letter-spacing: .04em; }
 .row-2 .lang-btn { min-width: var(--tap); padding: 0 18px; }

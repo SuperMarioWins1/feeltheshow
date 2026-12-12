@@ -1,13 +1,24 @@
-import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS } from './haptics.js?v=__V__';
+import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS, STRENGTHS, samplePattern, capPattern } from './haptics.js?v=__V__';
 import { TapSync, NUDGE_S } from './sync.js?v=__V__';
 import { parseLRC, Lyrics, LiveSpeech } from './captions.js?v=__V__';
 
 const $ = (id) => document.getElementById(id);
 const PARAMS = new URLSearchParams(location.search);
 const DEBUG = PARAMS.has('debug');
-// PWM tuning for weak vibration motors, e.g. ?minon=12 or ?slot=40&minon=15 (defaults from docs: 20 / 4 ms).
+// PWM settings: a strength preset (saved), optionally overridden by ?slot=40&minon=15 for fine tuning.
 const num = (k) => (PARAMS.has(k) && Number(PARAMS.get(k)) > 0 ? Number(PARAMS.get(k)) : undefined);
-const PWM = { slotMs: num('slot'), minOnMs: num('minon') };
+const PWM = { ...STRENGTHS.normal };
+function applyStrength(name) {
+  const preset = STRENGTHS[name] ? name : 'normal';
+  Object.assign(PWM, STRENGTHS[preset], {
+    ...(num('slot') && { slotMs: num('slot') }),
+    ...(num('minon') && { minOnMs: num('minon') }),
+  });
+  try { localStorage.setItem('strength', preset); } catch { /* private mode */ }
+  for (const b of document.querySelectorAll('[data-strength]')) {
+    b.setAttribute('aria-checked', String(b.dataset.strength === preset));
+  }
+}
 const LAYER_COLORS = { drop: '--drop', kick: '--kick', snare: '--snare', bass: '--bass', vocals: '--vocals' };
 
 const state = {
@@ -221,7 +232,7 @@ function renderDebug(pos) {
     `pos ${pos.toFixed(3)}s  offset ${state.sync.offset.toFixed(2)}s  vibrate:${e?.supported} last:${e?.lastResult}`,
     `active ${activeLayers(state.score, pos, state.enabled).join(',') || '-'}`,
     `enabled ${[...state.enabled].join(',')}`,
-    `window @${e?.lastBuiltAt.toFixed(2)}s  ${p.length} segs  pwm slot ${PWM.slotMs ?? 20} minon ${PWM.minOnMs ?? 4}`,
+    `window @${e?.lastBuiltAt.toFixed(2)}s  ${p.length} segs  pwm slot ${PWM.slotMs} minon ${PWM.minOnMs}`,
     `pattern [${p.slice(0, 24).join(',')}${p.length > 24 ? ',…' : ''}]`,
   ].join('\n');
 }
@@ -268,10 +279,11 @@ function testVibration() {
     el.textContent = "This browser has no vibration support. Use Chrome on Android.";
     return;
   }
-  const ok = navigator.vibrate([400, 150, 400]);
+  // One long buzz (proves the phone can vibrate), then 2 s of song-like beats at the chosen strength.
+  const ok = navigator.vibrate(capPattern([400, 400, ...samplePattern(PWM)])[0]);
   el.className = ok ? 'vibrate-status' : 'vibrate-status bad';
   el.textContent = ok
-    ? "Chrome accepted the vibration. Felt nothing? Turn off Silent mode (Vibrate or Sound mode both work) and check that vibration isn't switched off in Android settings."
+    ? 'One long buzz, then 2 seconds of beats. Beats too weak or missing? Pick Strong and test again. Nothing at all? Turn off Silent mode and check Android vibration settings.'
     : 'Chrome blocked the vibration. Reload the page and tap again.';
 }
 
@@ -309,6 +321,9 @@ $('speech-toggle').addEventListener('click', () => toggleSpeech());
 $('speech-only').addEventListener('click', openSpeechOnly);
 $('vibrate-test').addEventListener('click', testVibration);
 for (const btn of document.querySelectorAll('.lang-btn')) btn.addEventListener('click', cycleLang);
+for (const btn of document.querySelectorAll('[data-strength]')) {
+  btn.addEventListener('click', () => applyStrength(btn.dataset.strength));
+}
 
 for (const btn of document.querySelectorAll('.layer')) {
   btn.addEventListener('click', () => {
@@ -328,6 +343,9 @@ if (!speech.supported) {
 let savedLang = null;
 try { savedLang = localStorage.getItem('captionLang'); } catch { /* private mode */ }
 setLang(savedLang || 'ro-RO');
+let savedStrength = null;
+try { savedStrength = localStorage.getItem('strength'); } catch { /* private mode */ }
+applyStrength(savedStrength || 'normal');
 if (DEBUG) $('debug').hidden = false;
 
 loadSongList();

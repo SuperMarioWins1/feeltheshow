@@ -5,8 +5,36 @@
 
 export const SLOT_MS = 20;
 export const MIN_ON_MS = 4;
+
+// Many phone motors can't render the 4 ms pulses of the documented PWM ('fine'),
+// so longer slots / minimum pulses are offered as user-selectable strengths.
+export const STRENGTHS = {
+  fine: { slotMs: 20, minOnMs: 4 },
+  normal: { slotMs: 40, minOnMs: 16 },
+  strong: { slotMs: 60, minOnMs: 35 },
+};
+
+/** ~2 s song-like sample (kicks, snare, bass) to feel a strength setting. */
+export function samplePattern(pwm) {
+  const kick = [0, 0.5, 1, 1.5].map((t) => ({ t, ms: 70, i: 1 }));
+  const snare = [0.5, 1.5].map((t) => ({ t: t + 0.25, ms: 25, i: 0.8 }));
+  const bass = [];
+  for (let t = 0.25; t < 2; t += 0.5) {
+    for (let k = 0; k < 3; k++) bass.push({ t: t + k * 0.05, ms: 50, i: 0.5 - k * 0.15 });
+  }
+  const sample = prepareScore({ duration: 2, layers: { kick, snare, bass }, drops: [] });
+  return buildPattern(sample, 0, 2, new Set(LAYERS), pwm);
+}
 export const WINDOW_S = 1.5;
 export const REBUILD_S = 1.2;
+// Chrome truncates vibrate() patterns longer than 99 entries.
+export const MAX_PATTERN = 99;
+
+/** Cap a pattern at MAX_PATTERN entries (ending on a vibrate entry); returns [pattern, coveredMs]. */
+export function capPattern(pattern) {
+  const p = pattern.length > MAX_PATTERN ? pattern.slice(0, MAX_PATTERN) : pattern;
+  return [p, p.reduce((a, b) => a + b, 0)];
+}
 
 // Priority order when events overlap. 'drop' (build-up + drop hit) is synthetic and always on top.
 export const LAYERS = ['kick', 'snare', 'bass', 'vocals'];
@@ -102,8 +130,11 @@ export function buildPattern(prepared, startPos, durationS, enabled, { slotMs = 
     acc = ms;
   };
   for (let k = 0; k < slots; k++) {
-    const t = startPos + (k * slotMs + slotMs / 2) / 1000; // sample slot centre
-    const { i } = intensityAt(prepared, t, enabled);
+    // Strongest intensity anywhere in the slot (5 ms steps), so short hits never fall between samples.
+    let i = 0;
+    for (let ms = 0; ms < slotMs; ms += 5) {
+      i = Math.max(i, intensityAt(prepared, startPos + (k * slotMs + ms) / 1000, enabled).i);
+    }
     const on = i > 0 ? Math.min(slotMs, Math.max(minOnMs, Math.round(i * slotMs))) : 0;
     push(true, on);
     push(false, slotMs - on);
@@ -123,7 +154,7 @@ export class HapticEngine {
    * @param {Set<string>} enabled  enabled layer names (mutated by the UI)
    * @param {{slotMs?:number, minOnMs?:number}} pwm  PWM tuning (defaults: SLOT_MS / MIN_ON_MS)
    */
-  constructor(prepared, clock, enabled, pwm = {}) {
+  constructor(prepared, clock, enabled, pwm = STRENGTHS.normal) {
     this.pwm = pwm;
     this.prepared = prepared;
     this.clock = clock;
@@ -157,9 +188,13 @@ export class HapticEngine {
   _tick() {
     const pos = this.clock();
     this.lastBuiltAt = pos;
-    this.lastPattern = buildPattern(this.prepared, pos, WINDOW_S, this.enabled, this.pwm);
+    const [pattern, coveredMs] = capPattern(buildPattern(this.prepared, pos, WINDOW_S, this.enabled, this.pwm));
+    this.lastPattern = pattern;
     // vibrate() returns false when Chrome refuses (no user tap yet, bad pattern...).
-    if (this.supported) this.lastResult = navigator.vibrate(this.lastPattern.length ? this.lastPattern : 0);
-    this.timer = setTimeout(() => this._tick(), REBUILD_S * 1000);
+    if (this.supported) this.lastResult = navigator.vibrate(pattern.length ? pattern : 0);
+    // A capped pattern covers less than the window: rebuild before it runs out.
+    const capped = pattern.length === MAX_PATTERN;
+    const delay = capped ? Math.max(200, Math.min(REBUILD_S * 1000, coveredMs - 100)) : REBUILD_S * 1000;
+    this.timer = setTimeout(() => this._tick(), delay);
   }
 }
