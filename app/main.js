@@ -217,15 +217,15 @@ function openSpeechOnly() {
 const CAPTION_IDLE_MS = 4000;    // no new words for this long → back to vibration
 const CAPTION_MAX_MS = 10000;    // re-check for music at least this often (captions can't hear the beat;
                                  // sung lyrics keep them busy). Each re-check costs ~3–4 s of captions.
-const live_ = { mode: 'auto', state: null, since: 0 };
+const live_ = { mode: 'vibrate', state: null, since: 0 };
 
 function savedLiveMode() {
-  try { return localStorage.getItem('liveMode') || 'auto'; } catch { return 'auto'; }
+  try { return localStorage.getItem('fts-live-mode') || 'vibrate'; } catch { return 'vibrate'; }
 }
 
 function setLiveMode(mode, { fromTap = false } = {}) {
-  live_.mode = ['auto', 'vibrate', 'captions'].includes(mode) ? mode : 'auto';
-  try { localStorage.setItem('liveMode', live_.mode); } catch { /* private mode */ }
+  live_.mode = ['auto', 'vibrate', 'captions'].includes(mode) ? mode : 'vibrate';
+  try { localStorage.setItem('fts-live-mode', live_.mode); } catch { /* private mode */ }
   for (const b of document.querySelectorAll('[data-live-mode]')) {
     b.setAttribute('aria-checked', String(b.dataset.liveMode === live_.mode));
   }
