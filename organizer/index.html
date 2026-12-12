@@ -73,10 +73,8 @@
           <option value="fine">Fine</option><option value="normal" selected>Normal</option><option value="strong">Strong</option>
         </select>
       </div>
-      <div class="checks">
-        <label><input id="sim-sound" type="checkbox" checked> Hear the haptics</label>
-        <label id="sim-vibrate-row"><input id="sim-vibrate" type="checkbox" checked> Vibrate this phone</label>
-        <label id="sim-track-row" hidden><input id="sim-track" type="checkbox" checked> Play the track</label>
+      <div id="sim-track-row" class="checks" hidden>
+        <label><input id="sim-track" type="checkbox" checked> Play the track</label>
       </div>
       <div id="sim-drops" class="drops"></div>
       <ol id="sim-queue" class="queue"></ol>
