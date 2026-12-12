@@ -229,8 +229,8 @@
   .hero-sky { position: absolute; inset: 0; z-index: 2; pointer-events: none;
     -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
   .hero-sky .body { translate: calc(var(--mx, 0) * 10px) calc(var(--hp, 0) * var(--lift) + var(--my, 0) * 10px); }
-  .rise { --lift: -47svh; scale: calc(1 + var(--hp, 0) * .22);
-    width: 1700px; height: 1700px; left: 50%; top: max(70svh, 700px); margin-left: -850px;
+  .rise { --lift: -53svh; scale: calc(1 + var(--hp, 0) * .22);
+    width: 1700px; height: 1700px; left: 50%; top: max(76svh, 770px); margin-left: -850px;
   }
   /* The light lives on a pseudo-element so the beat pulses only the light, never the body's fill */
   .rise::after, .corona::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: breathe 1.2s ease-in-out infinite; }
@@ -243,9 +243,9 @@
   }
   /* Atmosphere: soft light above the horizon only (the opaque body hides the lower half) */
   .atmo {
-    --lift: -47svh; opacity: calc(.75 + var(--hp, 0) * .6);
+    --lift: -53svh; opacity: calc(.75 + var(--hp, 0) * .6);
     width: 1600px; height: 760px; left: 50%; margin-left: -800px; border-radius: 0; background: radial-gradient(ellipse 45% 38% at 50% 62%, rgba(var(--accent-rgb), .28), rgba(var(--accent-rgb), .08) 50%, transparent 100%);
-    top: calc(max(70svh, 700px) - 430px);
+    top: calc(max(76svh, 770px) - 430px);
   }
   /* Starfield on two depths (far = small and slow, near = brighter and faster). Dark theme only. */
   .stars { position: absolute; inset: -120px 0; pointer-events: none; opacity: var(--stars);
