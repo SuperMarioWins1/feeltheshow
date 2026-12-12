@@ -54,6 +54,7 @@ export class LiveSpeech {
         else interim += r[0].transcript;
       }
       this.results = (this.results || 0) + 1;
+      this.lastResultAt = performance.now();
       this.lastError = '';
       this.onText((finalText || interim).trim(), !interim);
     };

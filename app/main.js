@@ -98,57 +98,94 @@ function openSpeechOnly() {
   state.score = null;
   state.engine = null;
   $('song-title').textContent = 'Live';
-  $('song-time').textContent = 'Listening…';
-  state.speechText = speech.supported ? 'Waiting for speech…' : 'Live captions need Chrome.';
+  state.speechText = speech.supported ? '' : 'Live captions need Chrome.';
   setPlaying(false);
   show('player');
-  // Still inside the tap: start captions and the mic (and its AudioContext) now.
-  toggleSpeech(true);
-  startLiveVibration();
-  renderCaptions();
+  // Still inside the tap: this first live.start() creates the AudioContext that later
+  // automatic switches reuse (Android may block creating one without a tap).
+  setLiveMode(savedLiveMode(), { fromTap: true });
   requestWakeLock();
   liveLoop();
 }
 
-/** Mic haptics on; once the mic is open, captions switch to that same track (one shared mic). */
-function startLiveVibration() {
-  setVibeButton(true);
-  live.start().then(() => {
-    if (live.running) speech.setTrack(live.track);
-  }).catch((err) => {
+// ---------- Live mode: one microphone, two users ----------
+// Android gives the mic to one recorder at a time, so vibration (our mic analysis) and Google
+// captions take turns. 'auto': vibrate with the music; when the voice detector hears speech, hand
+// the mic to captions (double-tap cue); after ~4 s without new words, take it back.
+
+const CAPTION_IDLE_MS = 4000;    // no new words for this long → back to vibration
+const CAPTION_MAX_MS = 15000;    // re-check for music at least this often (captions can't hear the beat)
+const live_ = { mode: 'auto', state: null, since: 0 };
+
+function savedLiveMode() {
+  try { return localStorage.getItem('liveMode') || 'auto'; } catch { return 'auto'; }
+}
+
+function setLiveMode(mode, { fromTap = false } = {}) {
+  live_.mode = ['auto', 'vibrate', 'captions'].includes(mode) ? mode : 'auto';
+  try { localStorage.setItem('liveMode', live_.mode); } catch { /* private mode */ }
+  for (const b of document.querySelectorAll('[data-live-mode]')) {
+    b.setAttribute('aria-checked', String(b.dataset.liveMode === live_.mode));
+  }
+  // The first start inside the tap always opens the mic (sets up audio); captions-only then releases it.
+  if (live_.mode === 'captions') {
+    if (fromTap && !live.ctx) live.start().then(() => { if (live_.mode === 'captions') live.release(); }).catch(() => {});
+    enterCaptions(false);
+  } else {
+    enterVibrate();
+  }
+}
+
+function enterVibrate() {
+  live_.state = 'vibrate';
+  live_.since = performance.now();
+  speech.stop();
+  live.start().catch((err) => {
     console.warn('Live haptics unavailable', err);
-    setVibeButton(false);
     $('song-time').textContent = 'Mic blocked: no vibration';
     state.speechText = 'Allow the microphone to feel the sound (tap the lock icon in the address bar).';
     lastCaption = '';
     renderCaptions();
   });
+  renderLiveStatus();
 }
 
-/** Mic haptics off: frees the microphone so captions can use it on their own. */
-function stopLiveVibration() {
-  live.stop();
-  speech.setTrack(null);
-  setVibeButton(false);
+function enterCaptions(cue) {
+  live_.state = 'captions';
+  live_.since = performance.now();
+  live.release(); // free the mic first, then let captions grab it
+  if (cue && live.canVibrate) navigator.vibrate([40, 90, 40]); // double tap: "someone is talking"
+  speech.start();
+  renderLiveStatus();
 }
 
-function setVibeButton(on) {
-  const btn = $('live-vibe');
-  btn.setAttribute('aria-pressed', String(on));
-  btn.textContent = on ? 'Vibration on' : 'Vibration off';
+live.onSpeech = () => {
+  if (state.mode === 'speech' && live_.mode === 'auto' && live_.state === 'vibrate') enterCaptions(true);
+};
+
+function renderLiveStatus() {
+  const vib = live_.state === 'vibrate';
+  $('song-time').textContent = `${vib ? 'Vibrating' : 'Captions'}${live_.mode === 'auto' ? ' · auto' : ''}`;
+  lastCaption = '';
+  renderCaptions();
 }
 
 function liveLoop() {
+  const now = performance.now();
+  if (live_.mode === 'auto' && live_.state === 'captions') {
+    const idle = now - Math.max(live_.since, speech.lastResultAt || 0);
+    if (idle > CAPTION_IDLE_MS || now - live_.since > CAPTION_MAX_MS) enterVibrate();
+  }
   renderPulse(live.intensity, 'kick');
   if (DEBUG) {
     const s = live.stats;
     const f = (x, n = 1) => (x === undefined ? '-' : x.toFixed(n));
     $('debug').textContent = [
-      `live mic ${live.running && live.analyser ? 'on' : 'off'}  hits ${s.hits ?? 0}  vibrate:${live.canVibrate}`,
+      `mode ${live_.mode}  state ${live_.state} ${((now - live_.since) / 1000).toFixed(1)}s  mic ${live.analyser ? 'on' : 'off'}  hits ${s.hits ?? 0}`,
       `dB ${f(s.db)}  floor ${f(s.floor)}  ceil ${f(s.ceil)}  level ${f(s.level, 2)}`,
-      `flux ${f(s.flux, 4)}  threshold ${f(s.threshold, 4)}`,
+      `flux ${f(s.flux, 4)}  thr ${f(s.threshold, 4)}  dip ${f(s.dip)}dB  voice ${s.voiceMs ?? 0}ms`,
       `pwm slot ${PWM.slotMs} minon ${PWM.minOnMs}`,
-      `speech ${speech.active ? speech.lang : 'off'} via ${speech.source || '-'}  results ${speech.results || 0}  err ${speech.lastError || '-'}`,
+      `speech ${speech.active ? speech.lang : 'off'}  results ${speech.results || 0}  err ${speech.lastError || '-'}`,
     ].join('\n');
   }
   state.raf = requestAnimationFrame(liveLoop);
@@ -162,7 +199,8 @@ function setPlaying(playing) {
   $('layers').hidden = speechMode;
   document.querySelector('.nudge-row').hidden = speechMode;
   document.querySelector('.controls .hint').hidden = speechMode;
-  $('live-vibe').hidden = !speechMode;
+  $('live-modes').hidden = !speechMode;
+  $('speech-toggle').hidden = speechMode || !speech.supported; // live mode has its own selector
   $('start').textContent = 'START';
 }
 
@@ -265,7 +303,12 @@ let lastCaption = '';
 function renderCaptions(pos = state.sync.position()) {
   let current = '';
   let next = '';
-  if (speech.active || state.mode === 'speech') {
+  if (state.mode === 'speech') {
+    // Last caption stays readable while the mic is back on vibration.
+    const vib = live_.state === 'vibrate';
+    current = state.speechText || (vib ? '' : 'Listening…');
+    next = vib ? '♪ Vibrating. Captions return when someone talks.' : '';
+  } else if (speech.active) {
     current = state.speechText;
   } else if (state.lyrics.empty) {
     current = state.sync.running ? '♪' : '';
@@ -372,7 +415,9 @@ $('nudge-minus').addEventListener('click', () => nudge(-NUDGE_S));
 $('nudge-plus').addEventListener('click', () => nudge(NUDGE_S));
 $('resync').addEventListener('click', resync);
 $('speech-toggle').addEventListener('click', () => toggleSpeech());
-$('live-vibe').addEventListener('click', () => (live.running ? stopLiveVibration() : startLiveVibration()));
+for (const b of document.querySelectorAll('[data-live-mode]')) {
+  b.addEventListener('click', () => setLiveMode(b.dataset.liveMode));
+}
 $('speech-only').addEventListener('click', openSpeechOnly);
 $('vibrate-test').addEventListener('click', testVibration);
 for (const btn of document.querySelectorAll('.lang-btn')) btn.addEventListener('click', cycleLang);

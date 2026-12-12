@@ -89,7 +89,11 @@
         <button id="nudge-plus" class="btn btn-ghost" type="button" aria-label="Move ahead 100 milliseconds">+100 ms</button>
       </div>
       <p class="hint center">Vibrations late? Tap +100 ms. Early? Tap −100 ms.</p>
-      <button id="live-vibe" class="btn btn-ghost btn-block vibe-btn" type="button" aria-pressed="true" hidden>Vibration on</button>
+      <div id="live-modes" class="strength" role="radiogroup" aria-label="Live mode: what uses the microphone" hidden>
+        <button type="button" role="radio" data-live-mode="auto" aria-checked="true">Auto</button>
+        <button type="button" role="radio" data-live-mode="vibrate" aria-checked="false">Vibrate</button>
+        <button type="button" role="radio" data-live-mode="captions" aria-checked="false">Captions</button>
+      </div>
       <button id="stop" class="btn btn-stop btn-block" type="button">STOP</button>
     </div>
   </div>
