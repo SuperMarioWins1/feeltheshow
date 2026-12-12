@@ -257,6 +257,34 @@
       12px 10px 50px rgba(var(--moon), .12);
   }
 
+  /* ---------- Impact: the numbers for Romania ---------- */
+  .impact { padding: 150px 0; }
+  .impact-grid { margin-top: 64px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 80px; align-items: start; }
+  .units-cap { font-size: 18px; color: var(--ink-2); max-width: 520px; }
+  .units-cap b { color: var(--ink); font-weight: 600; }
+  /* One dot per person, one lit: the interpreter */
+  .dots236 { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, 9px); gap: 6px; max-width: 600px; }
+  .dots236 i { width: 9px; height: 9px; border-radius: 50%; background: var(--hair); }
+  .dots236 i.on { background: var(--kick); box-shadow: 0 0 12px 2px rgba(var(--accent-rgb), .6); }
+  .impact-stats { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .impact-stats div { border-top: 1px solid var(--hair); padding-top: 18px; }
+  .impact-stats dt { font-size: clamp(36px, 4vw, 52px); font-weight: 300; line-height: 1; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  .impact-stats dd { margin-top: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+  .impact-stats small { display: block; margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .impact-claim { margin-top: 10px; font-size: clamp(26px, 2.8vw, 38px); font-weight: 300; text-transform: uppercase; letter-spacing: .03em; line-height: 1.12; }
+  .impact-claim b { font-weight: 600; }
+  .bars { margin-top: 34px; display: grid; gap: 24px; }
+  .bar-row { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; margin-bottom: 9px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .bar-row span:last-child { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar.ours .bar-row span:first-child { color: var(--accent-ink); }
+  .bar.ours .bar-row span:last-child { color: var(--ink); }
+  .track { height: 22px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 7%, transparent); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--ink) 24%, transparent); }
+  .bar.ours .track i { background: var(--kick); box-shadow: 0 0 18px rgba(var(--accent-rgb), .6); }
+  .impact-close { margin-top: 34px; border-top: 1px solid var(--hair); padding-top: 20px; font-size: 20px; line-height: 1.45; color: var(--ink-2); }
+  .impact-close b { color: var(--ink); font-weight: 600; }
+  .sources { margin-top: 64px; font-size: 12px; line-height: 1.6; color: var(--ink-3); max-width: 980px; }
+
   /* ---------- 3. Layers: anatomy of a song ---------- */
   .anatomy { padding: 160px 0; }
   .anatomy .wrap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 760px; }
@@ -367,6 +395,7 @@
     .anatomy .wrap { grid-template-columns: 1fr; min-height: 0; }
     .song-body { width: 420px; height: 420px; margin: 0 auto 40px; }
     .specs .wrap { grid-template-columns: 1fr; gap: 40px; }
+    .impact-grid { grid-template-columns: minmax(0, 1fr); gap: 64px; }
     .station { width: 180px; }
   }
   @media (max-width: 700px) {
@@ -387,6 +416,11 @@
     .layer { grid-template-columns: 44px 1fr; }
     .layer .feel { grid-column: 2; }
     .sync { padding: 110px 0; }
+    .impact { padding: 110px 0; }
+    .impact-grid { margin-top: 44px; }
+    .impact-stats { grid-template-columns: 1fr; gap: 24px; margin-top: 40px; }
+    .dots236 { grid-template-columns: repeat(auto-fill, 7px); gap: 5px; }
+    .dots236 i { width: 7px; height: 7px; }
     .orbit { width: 100%; aspect-ratio: auto; }
     .orbit-fig { position: relative; width: 300px; aspect-ratio: 1; margin: 0 auto; }
     .station { position: static; translate: none !important; width: auto; text-align: left !important; }
@@ -416,6 +450,7 @@
     </a>
     <ul>
       <li><a href="#problem">Problem</a></li>
+      <li><a href="#impact">Impact</a></li>
       <li><a href="#how">How it works</a></li>
       <li><a href="#layers">Layers</a></li>
       <li><a href="#features">Features</a></li>
@@ -482,11 +517,46 @@
   </div>
 </section>
 
-<!-- 02 How it works: the beat travelling through the four steps -->
+<!-- 02 Impact: the numbers for Romania (from the HACKSTAGE impact slide) -->
+<section class="impact" id="impact">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow reveal"><b>02</b>Why it matters · Romania</p>
+      <h2 class="title title-sm reveal">Impact</h2>
+      <p class="lede reveal d1">Over <b>23,000 Romanians</b> live with a hearing disability. Concerts aren't built for them. <b>The community that uses sign language counts over 24,000 people.</b></p>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-left">
+        <div class="units reveal">
+          <p class="units-cap"><b>1 sign language interpreter</b> for every <b>~236</b> people with a hearing disability</p>
+          <div class="dots236" id="dots236" role="img" aria-label="236 dots, one highlighted: one interpreter for every 236 people"></div>
+        </div>
+        <dl class="impact-stats">
+          <div class="reveal"><dt>23,589</dt><dd>people with a certified hearing disability<small>ANDPDCA · Dec 2021</small></dd></div>
+          <div class="reveal d1"><dt>2,000+</dt><dd>children with profound hearing loss<small>Radio Free Europe</small></dd></div>
+          <div class="reveal d2"><dt>~100</dt><dd>sign language interpreters in the whole country<small>Radio Free Europe</small></dd></div>
+        </dl>
+      </div>
+      <div class="impact-right reveal d1">
+        <p class="side-tag">The impact</p>
+        <h3 class="impact-claim">All of them would fit into <b>one night</b> of one festival.</h3>
+        <div class="bars">
+          <div class="bar"><p class="bar-row"><span>Beach, Please! 2026 · record day</span><span>155,000</span></p><div class="track"><i style="width:100%"></i></div></div>
+          <div class="bar"><p class="bar-row"><span>NIBIRU · GALAXIA 2026, day one</span><span>70,000</span></p><div class="track"><i style="width:45.16%"></i></div></div>
+          <div class="bar ours"><p class="bar-row"><span>Hearing disability · whole country</span><span>23,589</span></p><div class="track"><i style="width:15.22%"></i></div></div>
+        </div>
+        <p class="impact-close">With Feel the Show, <b>every one of them can feel the concert</b>, right from their own phone.</p>
+      </div>
+    </div>
+    <p class="sources">Sources: ANDPDCA via ANCOM, people with a hearing disability on 31 Dec 2021 · Radio Free Europe (Europa Liberă), “Romania has 100 interpreters for people who can't hear” (interpreters; over 2,000 children with profound hearing loss) · European Union of the Deaf, Romania country page (24,601 sign language users) · organisers via Zile și Nopți: Beach, Please! 2026 (day 3) and NIBIRU (GALAXIA 2026, day one). Calculation: 23,589 ÷ ~100 interpreters ≈ 236.</p>
+  </div>
+</section>
+
+<!-- 03 How it works: the beat travelling through the four steps -->
 <section class="sync" id="how">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow reveal"><b>02</b>How it works</p>
+      <p class="eyebrow reveal"><b>03</b>How it works</p>
       <h2 class="title title-sm reveal">In sync</h2>
       <p class="lede reveal d1">Vibrations streamed over venue Wi-Fi arrive late and feel wrong. <b>So each song is prepared in advance and the phone plays it itself, in time with what it hears.</b></p>
     </div>
@@ -510,7 +580,7 @@
   <div class="wrap">
     <div class="song-body px" data-speed="0.12" data-rot="22" style="--d:18" aria-hidden="true"></div>
     <div class="anatomy-copy">
-      <p class="eyebrow reveal"><b>03</b>What you feel</p>
+      <p class="eyebrow reveal"><b>04</b>What you feel</p>
       <h2 class="title title-sm reveal">Layers</h2>
       <p class="lede reveal d1">Every song is split into four layers of vibration, each with its own weight and texture. <b>Tap one to feel it.</b></p>
       <div class="callouts">
@@ -544,7 +614,7 @@
 <section class="specs" id="features">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow reveal"><b>04</b>Features</p>
+      <p class="eyebrow reveal"><b>05</b>Features</p>
       <h2 class="title title-sm reveal">Beyond</h2>
       <p class="lede reveal d1">The whole show, not just the beat. <b>Everything a fan needs, on one screen.</b></p>
     </div>
@@ -590,6 +660,10 @@
 
 <script>
   document.documentElement.classList.add("js");
+
+  // Impact: 236 people per interpreter, one dot lit
+  const dots236 = document.getElementById("dots236");
+  for (let i = 0; i < 236; i++) { const d = document.createElement("i"); if (i === 0) d.className = "on"; dots236.append(d); }
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Nav gets a backdrop once the page leaves the hero top
