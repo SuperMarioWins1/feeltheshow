@@ -515,7 +515,6 @@ document.addEventListener('visibilitychange', () => {
 // ---------- Wiring ----------
 
 $('start').addEventListener('click', start);
-$('stop').addEventListener('click', () => (state.mode === 'speech' ? leavePlayer() : stop()));
 $('back').addEventListener('click', leavePlayer);
 $('nudge-minus').addEventListener('click', () => nudge(-NUDGE_S));
 $('nudge-plus').addEventListener('click', () => nudge(NUDGE_S));
