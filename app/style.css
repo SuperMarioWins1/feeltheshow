@@ -215,8 +215,10 @@ a.logo { color: inherit; text-decoration: none; }
 .btn-primary:hover { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .25), 0 0 44px rgba(var(--accent-rgb), .4); }
 .btn-huge {
   width: 100%; min-height: 64px;
-  font-size: 18px; font-weight: 500; letter-spacing: .4em; padding-left: .4em;
+  font-size: 18px; font-weight: 500; letter-spacing: .4em; padding-left: .4em; white-space: nowrap;
 }
+/* After the song ends the same button reads "Play again": normal size, like Stop */
+.btn-huge.again { min-height: var(--tap); font-size: 12px; font-weight: 600; letter-spacing: .3em; padding-left: .3em; }
 .btn-stop { letter-spacing: .4em; padding-left: .4em; }
 .btn-stop:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
 
@@ -416,7 +418,7 @@ a.logo { color: inherit; text-decoration: none; }
 /* Short screens (small phones, landscape): tighten the stage */
 @media (max-height: 640px) {
   .stage { min-height: 130px; }
-  .btn-huge { min-height: 84px; font-size: 22px; }
+  .btn-huge { min-height: 56px; font-size: 16px; }
   .captions { min-height: 90px; }
 }
 /* Very narrow: keep the header on one line */

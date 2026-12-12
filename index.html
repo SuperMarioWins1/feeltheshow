@@ -191,7 +191,7 @@
   /* ---------- 1. Hero: the beat rising ---------- */
   .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: 150px 0 44px; text-align: center; }
   .rise {
-    width: 1700px; height: 1700px; left: 50%; top: calc(300px + (100% - 600px) * .66); margin-left: -850px;
+    width: 1700px; height: 1700px; left: 50%; top: calc(300px + max((100% - 600px) * .56, 500px)); margin-left: -850px;
     /* One laser-thin lit edge: a vertical-only inset, so it is brightest at the top and thins to
        nothing at the sides like a real horizon, plus a faint inner scatter. */
   }
@@ -207,7 +207,7 @@
   /* Atmosphere: soft light above the horizon only (the opaque body hides the lower half) */
   .atmo {
     width: 1600px; height: 760px; left: 50%; margin-left: -800px; border-radius: 0; background: radial-gradient(ellipse 45% 38% at 50% 62%, rgba(var(--accent-rgb), .28), rgba(var(--accent-rgb), .08) 50%, transparent 100%);
-    top: calc(300px + (100% - 600px) * .66 - 430px);
+    top: calc(300px + max((100% - 600px) * .56, 500px) - 430px);
   }
   /* Starfield on two depths (far = small and slow, near = brighter and faster). Dark theme only. */
   .stars { position: absolute; inset: -120px 0; pointer-events: none; opacity: var(--stars);
@@ -258,7 +258,7 @@
   }
 
   /* Impact on the planet's surface, under the laser horizon */
-  .rise-copy { position: absolute; left: 50%; top: 200px; width: min(820px, 92vw); translate: -50% 0; text-align: center; pointer-events: auto; }
+  .rise-copy { position: absolute; left: 50%; top: 140px; width: min(820px, 92vw); translate: -50% 0; text-align: center; pointer-events: auto; }
   .rise-tag { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
   .rise-tag b { color: var(--accent-ink); font-weight: 600; }
   .impact-num { margin-top: 18px; font-size: clamp(64px, 11vw, 168px); font-weight: 300; line-height: .95; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
@@ -400,8 +400,8 @@
     .wrap { padding: 0 20px; }
     .wordmark span { display: none; }
     .hero { padding-top: 130px; }
-    .rise { width: 1000px; height: 1000px; margin-left: -500px; top: calc(300px + (100% - 600px) * .7); }
-    .atmo { width: 900px; margin-left: -450px; height: 520px; top: calc(300px + (100% - 600px) * .7 - 300px); }
+    .rise { width: 1000px; height: 1000px; margin-left: -500px; top: calc(300px + max((100% - 600px) * .61, 510px)); }
+    .atmo { width: 900px; margin-left: -450px; height: 520px; top: calc(300px + max((100% - 600px) * .61, 510px) - 300px); }
     .access { min-height: 0; padding: 120px 0 60px; gap: 40px; }
     .crescent { width: 620px; height: 620px; right: -548px; margin-top: -310px; top: calc((100% - 300px) * .4); }
     .anatomy { padding: 110px 0; }
@@ -409,7 +409,7 @@
     .layer { grid-template-columns: 44px 1fr; }
     .layer .feel { grid-column: 2; }
     .sync { padding: 110px 0; }
-    .rise-copy { top: 120px; }
+    .rise-copy { top: 96px; }
     .orbit { width: 100%; aspect-ratio: auto; }
     .orbit-fig { position: relative; width: 300px; aspect-ratio: 1; margin: 0 auto; }
     .station { position: static; translate: none !important; width: auto; text-align: left !important; }

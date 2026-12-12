@@ -244,6 +244,7 @@ function setPlaying(playing) {
   $('live-modes').hidden = !speechMode;
   $('speech-toggle').hidden = speechMode || !speech.supported; // live mode has its own selector
   $('start').textContent = 'START';
+  $('start').classList.remove('again');
 }
 
 // ---------- Playback ----------
@@ -269,7 +270,7 @@ function stop({ finished = false } = {}) {
   $('drop-callout').textContent = '';
   releaseWakeLock();
   setPlaying(false);
-  if (finished) $('start').textContent = 'PLAY AGAIN';
+  if (finished) { $('start').textContent = 'Play again'; $('start').classList.add('again'); }
 }
 
 function leavePlayer() {
