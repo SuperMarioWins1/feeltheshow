@@ -23,6 +23,8 @@
     --accent: #30fd28;
     --accent-rgb: 48, 253, 40;
     --accent-ink: #0d7f08;
+    --laser-rgb: 34, 212, 27;
+    --stars: 0;
     --bg: #f1f1ee;
     --ink: #0b0c0b;
     --ink-2: #4a4e49;
@@ -40,6 +42,8 @@
   :root[data-theme="dark"] {
     color-scheme: dark;
     --accent-ink: #30fd28;
+    --laser-rgb: 232, 255, 226;
+    --stars: .55;
     --bg: #030403;
     --ink: #e9ece8;
     --ink-2: #9ba09a;
@@ -56,6 +60,8 @@
     :root:not([data-theme="light"]) {
       color-scheme: dark;
       --accent-ink: #30fd28;
+    --laser-rgb: 232, 255, 226;
+    --stars: .55;
       --bg: #030403;
       --ink: #e9ece8;
       --ink-2: #9ba09a;
@@ -154,30 +160,55 @@
     mask-image: linear-gradient(transparent 0, #000 300px, #000 calc(100% - 520px), transparent 100%);
   }
   .hero > .wrap, .access > .wrap { width: 100%; }
+  .access .sky { inset: 0 0 -300px; -webkit-mask-image: linear-gradient(transparent 0, #000 220px, #000 calc(100% - 520px), transparent 100%); mask-image: linear-gradient(transparent 0, #000 220px, #000 calc(100% - 520px), transparent 100%); }
 
   /* ---------- 1. Hero: the beat rising ---------- */
   .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: 150px 0 44px; text-align: center; }
   .rise {
     width: 1700px; height: 1700px; left: 50%; top: calc(300px + (100% - 600px) * .66); margin-left: -850px;
-    box-shadow:
-      inset 0 70px 120px -40px rgba(var(--accent-rgb), .95),
-      inset 0 20px 40px -12px rgba(220, 255, 215, .9),
-      0 -40px 160px rgba(var(--accent-rgb), .35),
-      0 -10px 400px rgba(var(--accent-rgb), .18);
-    animation: breathe 1.2s ease-in-out infinite;
+    /* One laser-thin lit edge: a vertical-only inset, so it is brightest at the top and thins to
+       nothing at the sides like a real horizon, plus a faint inner scatter. */
   }
-  @keyframes breathe { 0%, 100% { filter: brightness(1); } 12% { filter: brightness(1.25); } }
+  /* The light lives on a pseudo-element so the beat pulses only the light, never the body's fill */
+  .rise::after, .corona::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: breathe 1.2s ease-in-out infinite; }
+  .rise::after {
+    box-shadow:
+      inset 0 2px 0 0 rgb(var(--laser-rgb)),
+      inset 0 7px 12px -5px rgba(var(--accent-rgb), .75),
+      inset 0 60px 90px -50px rgba(var(--accent-rgb), .3),
+      0 -1px 6px rgba(var(--laser-rgb), .55);
+  }
+  /* Atmosphere: soft light above the horizon only (the opaque body hides the lower half) */
+  .atmo {
+    width: 1600px; height: 760px; left: 50%; margin-left: -800px; border-radius: 0; background: radial-gradient(ellipse 45% 38% at 50% 62%, rgba(var(--accent-rgb), .28), rgba(var(--accent-rgb), .08) 50%, transparent 100%);
+    top: calc(300px + (100% - 600px) * .66 - 430px);
+  }
+  /* Faint starfield, dark theme only */
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--stars);
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 27% 62%, #fff, transparent),
+      radial-gradient(1px 1px at 41% 9%, #fff, transparent), radial-gradient(1.5px 1.5px at 58% 34%, #fff, transparent),
+      radial-gradient(1px 1px at 73% 14%, #fff, transparent), radial-gradient(1px 1px at 86% 47%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 93% 8%, #fff, transparent), radial-gradient(1px 1px at 5% 44%, #fff, transparent),
+      radial-gradient(1px 1px at 66% 58%, #fff, transparent), radial-gradient(1px 1px at 34% 30%, #fff, transparent);
+    background-size: 700px 520px;
+    -webkit-mask-image: linear-gradient(#000 40%, transparent 75%); mask-image: linear-gradient(#000 40%, transparent 75%);
+  }
+  @keyframes breathe { 0%, 100% { opacity: .78; } 12% { opacity: 1; } }
   .hero .title { font-size: clamp(42px, 8vw, 120px); }
   .hero-cta { margin-top: 40px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
   /* ---------- 2. Access: scale comparison ---------- */
   .access { min-height: 100svh; padding: 140px 0 70px; display: flex; flex-direction: column; justify-content: space-between; }
   .crescent {
-    width: 1100px; height: 1100px; right: -760px; top: 50%; margin-top: -550px;
+    width: 1100px; height: 1100px; right: -760px; top: calc((100% - 300px) / 2); margin-top: -550px;
     box-shadow:
-      inset 120px 0 120px -50px rgba(var(--accent-rgb), .9),
-      inset 34px 0 34px -14px rgba(220, 255, 215, .85),
-      -40px 0 160px rgba(var(--accent-rgb), .3);
+      inset 2px 0 0 0 rgb(var(--laser-rgb)),
+      inset 8px 0 12px -5px rgba(var(--accent-rgb), .75),
+      inset 70px 0 100px -60px rgba(var(--accent-rgb), .3),
+      -1px 0 6px rgba(var(--laser-rgb), .55),
+      -60px 0 160px rgba(var(--accent-rgb), .14);
   }
   .versus { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; max-width: 860px; align-items: end; }
   .side-tag { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
@@ -270,12 +301,14 @@
   .eclipse-stage { position: relative; height: 640px; display: grid; place-items: center; }
   .corona {
     width: 520px; height: 520px; left: 50%; top: 50%; margin: -260px 0 0 -260px;
+  }
+  .corona::after {
     box-shadow:
-      0 0 0 1px rgba(var(--accent-rgb), .7),
-      0 0 30px 4px rgba(var(--accent-rgb), .55),
-      0 0 120px 30px rgba(var(--accent-rgb), .25),
-      0 0 320px 90px rgba(var(--accent-rgb), .1);
-    animation: breathe 1.2s ease-in-out infinite;
+      0 0 0 1px rgba(var(--laser-rgb), .9),
+      0 0 6px 1px rgba(var(--laser-rgb), .5),
+      0 0 40px 6px rgba(var(--accent-rgb), .35),
+      0 0 140px 30px rgba(var(--accent-rgb), .16),
+      0 0 320px 90px rgba(var(--accent-rgb), .07);
   }
   .eclipse-copy { position: relative; z-index: 2; max-width: 420px; }
   .eclipse-copy .lede { margin: 18px auto 0; text-align: center; }
@@ -286,7 +319,7 @@
 
   .toast { position: fixed; left: 50%; bottom: 28px; z-index: 95; translate: -50% 140px; padding: 13px 24px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; transition: translate .6s var(--ease); }
   .toast.show { translate: -50% 0; }
-  body.feeling .rise, body.feeling .corona { animation-duration: .5s; }
+  body.feeling .rise::after, body.feeling .corona::after { animation-duration: .5s; }
 
   /* Reveal */
   .js .reveal { opacity: 0; transform: translateY(30px); transition: opacity 1.4s var(--ease), transform 1.4s var(--ease); }
@@ -310,8 +343,9 @@
     .wordmark span { display: none; }
     .hero { padding-top: 130px; }
     .rise { width: 1000px; height: 1000px; margin-left: -500px; top: calc(300px + (100% - 600px) * .7); }
+    .atmo { width: 900px; margin-left: -450px; height: 520px; top: calc(300px + (100% - 600px) * .7 - 300px); }
     .access { min-height: 0; padding: 120px 0 60px; gap: 40px; }
-    .crescent { width: 620px; height: 620px; right: -548px; margin-top: -310px; top: calc(300px + (100% - 600px) * .4); }
+    .crescent { width: 620px; height: 620px; right: -548px; margin-top: -310px; top: calc((100% - 300px) * .4); }
     .anatomy { padding: 110px 0; }
     .song-body { width: 300px; height: 300px; }
     .layer { grid-template-columns: 44px 1fr; }
@@ -362,7 +396,7 @@
 
 <!-- 1. The beat rising -->
 <header class="hero">
-  <div class="sky" aria-hidden="true"><div class="body rise" data-speed="-0.18"></div></div>
+  <div class="sky" aria-hidden="true"><div class="body atmo" data-speed="-0.18"></div><div class="body rise" data-speed="-0.18"></div></div>
   <div class="wrap">
     <h1 class="title reveal">Feel the show</h1>
     <p class="kicker reveal d1">Live music you can feel.<br>Haptics and live captions for deaf and hard-of-hearing fans.</p>
