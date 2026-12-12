@@ -151,6 +151,11 @@ function seedDemoSets(draft) {
 
 const playable = (id) => state.scores.has(id);
 
+// The app's songs are 30 s clips; the lineup shows the full track's length (text only:
+// the simulator and the app play the clip).
+const FULL_LENGTH = { 'up-chorus': 153, 'addicted-chorus': 166, 'femei-in-parlament-chorus': 170 };
+const shownLength = (song) => FULL_LENGTH[song.id] ?? song.duration;
+
 async function loadSongs() {
   const index = await (await fetch('../app/songs/index.json', { cache: 'no-cache' })).json();
   await Promise.all(index.map(async (s) => {
@@ -170,7 +175,7 @@ function addOwnSong(id, score) {
 }
 
 const songEntry = (id) => ({ ...state.songs.get(id), raw: state.scores.get(id), audioUrl: state.audio.get(id) });
-const durationOf = (setlist) => setlist.reduce((a, id) => a + (state.songs.get(id)?.duration || 0), 0);
+const durationOf = (setlist) => setlist.reduce((a, id) => a + (state.songs.has(id) ? shownLength(state.songs.get(id)) : 0), 0);
 
 function fmtLong(s) {
   s = Math.round(s);
@@ -256,7 +261,7 @@ function renderConcert(stage, c, k) {
       el('span', { class: 'n', text: String(n + 1) }),
       el('span', { class: 'title' },
         el('strong', { text: song ? song.title : 'Missing song' }),
-        el('small', { class: 'muted', text: song ? [song.artist, song.bpm && `${Math.round(song.bpm)} BPM`, fmt(song.duration), song.own && 'generated'].filter(Boolean).join(' · ') : 'Deleted from Songs' })),
+        el('small', { class: 'muted', text: song ? [song.artist, song.bpm && `${Math.round(song.bpm)} BPM`, fmt(shownLength(song)), song.own && 'generated'].filter(Boolean).join(' · ') : 'Deleted from Songs' })),
       el('span', { class: 'row-actions' },
         song && el('button', { class: 'icon-btn', type: 'button', text: '▶', 'aria-label': `Simulate ${song.title}`,
           onclick: () => simulate(c.setlist.filter(playable), c.setlist.slice(0, n).filter(playable).length, `${c.artist || 'Concert'} on ${stage.name}`) }),
@@ -272,7 +277,7 @@ function renderConcert(stage, c, k) {
     const ids = [...state.songs.values()].filter((s) => s.own === own && !s.demo);
     if (!ids.length) continue;
     const group = el('optgroup', { label });
-    for (const s of ids) group.append(el('option', { value: s.id, text: `${s.title}${s.artist ? ` – ${s.artist}` : ''} (${fmt(s.duration)})` }));
+    for (const s of ids) group.append(el('option', { value: s.id, text: `${s.title}${s.artist ? ` – ${s.artist}` : ''} (${fmt(shownLength(s))})` }));
     add.append(group);
   }
 
@@ -310,7 +315,7 @@ function renderLibrary() {
     ul.append(el('li', {},
       el('span', { class: 'title' },
         el('strong', { text: s.title }),
-        el('small', { class: 'muted', text: [s.artist, s.bpm && `${Math.round(s.bpm)} BPM`, fmt(s.duration), s.own ? 'generated here' : 'pipeline'].filter(Boolean).join(' · ') })),
+        el('small', { class: 'muted', text: [s.artist, s.bpm && `${Math.round(s.bpm)} BPM`, fmt(shownLength(s)), s.own ? 'generated here' : 'pipeline'].filter(Boolean).join(' · ') })),
       el('span', { class: 'row-actions' },
         el('button', { class: 'icon-btn', type: 'button', text: '▶', 'aria-label': `Simulate ${s.title}`, onclick: () => simulate([id], 0, 'Songs') }),
         s.own && el('button', { class: 'icon-btn', type: 'button', text: '✕', 'aria-label': `Delete ${s.title}`,
