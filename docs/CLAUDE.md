@@ -36,6 +36,7 @@ app/
   sync.js              tap-to-sync + mic sync
   captions.js          LRC lyrics + Web Speech API live captions
   songs/<id>/score.json, lyrics.lrc
+  stages.json          landing: what plays on each stage ({stage, song id}); tap = open + start
 .github/workflows/pages.yml   deploy app/ to GitHub Pages
 ```
 

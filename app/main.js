@@ -42,10 +42,45 @@ const speech = new LiveSpeech((text) => {
 
 // ---------- Screens ----------
 
+// Screens: 'stages' (landing) → player; 'picker' (Demo: every song + Live mode) → player.
 function show(screen) {
-  $('picker').hidden = screen !== 'picker';
-  $('player').hidden = screen !== 'player';
+  for (const id of ['stages', 'picker', 'player']) $(id).hidden = screen !== id;
   window.scrollTo(0, 0);
+}
+
+/** Landing: what's playing on each stage (app/stages.json). Tapping a stage starts right away. */
+async function loadStages(songs) {
+  const list = $('stage-list');
+  try {
+    const stages = await (await fetch('stages.json', { cache: 'no-cache' })).json();
+    list.innerHTML = '';
+    for (const st of stages) {
+      const song = songs.find((s) => s.id === st.song);
+      if (!song) continue;
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.className = 'song stage-row';
+      btn.type = 'button';
+      btn.innerHTML = `<span><em></em><strong></strong><small></small></span><span class="play" aria-hidden="true">▶</span>`;
+      btn.querySelector('em').textContent = st.stage;
+      btn.querySelector('strong').textContent = song.title;
+      btn.querySelector('small').textContent = [song.artist, song.bpm && `${song.bpm} BPM`].filter(Boolean).join(' · ');
+      btn.setAttribute('aria-label', `${st.stage}: ${song.title} by ${song.artist}. Opens and starts vibrating.`);
+      btn.addEventListener('click', () => openStage(song));
+      li.append(btn);
+      list.append(li);
+    }
+  } catch (err) {
+    list.innerHTML = '<li class="warning">Could not load the stages.</li>';
+    console.error(err);
+  }
+}
+
+/** Opening a stage skips the START button: this tap already unlocks vibration. */
+async function openStage(song) {
+  state.from = 'stages';
+  await openSong(song.id, song);
+  start();
 }
 
 async function loadSongList() {
@@ -53,6 +88,7 @@ async function loadSongList() {
   try {
     const res = await fetch('songs/index.json', { cache: 'no-cache' });
     const songs = await res.json();
+    loadStages(songs);
     list.innerHTML = '';
     for (const song of songs) {
       const li = document.createElement('li');
@@ -62,7 +98,7 @@ async function loadSongList() {
       btn.innerHTML = `<span><strong></strong><small></small></span><span class="play" aria-hidden="true">▶</span>`;
       btn.querySelector('strong').textContent = song.title;
       btn.querySelector('small').textContent = [song.artist, song.bpm && `${song.bpm} BPM`].filter(Boolean).join(' · ');
-      btn.addEventListener('click', () => openSong(song.id, song));
+      btn.addEventListener('click', () => { state.from = 'picker'; openSong(song.id, song); });
       li.append(btn);
       list.append(li);
     }
@@ -95,6 +131,7 @@ async function openSong(id, entry = { id }) {
 const live = new LiveHaptics(PWM);
 
 function openSpeechOnly() {
+  state.from = 'picker'; // Live mode lives in the Demo screen
   state.mode = 'speech';
   state.score = null;
   state.engine = null;
@@ -238,7 +275,7 @@ function leavePlayer() {
   stop();
   toggleSpeech(false);
   state.mode = 'song';
-  show('picker');
+  show(state.from || 'stages');
 }
 
 function nudge(seconds) {
@@ -430,7 +467,9 @@ if (!('vibrate' in navigator)) $('vibrate-warning').hidden = false;
 
 // Settings panel (top right): vibration strength + test.
 const settings = $('settings');
-$('settings-open').addEventListener('click', () => settings.showModal());
+for (const btn of document.querySelectorAll('[data-settings-open]')) btn.addEventListener('click', () => settings.showModal());
+$('open-demo').addEventListener('click', () => show('picker'));
+$('picker-back').addEventListener('click', () => show('stages'));
 $('settings-close').addEventListener('click', () => settings.close());
 settings.addEventListener('click', (e) => { // tap on the dimmed backdrop, outside the panel
   const r = settings.getBoundingClientRect();
