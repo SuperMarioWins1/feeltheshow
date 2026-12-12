@@ -50,47 +50,90 @@ function show(screen) {
   window.scrollTo(0, 0);
 }
 
+// ---------- Home ----------
+
+// Generated cover art: a lit body on a dark field, its own shade of green per song, title on the cover.
+const HUES = [118, 96, 150, 132, 84, 162];
+function hueFor(text) { let h = 0; for (const c of text) h = (h * 31 + c.codePointAt(0)) >>> 0; return HUES[h % HUES.length]; }
+function coverHTML(label, seed) {
+  const el = document.createElement('span');
+  el.className = 'cover';
+  el.style.setProperty('--h', hueFor(seed));
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<i class="cover-body"></i><b></b>';
+  el.querySelector('b').textContent = label;
+  return el;
+}
+
+/** Home rows: cover, small label, title, an optional line under it, a play button. The whole row is the button. */
+function homeRow(list, cover, top, title, sub, label, onTap) {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.className = 'row'; btn.type = 'button';
+  btn.append(cover);
+  const txt = document.createElement('span');
+  txt.className = 'row-text';
+  txt.innerHTML = '<em></em><strong></strong>';
+  txt.querySelector('em').textContent = top;
+  txt.querySelector('strong').textContent = title;
+  if (sub) { const sm = document.createElement('small'); sm.textContent = sub; txt.append(sm); }
+  btn.append(txt);
+  btn.insertAdjacentHTML('beforeend', '<span class="row-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg></span>');
+  btn.setAttribute('aria-label', label);
+  btn.addEventListener('click', onTap);
+  li.append(btn); list.append(li);
+}
+
 /**
- * Landing: what's playing on each stage, from the lineup (lineup.js: organizer portal or app/stages.json).
- * Tapping a stage starts right away, mid-song if a concert is live, and carries on through its set list.
+ * Home: one list, every song once. What's playing on each stage, from the lineup (lineup.js: organizer
+ * portal or app/stages.json): a tap starts right away, mid-song if a concert is live, and carries on
+ * through its set list. Then the songs not on a stage, then Live mode for anything else.
  */
 async function loadStages(songs) {
-  const list = $('stage-list');
+  state.songs = songs;
   try {
     const { lineup, custom } = await loadLineup(songs);
     state.lineup = lineup;
     $('lineup-note').hidden = !custom;
-    renderStages();
   } catch (err) {
-    list.innerHTML = '<li class="warning">Could not load the stages.</li>';
+    state.lineup = null;
     console.error(err);
   }
+  renderStages();
 }
 
 function renderStages() {
-  const list = $('stage-list');
-  list.innerHTML = '';
-  for (const row of nowPlaying(state.lineup)) {
+  const live = $('stage-list'), more = $('more-list');
+  live.innerHTML = ''; more.innerHTML = '';
+  const onStage = new Set();
+  let rows = [];
+  try { rows = state.lineup ? nowPlaying(state.lineup) : []; } catch (err) { console.error(err); }
+  for (const row of rows) {
     const { song } = row;
+    onStage.add(song.id);
     const when = {
       live: `Live now · ${row.position}`,
       next: row.starts ? `Starts ${hhmm(row.starts)}` : 'Up next',
       ended: 'Ended · replay',
       open: '',
     }[row.status];
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.className = 'song stage-row';
-    btn.type = 'button';
-    btn.innerHTML = `<span><em></em><strong></strong><small></small></span><span class="play" aria-hidden="true">▶</span>`;
-    btn.querySelector('em').textContent = row.stage;
-    btn.querySelector('strong').textContent = song.title;
-    btn.querySelector('small').textContent = [row.artist || song.artist, when, song.bpm && `${Math.round(song.bpm)} BPM`].filter(Boolean).join(' · ');
-    btn.setAttribute('aria-label', `${row.stage}: ${song.title} by ${row.artist || song.artist}${when ? `, ${when}` : ''}. Opens and starts vibrating.`);
-    btn.addEventListener('click', () => openStage(row));
-    li.append(btn);
-    list.append(li);
+    const artist = row.artist || song.artist;
+    homeRow(live, coverHTML(song.title, song.title), row.stage, song.title, [artist, when].filter(Boolean).join(' · '),
+      `${row.stage}: ${song.title} by ${artist}${when ? `, ${when}` : ''}. Opens and starts vibrating.`, () => openStage(row));
   }
+  $('live-shelf').hidden = !rows.length;
+  for (const song of state.songs || []) {
+    if (onStage.has(song.id)) continue;
+    homeRow(more, coverHTML(song.title, song.title), 'Song', song.title, song.artist, `${song.title} by ${song.artist}`,
+      () => { state.from = 'stages'; state.queue = []; openSong(song.id, song); });
+  }
+  $('more-title').textContent = more.children.length ? 'More songs' : 'Any other song';
+  const mic = document.createElement('span');
+  mic.className = 'cover cover-live'; mic.setAttribute('aria-hidden', 'true');
+  mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  homeRow(more, mic, 'Microphone', 'Live mode', '', 'Live mode: vibrates on the beat the microphone hears, with live captions.', () => {
+    openSpeechOnly(); state.from = 'stages';
+  });
 }
 
 /** Opening a stage skips the START button: this tap already unlocks vibration. */
@@ -503,7 +546,6 @@ if (!('vibrate' in navigator)) $('vibrate-warning').hidden = false;
 // Settings panel (top right): vibration strength + test.
 const settings = $('settings');
 for (const btn of document.querySelectorAll('[data-settings-open]')) btn.addEventListener('click', () => settings.showModal());
-$('open-demo').addEventListener('click', () => show('picker'));
 $('picker-back').addEventListener('click', () => show('stages'));
 $('lineup-clear').addEventListener('click', async () => {
   clearCustomLineup();
