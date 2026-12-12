@@ -8,6 +8,10 @@
 <script>
   // Apply the saved theme before first paint (shared with the app via localStorage).
   try { var t = localStorage.getItem("fts-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  // A refresh always starts at the top: no restored scroll, no jump to a #section left in the URL.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  addEventListener("pageshow", function () { scrollTo({ top: 0, behavior: "instant" }); });
 </script>
 <title>Feel the Show — Live music you can feel</title>
 <meta name="description" content="Feel the Show turns any phone into a haptic concert device for deaf and hard-of-hearing fans. AI haptics and live captions, in sync with the show.">
@@ -214,6 +218,9 @@
   body.feeling .btn-drop { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .18), 0 0 40px rgba(var(--accent-rgb), .45); }
 
   section, .hero { position: relative; }
+  /* A quiet seam between sections: a hairline that fades out at both ends, with a faint green light in the middle */
+  section + section::before { content: ""; position: absolute; top: 0; left: 50%; width: min(620px, 70%); height: 1px; translate: -50% 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .0) 8%, var(--hair) 30%, rgba(var(--accent-rgb), .45) 50%, var(--hair) 70%, transparent); opacity: .8; }
   /* Sky: holds a section's lit body. It reaches 300px into the neighbouring sections and fades out
      at both ends, so bodies dissolve into the next section instead of being cut at the seam. */
   .sky {
@@ -419,8 +426,7 @@
   .sheet .xh.tl { left: -28px; top: -28px; } .sheet .xh.br { right: -28px; bottom: -28px; }
   /* ---------- Film: a cinematic frame with a laser rim; the play button opens it with sound ---------- */
   .film { padding: 60px 0 110px; }
-  .film-head { text-align: center; max-width: 640px; margin: 0 auto; }
-  .film-head .eyebrow { justify-content: center; }
+  .film-head { max-width: 1120px; margin: 0 auto; }   /* left, on the film's own left edge */
   .film-frame { position: relative; max-width: 1120px; margin: 50px auto 0; aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; background: #030403;
     box-shadow: 0 0 0 1px rgba(var(--laser-rgb), .35), 0 -1px 0 0 rgba(var(--laser-rgb), .9), 0 0 50px rgba(var(--accent-rgb), .22), 0 50px 100px -50px rgba(0, 0, 0, .8); }
   .film-frame::before { content: ""; position: absolute; inset: -12% -8% auto; height: 60%; z-index: -1; pointer-events: none;
