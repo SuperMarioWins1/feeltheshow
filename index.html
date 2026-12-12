@@ -344,6 +344,15 @@
   footer { position: relative; z-index: 2; }
   footer .wrap { display: flex; justify-content: center; padding-top: 20px; padding-bottom: 48px; }
 
+  /* Back to top: a small body with a green orbit that fills as you scroll */
+  .to-top { position: fixed; right: 28px; bottom: 28px; z-index: 60; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity .4s, translate .5s var(--ease), border-color .25s; }
+  .to-top.show { opacity: 1; translate: 0 0; pointer-events: auto; }
+  .to-top:hover { border-color: var(--ink); }
+  .to-top > svg.arrow { width: 16px; height: 16px; transition: translate .4s var(--ease); }
+  .to-top:hover > svg.arrow { translate: 0 -3px; }
+  .to-top .prog { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); rotate: -90deg; pointer-events: none; }
+  .to-top .prog circle { fill: none; stroke: var(--accent-ink); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0) * 100); }
+  @media (max-width: 700px) { .to-top { right: 18px; bottom: 18px; width: 48px; height: 48px; } }
   .toast { position: fixed; left: 50%; bottom: 28px; z-index: 95; translate: -50% 140px; padding: 13px 24px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; transition: translate .6s var(--ease); }
   .toast.show { translate: -50% 0; }
   body.feeling .rise::after, body.feeling .corona::after { animation-duration: .5s; }
@@ -572,6 +581,11 @@
   </div>
 </footer>
 
+<button class="to-top" id="to-top" type="button" aria-label="Back to top">
+  <svg class="prog" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="30" pathLength="100"/></svg>
+  <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>
+</button>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -582,6 +596,19 @@
   const nav = document.querySelector("nav");
   const navState = () => nav.classList.toggle("solid", scrollY > 40);
   addEventListener("scroll", navState, { passive: true }); navState();
+
+  // Back to top: appears after the hero, its ring tracks scroll progress
+  const toTop = document.getElementById("to-top");
+  const topState = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    toTop.classList.toggle("show", scrollY > innerHeight * .8);
+    toTop.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
+  };
+  addEventListener("scroll", topState, { passive: true }); addEventListener("resize", topState); topState();
+  toTop.addEventListener("click", () => {
+    scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    document.querySelector(".wordmark")?.focus({ preventScroll: true });
+  });
 
   // Scroll reveal
   const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
