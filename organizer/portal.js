@@ -71,7 +71,6 @@ async function defaultDraft() {
 // Extra set list entries around the real songs, so the configured concerts look like full sets.
 // They have no pipeline score: the simulator plays a pattern built from their tempo (synthScore).
 // Publishing leaves them out, so the app only gets songs it can play.
-// "ID" = an unreleased track, as set lists write it.
 const DEMO_SETS = {
   'up-chorus': {
     before: [['Intro', 'INNA', 75], ['Hot', 'INNA', 220, 128], ['Amazing', 'INNA', 210, 128]],
@@ -79,11 +78,11 @@ const DEMO_SETS = {
   },
   'addicted-chorus': {
     before: [['Intro', 'Minelli', 60], ['Mariola', 'Minelli', 175, 125]],
-    after: [['Rampampam', 'Minelli', 148, 102], ['ID', 'Minelli', 190, 120], ['Outro', 'Minelli', 90]],
+    after: [['Rampampam', 'Minelli', 148, 102], ['Empty Spaces', 'Minelli', 190, 120], ['Outro', 'Minelli', 90]],
   },
   'femei-in-parlament-chorus': {
-    before: [['Intro', 'Erika Isac', 70], ['ID', 'Erika Isac', 185, 95]],
-    after: [['ID', 'Erika Isac', 200, 100], ['ID', 'Erika Isac', 175, 92], ['Outro', 'Erika Isac', 80]],
+    before: [['Intro', 'Erika Isac', 70], ['Alintă-mă', 'Erika Isac', 185, 95]],
+    after: [['Industry Plant', 'Erika Isac', 200, 100], ['Cățelele', 'Erika Isac', 175, 92], ['Outro', 'Erika Isac', 80]],
   },
 };
 const DEMO_SEEDED = 'fts-organizer-demo-sets';
