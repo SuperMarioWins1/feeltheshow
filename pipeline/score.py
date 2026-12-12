@@ -219,10 +219,10 @@ def lrc_tags(song_id):
     return tags
 
 
-def update_index(song_id, title, artist):
+def update_index(song_id, title, artist, bpm):
     p = APP_SONGS / "index.json"
     songs = json.loads(p.read_text()) if p.exists() else []
-    entry = {"id": song_id, "title": title, "artist": artist}
+    entry = {"id": song_id, "title": title, "artist": artist, "bpm": round(bpm)}
     songs = [s for s in songs if s["id"] != song_id]
     songs.insert(0, entry)
     p.write_text(json.dumps(songs, indent=2, ensure_ascii=False) + "\n")
@@ -306,7 +306,7 @@ def main():
     out = APP_SONGS / sid / "score.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(score, separators=(",", ":")))
-    update_index(sid, title, artist)
+    update_index(sid, title, artist, bpm)
 
     print(f"wrote {out} ({out.stat().st_size // 1024} KB)")
     print(f"  duration {duration}s  bpm {bpm}  drops {drops}")

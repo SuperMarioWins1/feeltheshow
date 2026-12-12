@@ -105,7 +105,7 @@ def main():
     tag = re.search(r"^\[ar:(.+?)\]\s*$", lrc, re.M)
     known = {s["id"]: s.get("artist", "") for s in songs}
     artist = (tag.group(1).strip() if tag else "") or known.get(args.song_id) or known.get(args.clip_id, "")
-    entry = {"id": args.clip_id, "title": title, "artist": artist}
+    entry = {"id": args.clip_id, "title": title, "artist": artist, "bpm": round(clip["bpm"])}
     # Keep the list order: take the clip's old slot, else the full song's, else the top.
     ids = [s["id"] for s in songs]
     pos = ids.index(args.clip_id) if args.clip_id in ids else ids.index(args.song_id) if args.song_id in ids else 0

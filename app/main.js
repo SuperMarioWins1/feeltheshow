@@ -61,7 +61,7 @@ async function loadSongList() {
       btn.type = 'button';
       btn.innerHTML = `<span><strong></strong><small></small></span><span class="play" aria-hidden="true">▶</span>`;
       btn.querySelector('strong').textContent = song.title;
-      btn.querySelector('small').textContent = song.artist || '';
+      btn.querySelector('small').textContent = [song.artist, song.bpm && `${song.bpm} BPM`].filter(Boolean).join(' · ');
       btn.addEventListener('click', () => openSong(song.id, song));
       li.append(btn);
       list.append(li);

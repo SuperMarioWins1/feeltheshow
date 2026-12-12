@@ -1,22 +1,20 @@
 [
   {
     "id": "up-chorus",
-    "title": "Up (chorus, 30 s)",
-    "artist": "INNA"
+    "title": "Up",
+    "artist": "INNA",
+    "bpm": 98
   },
   {
     "id": "addicted-chorus",
-    "title": "Addicted (chorus, 30 s)",
-    "artist": "SICKOTOY feat. Minelli"
+    "title": "Addicted",
+    "artist": "SICKOTOY feat. Minelli",
+    "bpm": 116
   },
   {
     "id": "femei-in-parlament-chorus",
-    "title": "Femei în parlament (chorus, 30 s)",
-    "artist": "Erika Isac"
-  },
-  {
-    "id": "demo-beat",
-    "title": "Demo beat",
-    "artist": "Synthetic test score · 126 BPM"
+    "title": "Femei în parlament",
+    "artist": "Erika Isac",
+    "bpm": 100
   }
 ]
