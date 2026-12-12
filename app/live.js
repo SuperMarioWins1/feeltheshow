@@ -51,6 +51,8 @@ const PERIOD_MIN = 0.15;         // score above this = periodic (music ~0.3–0.
 const PERIOD_HOLD_MS = 1000;     // stay "music" this long after the last periodic frame
 const PERIOD_EVERY = 5;          // compute every 5th frame (100 ms)
 const BUZZ_MAX = 0.3;            // continuous buzz cap (no beat: applause, ambient)
+const BUZZ_SUSTAIN_MS = 300;     // the buzz needs sound this long without a break (applause, not a hit's tail)
+const BUZZ_AFTER_HIT_MS = 400;   // and stays off this long after a kick (its echo is part of the hit)
 // Beat tracker + vocal taps (see the header). Bands are 48 log-spaced bands from 25 Hz to 10 kHz.
 const NBANDS = 48;
 const KICK_HZ = [40, 160], HF_HZ = [5000, 10000], VOX_HZ = [300, 3400], SUB_HZ = [40, 90];
@@ -315,6 +317,7 @@ export class LiveHaptics {
     const range = Math.max(12, this.ceil - this.floor);
     const level = Math.min(1, Math.max(0, (db - this.floor - 3) / range));
     this.level = level < GATE ? 0 : level;
+    this.loudMs = this.level > 0 ? (this.loudMs || 0) + POLL_MS : 0;
 
     // Kick-like onsets: positive flux of low-band magnitude above mean + 1.5·std of recent flux.
     this.analyser.getFloatFrequencyData(this.freq);
@@ -426,10 +429,11 @@ export class LiveHaptics {
       tr.next += tr.P; tr.confirmed = false; tr.fired = false;
     }
     let kick = 0; // intensity of a hit to play now, 0 = none
-    // Predicted beat: if it falls before the next frame, schedule it to the millisecond instead of
-    // waiting for the frame (frames are 20 ms apart).
+    // Predicted beat, only while the last one was heard (a missed beat isn't filled in, so nothing
+    // plays on after the music stops). If it falls before the next frame, schedule it to the
+    // millisecond instead of waiting for the frame (frames are 20 ms apart).
     const fireAt = tr.next === null ? Infinity : tr.next - this.lead;
-    if (locked && !tr.fired && t + POLL_MS / 1000 > fireAt && now - this.lastKick > 200) {
+    if (locked && tr.miss === 0 && !tr.fired && t + POLL_MS / 1000 > fireAt && now - this.lastKick > 200) {
       tr.fired = true;
       const i = tr.beatI, wait = Math.max(0, (fireAt - t) * 1000);
       clearTimeout(this.beatTimer);
@@ -442,15 +446,15 @@ export class LiveHaptics {
         }, wait);
       }
     }
-    if (cand && tr.P) {
+    if (cand) {
       const strength = Math.min(1, fl / (0.6 * tr.peak + 1e-12));
-      if (tr.next !== null && Math.abs(t - tr.next) <= PHASE_WIN) {
+      if (tr.P && tr.next !== null && Math.abs(t - tr.next) <= PHASE_WIN) {
         if (!tr.confirmed) {
           tr.confirmed = true; tr.conf++; tr.miss = 0; tr.next += 0.3 * (t - tr.next);
           tr.beatI = 0.6 * tr.beatI + 0.4 * strength;
           if (!tr.fired && now - this.lastKick > 120) { tr.fired = true; kick = strength; }
         }
-      } else if (tr.next === null || (!locked && fl > STRONG * tl)) {
+      } else if (!tr.P || tr.next === null || (!locked && fl > STRONG * tl)) {
         tr.next = t; tr.confirmed = true; tr.conf = Math.max(tr.conf, 1);
         if (fl > STRONG * tl && kickLike && now - this.lastKick > 150) kick = strength; // before the lock: only clear kicks
       }
@@ -474,7 +478,8 @@ export class LiveHaptics {
 
   /** Continuous buzz: none while there's a beat (the kicks must stand out), soft otherwise. */
   _buzz() {
-    return this.music ? 0 : Math.min(BUZZ_MAX, this.level * 0.6);
+    if (this.music || this.loudMs < BUZZ_SUSTAIN_MS || performance.now() - this.lastKick < BUZZ_AFTER_HIT_MS) return 0;
+    return Math.min(BUZZ_MAX, this.level * 0.6);
   }
 
   _tick() {
