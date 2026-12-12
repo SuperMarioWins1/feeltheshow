@@ -205,7 +205,13 @@
   .btn-primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .btn-primary:hover { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .25), 0 0 40px rgba(var(--accent-rgb), .35); }
   .btn-sm { height: 38px; padding: 0 18px; font-size: 10.5px; }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  /* Feel the drop: a soft green light coming in from the left, through a gradient edge */
+  .btn-drop { border: 1px solid transparent;
+    background: linear-gradient(100deg, rgba(var(--accent-rgb), .16), rgba(var(--accent-rgb), .03) 55%, transparent) padding-box,
+      linear-gradient(var(--bg), var(--bg)) padding-box,
+      linear-gradient(100deg, rgba(var(--accent-rgb), .85), color-mix(in srgb, var(--ink) 22%, transparent) 55%, color-mix(in srgb, var(--ink) 12%, transparent)) border-box; }
+  .btn-drop:hover { border-color: transparent; box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .1), 0 10px 40px -12px rgba(var(--accent-rgb), .55); }
+  body.feeling .btn-drop { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .18), 0 0 40px rgba(var(--accent-rgb), .45); }
 
   section, .hero { position: relative; }
   /* Sky: holds a section's lit body. It reaches 300px into the neighbouring sections and fades out
@@ -749,7 +755,7 @@
       <p class="kicker reveal d1 hl" style="--v:-230; --d:3">Live music you can feel.<br>Haptics and live captions for deaf and hard-of-hearing fans.</p>
     <div class="hero-cta reveal d2 hl" style="--v:-160; --d:2">
         <a href="app/" class="btn btn-primary">Open the app</a>
-        <button class="btn" id="feelBtn" type="button"><span class="dot" aria-hidden="true"></span>Feel the drop</button>
+        <button class="btn btn-drop" id="feelBtn" type="button">Feel the drop</button>
       </div>
     </div>
     <!-- Impact: arrives in layers on the planet's surface as the planet rises -->
@@ -1037,7 +1043,7 @@
 
   // Film: the overlay button starts it with sound and native controls; it comes back as "Watch again"
   const film = document.getElementById("film-video"), filmPlay = document.getElementById("film-play");
-  filmPlay.addEventListener("click", () => { film.controls = true; filmPlay.hidden = true; film.play().catch(() => {}); });
+  filmPlay.addEventListener("click", () => { film.muted = false; film.volume = 1; film.controls = true; filmPlay.hidden = true; film.play().catch(() => {}); });
   film.addEventListener("ended", () => { film.controls = false; document.getElementById("film-label").textContent = "Watch again"; filmPlay.hidden = false; });
 
   // Hamburger menu (narrow screens): opens a full-screen panel; a link, Esc or the button closes it
