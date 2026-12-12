@@ -425,6 +425,16 @@ for (const btn of document.querySelectorAll('.layer')) {
 }
 
 if (!('vibrate' in navigator)) $('vibrate-warning').hidden = false;
+
+// Settings panel (top right): vibration strength + test.
+const settings = $('settings');
+$('settings-open').addEventListener('click', () => settings.showModal());
+$('settings-close').addEventListener('click', () => settings.close());
+settings.addEventListener('click', (e) => { // tap on the dimmed backdrop, outside the panel
+  const r = settings.getBoundingClientRect();
+  const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  if (e.target === settings && outside) settings.close(); // target check: keyboard clicks report (0, 0)
+});
 if (!speech.supported) {
   $('speech-toggle').hidden = true;
 }

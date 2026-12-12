@@ -156,6 +156,23 @@ a.logo { color: inherit; text-decoration: none; }
 .theme-toggle svg { width: 16px; height: 16px; }
 .theme-toggle .i-sun { display: var(--sun); }
 .theme-toggle .i-moon { display: var(--moon); }
+.settings-btn { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: none; border: 1px solid var(--hair); font-size: 14px; transition: border-color .25s, transform .4s var(--ease); }
+.settings-btn:hover { border-color: var(--text); }
+.settings-btn:active { transform: scale(.94); }
+.settings-btn svg { width: 16px; height: 16px; }
+/* Settings panel: drops down under the top-right button. */
+.settings {
+  position: fixed; inset: 64px 12px auto auto; margin: 0;
+  width: min(360px, calc(100vw - 24px));
+  padding: 16px; border: 1px solid var(--hair); border-radius: 20px;
+  background: var(--bg); color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+}
+.settings[open] { display: grid; gap: 12px; animation: settings-in .25s var(--ease); }
+.settings::backdrop { background: rgba(0, 0, 0, .35); }
+.settings-head { display: flex; align-items: center; justify-content: space-between; }
+.settings-head h2 { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+@keyframes settings-in { from { opacity: 0; transform: translateY(-8px); } }
 
 .title-block { flex: 1; min-width: 0; text-align: center; }
 .title-block h2 { font-size: 14px; font-weight: 500; text-transform: uppercase; letter-spacing: .18em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
