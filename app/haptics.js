@@ -89,8 +89,8 @@ export function activeLayers(prepared, t, enabled) {
  * Build a navigator.vibrate pattern ([on, off, on, off, ...] ms) covering
  * [startPos, startPos + durationS) of the song.
  */
-export function buildPattern(prepared, startPos, durationS, enabled) {
-  const slots = Math.ceil((durationS * 1000) / SLOT_MS);
+export function buildPattern(prepared, startPos, durationS, enabled, { slotMs = SLOT_MS, minOnMs = MIN_ON_MS } = {}) {
+  const slots = Math.ceil((durationS * 1000) / slotMs);
   const pattern = [];
   let curOn = true; // pattern[0] is always a vibrate segment
   let acc = 0;
@@ -102,11 +102,11 @@ export function buildPattern(prepared, startPos, durationS, enabled) {
     acc = ms;
   };
   for (let k = 0; k < slots; k++) {
-    const t = startPos + (k * SLOT_MS + SLOT_MS / 2) / 1000; // sample slot centre
+    const t = startPos + (k * slotMs + slotMs / 2) / 1000; // sample slot centre
     const { i } = intensityAt(prepared, t, enabled);
-    const on = i > 0 ? Math.min(SLOT_MS, Math.max(MIN_ON_MS, Math.round(i * SLOT_MS))) : 0;
+    const on = i > 0 ? Math.min(slotMs, Math.max(minOnMs, Math.round(i * slotMs))) : 0;
     push(true, on);
-    push(false, SLOT_MS - on);
+    push(false, slotMs - on);
   }
   pattern.push(acc);
   // Trailing pause is pointless; an all-silent window collapses to [].
@@ -121,8 +121,10 @@ export class HapticEngine {
    * @param {object} prepared  result of prepareScore()
    * @param {() => number} clock  current song position in seconds
    * @param {Set<string>} enabled  enabled layer names (mutated by the UI)
+   * @param {{slotMs?:number, minOnMs?:number}} pwm  PWM tuning (defaults: SLOT_MS / MIN_ON_MS)
    */
-  constructor(prepared, clock, enabled) {
+  constructor(prepared, clock, enabled, pwm = {}) {
+    this.pwm = pwm;
     this.prepared = prepared;
     this.clock = clock;
     this.enabled = enabled;
@@ -155,8 +157,9 @@ export class HapticEngine {
   _tick() {
     const pos = this.clock();
     this.lastBuiltAt = pos;
-    this.lastPattern = buildPattern(this.prepared, pos, WINDOW_S, this.enabled);
-    if (this.supported) navigator.vibrate(this.lastPattern.length ? this.lastPattern : 0);
+    this.lastPattern = buildPattern(this.prepared, pos, WINDOW_S, this.enabled, this.pwm);
+    // vibrate() returns false when Chrome refuses (no user tap yet, bad pattern...).
+    if (this.supported) this.lastResult = navigator.vibrate(this.lastPattern.length ? this.lastPattern : 0);
     this.timer = setTimeout(() => this._tick(), REBUILD_S * 1000);
   }
 }

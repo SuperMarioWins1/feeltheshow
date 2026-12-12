@@ -35,7 +35,7 @@ export class Lyrics {
 
 /** Continuous live captions via webkitSpeechRecognition (Chrome only). */
 export class LiveSpeech {
-  constructor(onText, lang = 'en-US') {
+  constructor(onText, lang = 'ro-RO') {
     const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
     this.supported = Boolean(SR);
     this.active = false;
@@ -67,6 +67,17 @@ export class LiveSpeech {
         this.onText('Microphone permission denied', true);
       }
     };
+  }
+
+  get lang() {
+    return this.rec?.lang;
+  }
+
+  /** Switch recognition language; restarts a running session (onend restarts it with the new lang). */
+  setLang(lang) {
+    if (!this.supported || this.rec.lang === lang) return;
+    this.rec.lang = lang;
+    if (this.active) this.rec.stop();
   }
 
   start() {

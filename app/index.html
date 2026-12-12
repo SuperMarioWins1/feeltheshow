@@ -25,9 +25,14 @@
     <p id="vibrate-warning" class="warning" hidden>
       This browser can't vibrate. You'll get the visual pulse and captions only. Use Chrome on Android for haptics.
     </p>
+    <p id="vibrate-status" class="vibrate-status" aria-live="polite" hidden></p>
   </div>
   <div class="bottom">
-    <button id="speech-only" class="btn btn-ghost btn-block" type="button">Live captions only</button>
+    <button id="vibrate-test" class="btn btn-ghost btn-block" type="button">Test vibration</button>
+    <div class="row-2">
+      <button id="speech-only" class="btn btn-ghost" type="button">Live captions only</button>
+      <button class="btn btn-ghost lang-btn" type="button" aria-label="Caption language">RO</button>
+    </div>
   </div>
 </section>
 
@@ -39,6 +44,7 @@
       <h2 id="song-title">Song</h2>
       <span id="song-time" class="mono">0:00 / 0:00</span>
     </div>
+    <button class="icon-btn lang-btn" type="button" aria-label="Caption language">RO</button>
     <button id="speech-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Live speech captions">CC</button>
   </header>
 

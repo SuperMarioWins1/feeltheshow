@@ -3,7 +3,11 @@ import { TapSync, NUDGE_S } from './sync.js';
 import { parseLRC, Lyrics, LiveSpeech } from './captions.js';
 
 const $ = (id) => document.getElementById(id);
-const DEBUG = new URLSearchParams(location.search).has('debug');
+const PARAMS = new URLSearchParams(location.search);
+const DEBUG = PARAMS.has('debug');
+// PWM tuning for weak vibration motors, e.g. ?minon=12 or ?slot=40&minon=15 (defaults from docs: 20 / 4 ms).
+const num = (k) => (PARAMS.has(k) && Number(PARAMS.get(k)) > 0 ? Number(PARAMS.get(k)) : undefined);
+const PWM = { slotMs: num('slot'), minOnMs: num('minon') };
 const LAYER_COLORS = { drop: '--drop', kick: '--kick', snare: '--snare', bass: '--bass', vocals: '--vocals' };
 
 const state = {
@@ -66,7 +70,7 @@ async function openSong(id) {
     state.lyrics = new Lyrics();
   }
   state.mode = 'song';
-  state.engine = new HapticEngine(state.score, () => state.sync.position(), state.enabled);
+  state.engine = new HapticEngine(state.score, () => state.sync.position(), state.enabled, PWM);
   $('song-title').textContent = state.score.title;
   setPlaying(false);
   renderTime(0);
@@ -214,10 +218,10 @@ function renderDebug(pos) {
   const e = state.engine;
   const p = e?.lastPattern || [];
   $('debug').textContent = [
-    `pos ${pos.toFixed(3)}s  offset ${state.sync.offset.toFixed(2)}s  vibrate:${e?.supported}`,
+    `pos ${pos.toFixed(3)}s  offset ${state.sync.offset.toFixed(2)}s  vibrate:${e?.supported} last:${e?.lastResult}`,
     `active ${activeLayers(state.score, pos, state.enabled).join(',') || '-'}`,
     `enabled ${[...state.enabled].join(',')}`,
-    `window @${e?.lastBuiltAt.toFixed(2)}s  ${p.length} segs`,
+    `window @${e?.lastBuiltAt.toFixed(2)}s  ${p.length} segs  pwm slot ${PWM.slotMs ?? 20} minon ${PWM.minOnMs ?? 4}`,
     `pattern [${p.slice(0, 24).join(',')}${p.length > 24 ? ',…' : ''}]`,
   ].join('\n');
 }
@@ -231,6 +235,44 @@ function toggleSpeech(on = !speech.active) {
   if (!speech.active) state.speechText = '';
   lastCaption = '';
   renderCaptions();
+}
+
+// Caption language (Web Speech). Romanian by default; remembered between visits.
+const LANGS = [
+  { code: 'ro-RO', label: 'RO' },
+  { code: 'en-US', label: 'EN' },
+];
+
+function setLang(code) {
+  const lang = LANGS.find((l) => l.code === code) || LANGS[0];
+  speech.setLang(lang.code);
+  try { localStorage.setItem('captionLang', lang.code); } catch { /* private mode */ }
+  for (const btn of document.querySelectorAll('.lang-btn')) {
+    btn.textContent = lang.label;
+    btn.setAttribute('aria-label', `Caption language: ${lang.label}. Tap to change.`);
+  }
+}
+
+function cycleLang() {
+  const k = LANGS.findIndex((l) => l.code === speech.lang);
+  setLang(LANGS[(k + 1) % LANGS.length].code);
+}
+
+// ---------- Vibration test ----------
+
+function testVibration() {
+  const el = $('vibrate-status');
+  el.hidden = false;
+  if (!('vibrate' in navigator)) {
+    el.className = 'vibrate-status bad';
+    el.textContent = "This browser has no vibration support. Use Chrome on Android.";
+    return;
+  }
+  const ok = navigator.vibrate([400, 150, 400]);
+  el.className = ok ? 'vibrate-status' : 'vibrate-status bad';
+  el.textContent = ok
+    ? "Chrome accepted the vibration. Felt nothing? Turn off Silent mode (Vibrate or Sound mode both work) and check that vibration isn't switched off in Android settings."
+    : 'Chrome blocked the vibration. Reload the page and tap again.';
 }
 
 // ---------- Wake lock ----------
@@ -265,6 +307,8 @@ $('nudge-plus').addEventListener('click', () => nudge(NUDGE_S));
 $('resync').addEventListener('click', resync);
 $('speech-toggle').addEventListener('click', () => toggleSpeech());
 $('speech-only').addEventListener('click', openSpeechOnly);
+$('vibrate-test').addEventListener('click', testVibration);
+for (const btn of document.querySelectorAll('.lang-btn')) btn.addEventListener('click', cycleLang);
 
 for (const btn of document.querySelectorAll('.layer')) {
   btn.addEventListener('click', () => {
@@ -277,7 +321,13 @@ for (const btn of document.querySelectorAll('.layer')) {
 }
 
 if (!('vibrate' in navigator)) $('vibrate-warning').hidden = false;
-if (!speech.supported) $('speech-toggle').hidden = true;
+if (!speech.supported) {
+  $('speech-toggle').hidden = true;
+  for (const btn of document.querySelectorAll('.lang-btn')) btn.hidden = true;
+}
+let savedLang = null;
+try { savedLang = localStorage.getItem('captionLang'); } catch { /* private mode */ }
+setLang(savedLang || 'ro-RO');
 if (DEBUG) $('debug').hidden = false;
 
 loadSongList();
