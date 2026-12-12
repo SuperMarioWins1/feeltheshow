@@ -30,6 +30,7 @@ jobs:
           cp -r app _site/app
           cp -r download _site/download   # the Android app (APK), built with native/build-apk.sh
           cp -r organizer _site/organizer # organizer portal: lineup, haptic generator, simulator
+          cp -r media _site/media         # the film on the landing page (720p) and its poster
           touch _site/.nojekyll
           # Cache-bust: Pages serves files with max-age=600, so stamp each deploy's
           # script/style URLs with the commit id. Keep every import on ?v=__V__.
