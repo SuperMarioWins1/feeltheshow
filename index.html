@@ -242,6 +242,33 @@
   .cta-panel .intro { margin: 22px auto 0; }
   .cta-panel .cta-row { margin-top: 36px; }
 
+  /* FAQ */
+  .faq { max-width: 820px; margin: 0 auto; }
+  .faq-group { margin-top: 56px; }
+  .faq-group:first-child { margin-top: 0; }
+  .faq-group h3 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-deep); margin: 0 0 14px 4px; }
+  .qa { border-radius: 22px; margin-top: 10px; }
+  .qa summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 18px;
+    padding: 22px 24px; font-size: 18px; font-weight: 600; line-height: 1.35; letter-spacing: -.02em;
+  }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary::after {
+    content: "+"; flex: none; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; margin-top: -2px;
+    font-size: 20px; font-weight: 500; color: var(--orange-deep); background: var(--orange-wash);
+    transition: transform .4s var(--ease);
+  }
+  .qa[open] summary::after { transform: rotate(45deg); }
+  .qa summary:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; border-radius: 22px; }
+  .qa .ans { padding: 0 24px 24px; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+  .qa .ans p + p, .qa .ans p + ul, .qa .ans ul + p { margin-top: 10px; }
+  .qa .ans ul { padding-left: 20px; }
+  .qa .ans li + li { margin-top: 4px; }
+  .qa .ans strong { color: var(--ink); font-weight: 600; }
+  .qa .ans a { color: var(--orange-deep); text-decoration: underline; text-underline-offset: 2px; }
+
   footer { padding: 30px 0 50px; color: var(--ink-3); font-size: 13px; }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid rgba(60, 35, 15, .08); padding-top: 26px; }
 
@@ -306,6 +333,7 @@
       <li><a href="#how">How it works</a></li>
       <li><a href="#layers">Layers</a></li>
       <li><a href="#features">Features</a></li>
+      <li><a href="#faq">FAQ</a></li>
     </ul>
     <a href="app/" class="btn btn-primary btn-sm">Open the app</a>
   </div>
@@ -460,6 +488,148 @@
 <section class="quote">
   <div class="wrap">
     <blockquote class="reveal parallax" data-speed="0.05">Haptic suits proved deaf fans want this. <span>We made it work for everyone, at every show.</span></blockquote>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="head-center reveal">
+      <h2 class="parallax" data-speed="0.04">Questions, <span class="soft">answered.</span></h2>
+      <p class="intro">What it does, what's built today, and what comes next.</p>
+    </div>
+
+    <div class="faq">
+      <div class="faq-group reveal">
+        <h3>Impact</h3>
+        <details class="qa glass">
+          <summary>How significantly can this expand live concert and festival attendance or engagement for deaf and hard-of-hearing fans, and how does it serve artists, talent, and event organizers?</summary>
+          <div class="ans">
+            <p>Today a deaf fan at a concert gets the lights and, near the speakers, a rumble. Feel the Show adds the music's structure: every kick, snare, bassline and drop, felt in the hand, with the lyrics and the artist's words on screen. It runs on the phone fans already carry, from a link or QR code, with no special hardware and no install.</p>
+            <p>For organizers, that makes an existing show accessible without rebuilding the venue. For artists and labels, it's a new way to reach fans: each song becomes a haptic track that travels with it to every show.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>How does separating kick, snare, bass, and vocals—plus drop build-ups and live captions—create stronger emotional engagement than standing near speakers alone?</summary>
+          <div class="ans">
+            <p>A subwoofer gives you one block of low-end. Our pipeline splits each song into separate layers, so the phone can play the kick as a sharp hit, the snare as a short tap, and the bass and vocals as softer textures. Fans can turn any layer on or off to follow what they like.</p>
+            <p>Before every drop, pulses speed up over about 4 seconds and the screen counts down, then the drop lands as one long hit. That's the tension and release hearing fans feel, which a speaker's rumble doesn't convey. Synced lyrics add what the song is saying.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>What measurable engagement or retention metrics would you track at a real festival or across a catalog of tracks like INNA - Up?</summary>
+          <div class="ans">
+            <p>The hackathon prototype collects no data. At a real festival we would track:</p>
+            <ul>
+              <li>songs started vs. played to the end, per track;</li>
+              <li>which layers people turn on or off, and which vibration strength they choose;</li>
+              <li>how often they nudge the timing (a direct measure of sync quality);</li>
+              <li>Live mode and caption use between songs;</li>
+              <li>return visits at the next set or show.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <div class="faq-group reveal">
+        <h3>Functionality</h3>
+        <details class="qa glass">
+          <summary>In the live demo on Android + Chrome, how reliably do the 20 ms PWM vibration slots, ~1.5 s rolling windows, layer priority (kick > snare > bass > vocals), and visual pulse stay in sync?</summary>
+          <div class="ans">
+            <p>The engine plans vibrations in 1.5-second windows and rebuilds them every 1.2 seconds from the current song position. Overlapping layers follow the priority kick &gt; snare &gt; bass &gt; vocals, with drop build-ups on top. The on-screen pulse is drawn from the same score and timing as the vibration, and Wake Lock keeps the screen on.</p>
+            <p>Testing on a real Android phone taught us two things. Many phone motors can't feel pulses as short as 4 ms, the minimum in our original 20 ms design. So the app offers <strong>Fine</strong> (the original 20 ms), <strong>Normal</strong> (40 ms slots, default) and <strong>Strong</strong> (60 ms), with a "Test vibration" button to pick one. Chrome also cuts off vibration patterns longer than 99 steps, so the engine caps them and rebuilds early.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>How well do tap-to-sync with ±100 ms nudges and Wake Lock hold up during live playback, and what happens if mic sync or webkitSpeechRecognition struggles in a noisy room?</summary>
+          <div class="ans">
+            <p>Tap-to-sync is the reliable baseline: tap Start when the song begins, then nudge ±100 ms if the vibration feels early or late. Song vibrations and lyrics come from the precomputed score, so crowd noise doesn't affect them.</p>
+            <p><strong>Mic sync isn't built yet.</strong> The audio fingerprint it needs is already in every score.json; it's our next step.</p>
+            <p>For speech between songs, Live mode listens to the room. On Android only one feature can use the microphone at a time, so Live mode takes turns: it vibrates with the music, hands the mic to captions when someone talks (with a double-tap so you know), and takes it back when they stop. In heavy noise captions get less accurate, so you can also lock it to Vibrate or Captions.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>Does the precomputed score.json and lyrics.lrc pipeline actually run end-to-end on a real track in the live demo without hardcoded faking?</summary>
+          <div class="ans">
+            <p>Yes. For INNA's "Up", Demucs separated the song into stems on a laptop in about a minute, and librosa turned them into score.json in about 10 seconds: 171 kicks, 193 snare hits, and continuous bass and vocal levels. The app loads that file directly on the phone.</p>
+            <p>To be transparent: the drop times for the demo song were set by hand after checking them against the lyrics, since auto-detection missed one. The synced lyrics file was supplied, not generated. The app's "Demo beat" track is a synthetic test score, labelled as such.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="faq-group reveal">
+        <h3>Originality</h3>
+        <details class="qa glass">
+          <summary>What is novel about pairing offline Demucs + librosa stem/onset/drop extraction with browser-based 20 ms PWM haptics and song-to-speech captions?</summary>
+          <div class="ans">
+            <p>The heavy AI runs once per song, offline. What reaches the phone is a small timing file that a plain web page turns into vibrations. That means no native app, no server, and no special hardware, yet each song still gets separate layers and drops, not a generic buzz.</p>
+            <p>The same page covers the rest of the show: synced lyrics during songs, and Live mode for anything unprepared, which vibrates with the room's sound and captions speech.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>Why use PWM duty cycles inside 20 ms slots to simulate intensity on an on/off vibration API rather than simpler uniform vibration patterns?</summary>
+          <div class="ans">
+            <p>Android's browser vibration can only be on or off. By switching it on for part of each short time slot, we control how strong a moment feels: a kick fills the slot, quiet vocals get a short pulse. Without that, every hit would feel the same.</p>
+            <p>The slot length is a tradeoff between detail and what the motor can render. That's why we kept 20 ms as "Fine" and added longer Normal and Strong settings for phones with weaker motors.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>How does combining per-song haptic scores with live between-song speech captions differentiate this from existing accessibility or concert apps?</summary>
+          <div class="ans">
+            <p>Existing options cover one piece: haptic vests need dedicated hardware handed out per show, caption apps only do speech, and bass shakers only do low end. Feel the Show combines per-song musical layers and drops, synced lyrics, and Live mode for speech and unprepared music, on the phone fans already own.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="faq-group reveal">
+        <h3>Applicability</h3>
+        <details class="qa glass">
+          <summary>How realistic is deploying a static GitHub Pages web app on Android + Chrome at real festivals and venues, given iOS limitations and Android vibration hardware differences?</summary>
+          <div class="ans">
+            <p>Realistic for Android today. It's a static site anyone opens from a link or QR code, and once a fan has opened the app and their songs, it keeps working offline, which matters at crowded venues with bad signal. Live captions still need internet. Differences between phone motors are handled by the Fine / Normal / Strong settings.</p>
+            <p>iPhones aren't supported yet, because Safari doesn't allow websites to vibrate the phone. The app is built mobile-first so it can become a native app, which is how we'd reach iOS.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>How do you handle audio licensing and rights compliance when running offline pipelines on copyrighted songs while keeping audio files out of public repositories?</summary>
+          <div class="ans">
+            <p>Song audio and the separated stems stay on the processing laptop, in folders the repository is set to ignore, and are never published. What we publish is score.json, which contains only timings and intensity levels, not audio.</p>
+            <p>The demo song's synced lyrics are shown for the hackathon demo. A real rollout would license lyrics and work with labels and organizers for the songs on each show's setlist.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>What is your practical go-to-market and cost structure for festivals, labels, or venues—especially keeping heavy AI offline and serving lightweight JSON to phones?</summary>
+          <div class="ans">
+            <p>Processing a song takes about a minute on a laptop, once. After that, each phone downloads a few hundred kilobytes of static files. There are no servers or per-user AI costs, so serving a whole festival costs about the same as a small website.</p>
+            <p>That supports packages for festivals and venues (setlists prepared before the show), catalog packs for labels, and sponsored "feel the drop" moments for brands.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="faq-group reveal">
+        <h3>Presentation</h3>
+        <details class="qa glass">
+          <summary>How clearly and concisely does your pitch connect the human problem, the live demo, and the technical architecture within your allotted time?</summary>
+          <div class="ans">
+            <p>In three steps. <strong>The problem:</strong> deaf and hard-of-hearing fans miss most of a live show. <strong>The demo:</strong> a phone vibrating with INNA's "Up", layer by layer, into the drop, with lyrics on screen. <strong>How it works:</strong> AI prepares each song once, offline, and the phone only plays back a small timing file.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>How effectively does the live demo make the jury see and feel the experience—using visual pulse, layer toggles, and ?debug=1—without getting lost in low-level internals?</summary>
+          <div class="ans">
+            <p>The big on-screen pulse lights up with every vibration in the colour of the layer playing, so the whole room can see what the phone in your hand feels. Turning layers off one by one shows the difference live. The drop countdown makes the build-up visible.</p>
+            <p>For anyone who wants to check the internals, <a href="app/?debug=1">app/?debug=1</a> shows the song position, the active layers and the exact vibration pattern being played.</p>
+          </div>
+        </details>
+        <details class="qa glass">
+          <summary>Are you ready to switch seamlessly between Romanian and English and give crisp, honest answers about current hackathon scope versus future roadmap?</summary>
+          <div class="ans">
+            <p>Yes, and the app does too: live captions switch between Romanian and English with one tap.</p>
+            <p><strong>Built and tested in the hackathon:</strong> the song pipeline (Demucs + librosa), layered vibration with drop build-ups, tap sync with nudges, synced lyrics, Live mode with room-sound vibration and auto-switching captions, and an offline-capable web app.</p>
+            <p><strong>Next:</strong> mic sync, live caption translation, streaming the sign-language interpreter, an organizer dashboard, and an iOS app.</p>
+          </div>
+        </details>
+      </div>
+    </div>
   </div>
 </section>
 
