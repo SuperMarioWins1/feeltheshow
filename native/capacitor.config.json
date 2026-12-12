@@ -1,0 +1,9 @@
+{
+  "appId": "com.feeltheshow.app",
+  "appName": "Feel the Show",
+  "webDir": "../app",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#030403"
+  }
+}

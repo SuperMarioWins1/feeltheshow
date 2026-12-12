@@ -1,4 +1,5 @@
-import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS, STRENGTHS, samplePattern, capPattern } from './haptics.js?v=__V__';
+import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS, STRENGTHS, samplePattern, sampleLayers, capPattern } from './haptics.js?v=__V__';
+import { isIOSApp, iosHaptics } from './native.js?v=__V__';
 import { TapSync, NUDGE_S } from './sync.js?v=__V__';
 import { parseLRC, Lyrics, LiveSpeech } from './captions.js?v=__V__';
 import { LiveHaptics } from './live.js?v=__V__';
@@ -399,6 +400,13 @@ function setLang(code) {
 function testVibration() {
   const el = $('vibrate-status');
   el.hidden = false;
+  if (iosHaptics) {
+    // iPhone: one long buzz, then the sample as real layered haptics (Core Haptics).
+    iosHaptics.playNow({ vibrate: [{ t: 0, ms: 400, i: 1 }], ...shift(sampleLayers(), 0.8) }, PWM.gain ?? 0.8);
+    el.className = 'vibrate-status';
+    el.textContent = 'One long buzz, then 2 seconds of beats. Too weak? Pick Strong and test again. Nothing at all? Check Settings → Sounds & Haptics → System Haptics.';
+    return;
+  }
   if (!('vibrate' in navigator)) {
     el.className = 'vibrate-status bad';
     el.textContent = "This browser has no vibration support. Use Chrome on Android.";
@@ -414,7 +422,13 @@ function testVibration() {
 
 // ---------- Wake lock ----------
 
+/** Moves every event of every layer by `s` seconds. */
+function shift(layers, s) {
+  return Object.fromEntries(Object.entries(layers).map(([n, ev]) => [n, ev.map((e) => ({ ...e, t: e.t + s }))]));
+}
+
 async function requestWakeLock() {
+  if (iosHaptics) return void iosHaptics.keepAwake(true); // the iOS app keeps the screen on natively
   try {
     state.wakeLock = await navigator.wakeLock?.request('screen');
   } catch (err) {
@@ -423,6 +437,7 @@ async function requestWakeLock() {
 }
 
 function releaseWakeLock() {
+  if (iosHaptics) iosHaptics.keepAwake(false);
   state.wakeLock?.release().catch(() => {});
   state.wakeLock = null;
 }
@@ -502,7 +517,9 @@ if (!BUILD.startsWith('__')) {
 }
 
 // Network-first service worker: always the latest deploy when online, last copy when offline.
-if ('serviceWorker' in navigator) {
+// The iOS app ships its files inside the app: no service worker, and the homepage isn't part of it.
+if (isIOSApp) for (const a of document.querySelectorAll('a[href="../"]')) a.removeAttribute('href');
+if ('serviceWorker' in navigator && !isIOSApp) {
   navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW registration failed', err));
 }
 

@@ -434,4 +434,5 @@ a.logo { color: inherit; text-decoration: none; }
 @keyframes live-pulse { 0%, 100% { opacity: .45; } 15% { opacity: 1; } }
 .demo-btn { margin-top: 22px; }
 .demo-btn + .hint { margin-top: 8px; }
+.native-app .home-link { display: none; }
 .demo-tag { flex: 1; text-align: center; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }

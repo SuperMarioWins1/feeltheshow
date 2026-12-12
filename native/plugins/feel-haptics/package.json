@@ -1,0 +1,14 @@
+{
+  "name": "feel-haptics",
+  "version": "0.1.0",
+  "description": "Core Haptics player for Feel the Show haptic scores (iOS)",
+  "license": "MIT",
+  "author": "Feel the Show",
+  "capacitor": {
+    "ios": { "src": "ios" }
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=9.0.0"
+  },
+  "files": ["ios/Sources", "Package.swift", "FeelHaptics.podspec"]
+}

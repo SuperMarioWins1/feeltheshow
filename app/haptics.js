@@ -3,26 +3,34 @@
 // navigator.vibrate() replaces the running pattern, so we schedule rolling windows
 // of WINDOW_S seconds and rebuild them every REBUILD_S seconds from the song position.
 
+import { iosHaptics } from './native.js?v=__V__';
+
 export const SLOT_MS = 20;
 export const MIN_ON_MS = 4;
 
 // Many phone motors can't render the 4 ms pulses of the documented PWM ('fine'),
 // so longer slots / minimum pulses are offered as user-selectable strengths.
+// gain: the same three settings on iOS, where Core Haptics has real intensity (no PWM).
 export const STRENGTHS = {
-  fine: { slotMs: 20, minOnMs: 4 },
-  normal: { slotMs: 40, minOnMs: 16 },
-  strong: { slotMs: 60, minOnMs: 35 },
+  fine: { slotMs: 20, minOnMs: 4, gain: 0.55 },
+  normal: { slotMs: 40, minOnMs: 16, gain: 0.8 },
+  strong: { slotMs: 60, minOnMs: 35, gain: 1 },
 };
 
-/** ~2 s song-like sample (kicks, snare, bass) to feel a strength setting. */
-export function samplePattern(pwm) {
+/** ~2 s song-like sample layers (kicks, snare, bass) to feel a strength setting. */
+export function sampleLayers() {
   const kick = [0, 0.5, 1, 1.5].map((t) => ({ t, ms: 70, i: 1 }));
   const snare = [0.5, 1.5].map((t) => ({ t: t + 0.25, ms: 25, i: 0.8 }));
   const bass = [];
   for (let t = 0.25; t < 2; t += 0.5) {
     for (let k = 0; k < 3; k++) bass.push({ t: t + k * 0.05, ms: 50, i: 0.5 - k * 0.15 });
   }
-  const sample = prepareScore({ duration: 2, layers: { kick, snare, bass }, drops: [] });
+  return { kick, snare, bass };
+}
+
+/** The sample as an Android vibrate pattern at the given strength. */
+export function samplePattern(pwm) {
+  const sample = prepareScore({ duration: 2, layers: sampleLayers(), drops: [] });
   return buildPattern(sample, 0, 2, new Set(LAYERS), pwm);
 }
 export const WINDOW_S = 1.5;
@@ -185,12 +193,14 @@ export class HapticEngine {
   start() {
     this.stop();
     this.running = true;
+    if (iosHaptics) return this._iosPlay(true);
     this._tick();
   }
 
   /** Rebuild immediately (after a nudge, re-sync or layer toggle). */
   refresh() {
     if (!this.running) return;
+    if (iosHaptics) return this._iosPlay(false);
     clearTimeout(this.timer);
     this._tick();
   }
@@ -199,7 +209,25 @@ export class HapticEngine {
     this.running = false;
     clearTimeout(this.timer);
     this.timer = null;
+    if (iosHaptics) return void iosHaptics.stop();
     if (this.supported) navigator.vibrate(0);
+  }
+
+  /**
+   * iOS: the plugin plays the whole score itself (Core Haptics), so there are no windows to
+   * rebuild. The score is re-sent only when the layers or the strength change; otherwise this
+   * just moves the plugin to the current song position (start, nudge, restart).
+   */
+  async _iosPlay(force) {
+    const names = ['drop', ...LAYERS.filter((n) => this.enabled.has(n))];
+    const gain = this.pwm.gain ?? STRENGTHS.normal.gain;
+    const key = `${names.join()}|${gain}`;
+    if (force || key !== this.iosKey) {
+      this.iosKey = key;
+      const layers = Object.fromEntries(names.map((n) => [n, this.prepared.layers[n] || []]));
+      await iosHaptics.setScore(layers, gain);
+    }
+    if (this.running) await iosHaptics.play(this.clock());
   }
 
   _tick() {
