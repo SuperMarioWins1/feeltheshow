@@ -403,4 +403,13 @@ try { savedStrength = localStorage.getItem('strength'); } catch { /* private mod
 applyStrength(savedStrength || 'normal');
 if (DEBUG) $('debug').hidden = false;
 
+// Build id, stamped by the deploy workflow (shows 'dev' locally).
+const BUILD = '__V__';
+$('build').textContent = `build ${BUILD.startsWith('__') ? 'dev' : BUILD}`;
+
+// Network-first service worker: always the latest deploy when online, last copy when offline.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW registration failed', err));
+}
+
 loadSongList();
