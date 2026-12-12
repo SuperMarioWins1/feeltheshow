@@ -278,7 +278,7 @@ function liveLoop() {
     const idle = now - Math.max(live_.since, speech.lastResultAt || 0);
     if (idle > CAPTION_IDLE_MS || now - live_.since > CAPTION_MAX_MS) enterVibrate();
   }
-  renderPulse(live.intensity, 'kick');
+  renderPulse(live.intensity, live.layer || 'kick');
   if (DEBUG) {
     const s = live.stats;
     const f = (x, n = 1) => (x === undefined ? '-' : x.toFixed(n));

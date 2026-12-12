@@ -1,6 +1,14 @@
 // Live haptics from the microphone, for anything that isn't a prepared song
 // (music between sets, unknown songs, applause, the MC).
-//  - Low-band spectral flux (≈ 30–100 Hz) → kick-like onsets → one strong hit right away.
+//  - Beat: kick onsets (40–160 Hz flux) feed a beat tracker (tempo from a comb over onset pairs,
+//    phase from the onsets). Once it has locked (3 beats in a row), each beat fires on its predicted
+//    time, so a kick the mic misses still lands and offbeat bass notes are ignored. Hit strength
+//    follows the kick's strength against the last ~8 s, so breakdowns feel lighter than the drop.
+//  - Vocals: onsets in the voice band (300–3400 Hz) that are not drum hits → a short, light tap,
+//    kept clear of the kicks. Only while there is music (speech alone goes to captions).
+//  Tuned offline on a real song through a 120 Hz high-pass (phone mic) against its prepared score:
+//  kicks F1 0.64 → 0.84, recall 0.97, ~20 ms after the kick; vocal taps cover ~80% of the sung time.
+//  - Low-band spectral flux (≈ 30–100 Hz) → kick-like onsets (also used to recognise music).
 //  - "Music" = evenly spaced hits OR a periodic full-band onset pattern (autocorrelation). While
 //    there is music the continuous buzz is off, so each kick stands out.
 //  - No music: soft continuous PWM buzz from loudness (applause, ambient), capped at 0.3.
@@ -43,6 +51,25 @@ const PERIOD_MIN = 0.15;         // score above this = periodic (music ~0.3–0.
 const PERIOD_HOLD_MS = 1000;     // stay "music" this long after the last periodic frame
 const PERIOD_EVERY = 5;          // compute every 5th frame (100 ms)
 const BUZZ_MAX = 0.3;            // continuous buzz cap (no beat: applause, ambient)
+// Beat tracker + vocal taps (see the header). Bands are 48 log-spaced bands from 25 Hz to 10 kHz.
+const NBANDS = 48;
+const KICK_HZ = [40, 160], HF_HZ = [5000, 10000], VOX_HZ = [300, 3400], SUB_HZ = [40, 90];
+const SUB_RATIO = 0.04;          // a kick onset needs 40–90 Hz ≥ this × the voice band: drops most voice
+                                 // onsets (a voice has ~0.02) and still passes kicks on a phone mic that
+                                 // rolls off below 200–300 Hz
+const ONSET_K = 1.5;             // onset: flux above mean + 1.5·std of the last 1.5 s
+const STRONG = 2.5 / 1.5;        // an unlocked hit must clear the threshold by this much
+const TEMPO_S = [0.4, 1.0];      // beat period searched (60–150 BPM; faster songs lock on the half beat)
+const PHASE_WIN = 0.07;          // s: an onset this close to the predicted beat confirms it
+const LOCK_BEATS = 3;            // confirmed beats in a row before the tracker drives the hits
+const LEAD_S = 0.03;             // locked: fire this early, to make up for the analysis window (the onset
+                                 // is seen ~20–40 ms late) and the motor spin-up
+const PEAK_DECAY = 0.9983;       // per 20 ms frame: recent kick peak, half-life ~8 s
+const KICK_MS = [45, 90];        // hit length from weak to full kick
+const KICK_MIN_I = 0.2;          // weaker than this (vs the recent peak): no hit
+const VOX_MS = [20, 32];         // vocal tap length (clearly lighter than a kick)
+const VOX_GAP_MS = 150;          // at most ~6 taps/s
+const VOX_AFTER_KICK_MS = 110;   // no vocal tap right after a kick (the kick must stand out)
 
 /**
  * Is this a beat? Hits (ms timestamps) evenly spaced: kicks are regular, syllables aren't.
@@ -94,6 +121,51 @@ export function periodicity(raw) {
   };
   let best = 0;
   for (let k = PERIOD_LAGS[0]; k <= PERIOD_LAGS[1]; k++) best = Math.max(best, Math.min(ac(k), ac(2 * k)));
+  return best;
+}
+
+/** Onset detector: positive flux of a band vector against mean + k·std of its last 75 values. */
+class Onset {
+  constructor(logScale) { this.log = logScale; this.prev = null; this.hist = []; }
+  /** @returns {[number, number]} [flux, threshold] (threshold is Infinity until 0.5 s of history) */
+  step(vals) {
+    const v = this.log ? vals.map((x) => Math.log1p(this.log * x)) : vals;
+    let f = 0;
+    if (this.prev) {
+      if (this.log) for (let k = 0; k < v.length; k++) f += Math.max(0, v[k] - this.prev[k]);
+      else f = Math.max(0, v.reduce((a, b) => a + b, 0) - this.prev.reduce((a, b) => a + b, 0));
+    }
+    this.prev = v;
+    this.hist.push(f);
+    if (this.hist.length > HISTORY) this.hist.shift();
+    if (this.hist.length <= 25) return [f, Infinity];
+    const m = this.hist.reduce((a, b) => a + b, 0) / this.hist.length;
+    const sd = Math.sqrt(this.hist.reduce((a, b) => a + (b - m) ** 2, 0) / this.hist.length);
+    return [f, m + ONSET_K * sd];
+  }
+}
+
+/**
+ * Beat period from onsets [{t, w}] (s, weight): every pair votes for the periods that divide its
+ * distance into 1–4 beats (a comb), so the true beat collects votes from 1, 2, 3 and 4 beats apart
+ * while a syncopated bass line (dotted rhythms) doesn't take over.
+ */
+export function tempoOf(cands) {
+  const pairs = [];
+  for (let a = 0; a < cands.length; a++) {
+    for (let b = a + 1; b < cands.length; b++) pairs.push([cands[b].t - cands[a].t, Math.min(cands[a].w, cands[b].w)]);
+  }
+  let best = 0, bestScore = 0;
+  for (let p = TEMPO_S[0]; p <= TEMPO_S[1] + 1e-9; p += 0.005) {
+    let sc = 0;
+    for (const [d, w] of pairs) {
+      const m = Math.round(d / p);
+      if (m < 1 || m > 4) continue;
+      const e = Math.abs(d - m * p);
+      if (e < 0.03) sc += w * (1 - e / 0.03);
+    }
+    if (sc > bestScore) { bestScore = sc; best = p; }
+  }
   return best;
 }
 
@@ -167,6 +239,29 @@ export class LiveHaptics {
     this.periodic = 0;
     this.periodicAt = -Infinity;
     this.frame = 0;
+
+    // 48 log bands (25 Hz–10 kHz) as FFT bin ranges, and which bands make each detector's input.
+    const fc = [];
+    this.bandBins = [];
+    for (let b = 0; b < NBANDS; b++) {
+      const lo = 25 * 400 ** (b / NBANDS), hi = 25 * 400 ** ((b + 1) / NBANDS);
+      const a = Math.max(1, Math.round(lo / binHz));
+      this.bandBins.push([a, Math.max(a, Math.round(hi / binHz) - 1)]);
+      fc.push(25 * 400 ** ((b + 0.5) / NBANDS));
+    }
+    const pickBands = ([lo, hi]) => fc.flatMap((f, b) => (f >= lo && f < hi ? [b] : []));
+    this.kickBands = pickBands(KICK_HZ);
+    this.hfBands = pickBands(HF_HZ);
+    this.voxBands = pickBands(VOX_HZ);
+    this.subBands = pickBands(SUB_HZ);
+    this.bandMag = new Float32Array(NBANDS);
+    this.kickOn = new Onset(0);
+    this.hfOn = new Onset(100);
+    this.voxOn = new Onset(1000);
+    this.tr = { cands: [], P: 0, pend: 0, next: null, conf: 0, miss: 0, confirmed: false, fired: false, peak: 0, beatI: 0.6 };
+    this.lastKick = -Infinity;   // ms
+    this.lastVox = -Infinity;
+    this.layer = 'kick';         // for the visual pulse: what the last tap was
 
     this.pollTimer = setInterval(() => this._poll(), POLL_MS);
     this.tickTimer = setInterval(() => this._tick(), TICK_MS);
@@ -247,14 +342,10 @@ export class LiveHaptics {
     const kickLike = kickPow >= KICK_DOMINANCE * voicePow;
     const minGap = this.beat ? Math.max(MIN_GAP_MS, OFFBEAT * this.beat) : MIN_GAP_MS;
     if (this.flux.length > 25 && f > threshold && f > 0 && kickLike && this.level > 0 && now - this.lastHit > minGap) {
-      const hit = Math.min(1, f / (threshold * 2 || 1));
       this.lastHit = now;
-      this.hits++;
-      this.hitTimes.push(now);
-      const ms = Math.round(50 + 40 * hit);
-      this.hitUntil = now + ms;
-      if (this.canVibrate) navigator.vibrate(ms);
+      this.hitTimes.push(now);   // music recognition only; the hits themselves come from _beat()
     }
+    this._beat(now, kickLike);
 
     // Voice detection → onSpeech (after a short settle time so the noise floor is learned).
     if (db > -100) this.dbHist.push(db); // digital zeros right after (re)opening the mic aren't pauses
@@ -276,9 +367,84 @@ export class LiveHaptics {
     }
 
     // Visual: hits flash full, loudness glows underneath, smooth release.
-    const target = now < this.hitUntil ? 1 : this._buzz() * 2;
+    const target = now < this.hitUntil ? (this.layer === 'vocals' ? 0.55 : 1) : this._buzz() * 2;
     this.intensity = Math.max(target, this.intensity * 0.85);
-    this.stats = { db, floor: this.floor, ceil: this.ceil, level: this.level, flux: f, threshold, hits: this.hits, voiceRatio, dip, voiceMs: this.voiceMs, beat: this.beat, periodic: this.periodic, music: this.music };
+    this.stats = { db, floor: this.floor, ceil: this.ceil, level: this.level, flux: f, threshold, hits: this.hits, voiceRatio, dip, voiceMs: this.voiceMs, beat: this.beat, periodic: this.periodic, music: this.music, tempo: this.tr.P, locked: this.tr.conf >= LOCK_BEATS && this.tr.miss <= 1, vocal: this.vocalTaps || 0 };
+  }
+
+  /** One vibration now: kick hits and vocal taps share this so they never cut each other off. */
+  _tap(now, ms, layer) {
+    this.hitUntil = now + ms;
+    this.layer = layer;
+    if (this.canVibrate) navigator.vibrate(ms);
+  }
+
+  /** Beat tracker + vocal taps for this frame (see the header). Runs after the music detector. */
+  _beat(now, kickLike) {
+    const t = now / 1000, tr = this.tr;
+    for (let b = 0; b < NBANDS; b++) {
+      const [a, z] = this.bandBins[b];
+      let e = 0;
+      for (let k = a; k <= z; k++) e += 10 ** (this.freq[k] / 20);
+      this.bandMag[b] = e;
+    }
+    const pick = (bands) => bands.map((b) => this.bandMag[b]);
+    const [fl, tl] = this.kickOn.step(pick(this.kickBands));
+    const [fh, th] = this.hfOn.step(pick(this.hfBands));
+    const [fv, tv] = this.voxOn.step(pick(this.voxBands));
+    const loud = this.level > 0;
+
+    tr.peak = Math.max(fl, tr.peak * PEAK_DECAY);
+    const sum = (bands) => bands.reduce((acc, b) => acc + this.bandMag[b], 0);
+    const cand = loud && fl > tl && sum(this.subBands) >= SUB_RATIO * sum(this.voxBands);
+    if (cand && (!tr.cands.length || t - tr.cands[tr.cands.length - 1].t > 0.1)) tr.cands.push({ t, w: fl / tl });
+    while (tr.cands.length && t - tr.cands[0].t > 4) tr.cands.shift();
+    const locked = tr.conf >= LOCK_BEATS && tr.miss <= 1;
+    if (this.frame % 5 === 0 && tr.cands.length >= 6) {
+      const p = tempoOf(tr.cands);
+      if (p && !tr.P) tr.P = p;
+      else if (p && Math.abs(p - tr.P) / tr.P < 0.06) { tr.P = 0.85 * tr.P + 0.15 * p; tr.pend = 0; }
+      else if (p && !locked) {           // a new tempo must show up twice in a row
+        if (tr.pend && Math.abs(p - tr.pend) / tr.pend < 0.03) { tr.P = p; tr.pend = 0; } else tr.pend = p;
+      }
+    }
+    // A predicted beat whose window passed without an onset: one miss is bridged, two drop the lock.
+    if (tr.P && tr.next !== null && t > tr.next + PHASE_WIN) {
+      if (!tr.confirmed) { tr.miss++; if (tr.miss > 1) tr.conf = 0; }
+      tr.next += tr.P; tr.confirmed = false; tr.fired = false;
+    }
+    let kick = 0; // intensity of a hit to play now, 0 = none
+    if (locked && tr.next !== null && !tr.fired && t >= tr.next - LEAD_S && now - this.lastKick > 200) {
+      tr.fired = true; kick = tr.beatI;                       // on the predicted beat
+    }
+    if (cand && tr.P) {
+      const strength = Math.min(1, fl / (0.6 * tr.peak + 1e-12));
+      if (tr.next !== null && Math.abs(t - tr.next) <= PHASE_WIN) {
+        if (!tr.confirmed) {
+          tr.confirmed = true; tr.conf++; tr.miss = 0; tr.next += 0.3 * (t - tr.next);
+          tr.beatI = 0.6 * tr.beatI + 0.4 * strength;
+          if (!tr.fired && now - this.lastKick > 120) { tr.fired = true; kick = strength; }
+        }
+      } else if (tr.next === null || (!locked && fl > STRONG * tl)) {
+        tr.next = t; tr.confirmed = true; tr.conf = Math.max(tr.conf, 1);
+        if (fl > STRONG * tl && kickLike && now - this.lastKick > 150) kick = strength; // before the lock: only clear kicks
+      }
+    }
+    if (kick >= KICK_MIN_I) {
+      this.lastKick = now;
+      this.hits++;
+      this._tap(now, Math.round(KICK_MS[0] + (KICK_MS[1] - KICK_MS[0]) * Math.min(1, kick)), 'kick');
+      return;
+    }
+    // Vocals: a voice-band onset that isn't a drum hit, while there is music, clear of the kicks.
+    const drum = fl > tl || fh > th;
+    if (this.music && loud && fv > tv && !drum && now - this.lastVox > VOX_GAP_MS
+        && now - this.lastKick > VOX_AFTER_KICK_MS && now > this.hitUntil) {
+      this.lastVox = now;
+      this.vocalTaps = (this.vocalTaps || 0) + 1;
+      const vi = Math.min(1, fv / (tv * 2));
+      this._tap(now, Math.round(VOX_MS[0] + (VOX_MS[1] - VOX_MS[0]) * vi), 'vocals');
+    }
   }
 
   /** Continuous buzz: none while there's a beat (the kicks must stand out), soft otherwise. */

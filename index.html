@@ -419,10 +419,89 @@
   .specs { padding: 150px 0; }
   .specs .wrap { display: grid; grid-template-columns: 380px 1fr; gap: 60px; align-items: start; }
   .sheet { position: relative; border-top: 1px solid var(--hair); }
-  .sheet .row { display: grid; grid-template-columns: 260px 1fr; gap: 30px; padding: 24px 0; border-bottom: 1px solid var(--hair); }
-  .sheet dt { text-transform: uppercase; letter-spacing: .1em; font-size: 14px; font-weight: 600; }
-  .sheet dt small { display: block; font-weight: 500; color: var(--ink-3); letter-spacing: .14em; font-size: 12px; margin-top: 4px; }
-  .sheet dd { color: var(--ink-2); }
+  /* Features: one row open at a time, each with a small live demo of what it does */
+  .sheet .row { position: relative; border-bottom: 1px solid var(--hair); }
+  .feat-btn { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 260px 1fr; gap: 30px; width: 100%; padding: 24px 0; cursor: pointer; }
+  .feat-btn:focus-visible { outline: 1px solid rgba(var(--accent-rgb), .7); outline-offset: 4px; border-radius: 4px; }
+  .feats .ft { text-transform: uppercase; letter-spacing: .1em; font-size: 14px; font-weight: 600; transition: color .4s; }
+  .feats .ft small { display: block; font-weight: 500; color: var(--ink-3); letter-spacing: .14em; font-size: 12px; margin-top: 4px; }
+  .feats .fd { color: var(--ink-2); transition: color .4s; }
+  .feats .row:not(.open) .fd { color: var(--ink-3); }
+  .feats .row:not(.open):hover .fd, .feats .row:not(.open):hover .ft { color: var(--ink); }
+  .feats .row.open .ft small { color: var(--accent-ink); }
+  /* the open row's hairline fills in blue while it is shown (auto-advance) */
+  .feats .row::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: rgba(var(--accent-rgb), .8); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+  .feats.auto .row.open::after { animation: featfill var(--dwell, 7s) linear forwards; }
+  .feats .row.open::after { transform: scaleX(1); opacity: .5; }
+  .feats.auto .row.open::after { opacity: 1; }
+  @keyframes featfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .demo { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease); }
+  .row.open .demo { grid-template-rows: 1fr; }
+  .demo-in { overflow: hidden; min-height: 0; padding-left: 290px; }
+  .demo-in > div { height: 92px; margin: -4px 0 28px; opacity: 0; transform: translateY(8px); transition: opacity .5s .15s, transform .6s .15s var(--ease); }
+  .row.open .demo-in > div { opacity: 1; transform: none; }
+  .demo em { font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  /* captions: the line arrives word by word, on the beat */
+  .d-cap { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-content: center; column-gap: 16px; row-gap: 8px; }
+  .d-cap .beat { grid-row: 1 / 3; align-self: center; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(var(--accent-rgb), .6); }
+  .d-cap p { margin: 0; font-size: 22px; font-weight: 500; color: var(--ink); }
+  .d-cap p span { opacity: .15; }
+  .row.open .d-cap .beat { animation: fbeat .6s ease-out infinite; }
+  .row.open .d-cap p span { animation: fword 4.8s infinite; }
+  .d-cap p span:nth-child(2) { animation-delay: .6s !important; } .d-cap p span:nth-child(3) { animation-delay: 1.2s !important; }
+  .d-cap p span:nth-child(4) { animation-delay: 1.8s !important; } .d-cap p span:nth-child(5) { animation-delay: 2.4s !important; } .d-cap p span:nth-child(6) { animation-delay: 3s !important; }
+  @keyframes fword { 0% { opacity: .15; } 4%, 80% { opacity: 1; } 92%, 100% { opacity: .15; } }
+  @keyframes fbeat { 0% { transform: scale(1.35); } 100% { transform: scale(.85); opacity: .55; } }
+  /* translation: the same line, English then Romanian */
+  .d-tr { position: relative; }
+  .d-tr p { position: absolute; left: 0; top: 50%; margin: 0; translate: 0 -50%; display: flex; align-items: baseline; gap: 14px; font-size: 22px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+  .d-tr b { font-size: 11px; font-weight: 600; letter-spacing: .16em; color: var(--accent-ink); }
+  .d-tr .ro { opacity: 0; }
+  .row.open .d-tr .en { animation: fswap 6s infinite; }
+  .row.open .d-tr .ro { animation: fswap 6s -3s infinite; }
+  @keyframes fswap { 0%, 42% { opacity: 1; transform: none; filter: none; } 50%, 92% { opacity: 0; transform: translateY(-6px); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
+  /* crowd: a wave of light runs through the audience */
+  .d-crowd { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .d-crowd .wave { display: grid; grid-template-columns: repeat(40, 6px); gap: 7px; }
+  .d-crowd .wave i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); opacity: .35; }
+  .row.open .d-crowd .wave i { animation: fcrowd 2.4s ease-in-out infinite; animation-delay: calc(var(--n) * 45ms); }
+  @keyframes fcrowd { 0%, 60%, 100% { opacity: .35; background: var(--ink-3); transform: none; } 20% { opacity: 1; background: var(--accent); transform: translateY(-5px); box-shadow: 0 0 10px rgba(var(--accent-rgb), .6); } }
+  /* pocket: the phone, its two waves, and the bass / drop lanes */
+  .d-pocket { display: flex; align-items: center; gap: 26px; }
+  .d-pocket .ph { position: relative; width: 34px; height: 60px; border-radius: 9px; border: 1.5px solid var(--ink-2); flex: none; }
+  .d-pocket .ph i { position: absolute; left: 50%; top: 5px; width: 10px; height: 3px; margin-left: -5px; border-radius: 2px; background: var(--ink-3); }
+  .d-pocket .arcs { position: relative; width: 26px; height: 60px; margin-left: -18px; flex: none; }
+  .d-pocket .arcs i { position: absolute; top: 50%; border: 1.5px solid var(--accent); border-color: transparent var(--accent) transparent transparent; border-radius: 50%; opacity: 0; }
+  .d-pocket .arcs i:first-child { left: -6px; width: 24px; height: 24px; margin-top: -12px; } .d-pocket .arcs i:last-child { left: -6px; width: 40px; height: 40px; margin-top: -20px; }
+  .row.open .d-pocket .ph { animation: fshake 2.4s infinite; }
+  .row.open .d-pocket .arcs i { animation: farc 2.4s infinite; } .row.open .d-pocket .arcs i:last-child { animation-delay: .08s; }
+  @keyframes fshake { 0%, 100%, 40%, 74% { transform: none; } 2%, 6% { transform: translateX(-1.5px); } 4%, 8% { transform: translateX(1.5px); } 76%, 80%, 84%, 88% { transform: translateX(-2.5px) rotate(-2deg); } 78%, 82%, 86%, 90% { transform: translateX(2.5px) rotate(2deg); } }
+  @keyframes farc { 0%, 40%, 74%, 100% { opacity: 0; } 4% { opacity: .6; } 78%, 90% { opacity: 1; } }
+  .d-pocket .lanes { position: relative; flex: 1; display: grid; gap: 12px; max-width: 520px; }
+  .d-pocket .lanes p { margin: 0; display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 12px; }
+  .d-pocket .lanes b { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .d-pocket .lane { position: relative; height: 12px; background: repeating-linear-gradient(90deg, var(--hair) 0 1px, transparent 1px 10%); }
+  .d-pocket .lane::before { content: ""; position: absolute; inset: 3px auto 3px 0; border-radius: 3px; background: var(--accent); opacity: .85; }
+  .d-pocket .bass::before { width: 100%; background: repeating-linear-gradient(90deg, rgba(var(--accent-rgb), .75) 0 6%, transparent 6% 10%); }
+  .d-pocket .drop::before { left: 74%; width: 16%; box-shadow: 0 0 12px rgba(var(--accent-rgb), .7); }
+  .d-pocket .lanes::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: 66px; width: 1px; background: var(--ink); opacity: .7; }
+  .row.open .d-pocket .lanes::after { animation: fhead 2.4s linear infinite; }
+  @keyframes fhead { from { left: 66px; } to { left: 100%; } }
+  /* organizers: who felt which set, and the sponsored drop */
+  .demo-in > .d-org { height: auto; min-height: 92px; display: grid; gap: 16px; align-content: center; justify-items: start; }
+  .d-org .bars { display: grid; gap: 9px; width: 100%; max-width: 460px; }
+  .d-org .bars p { margin: 0; display: grid; grid-template-columns: 100px 1fr 36px; align-items: center; gap: 12px; }
+  .d-org .bars b { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+  .d-org .bars span { position: relative; height: 6px; border-radius: 3px; background: var(--hair); overflow: hidden; }
+  .d-org .bars span::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--w) * 100%); border-radius: inherit; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 1.2s .2s var(--ease); }
+  .row.open .d-org .bars span::before { transform: none; }
+  .d-org .bars em { text-align: right; letter-spacing: .04em; }
+  .d-org .spon { margin: 0; display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(var(--accent-rgb), .45); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+  .d-org .spon i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb), .8); }
+  @media (prefers-reduced-motion: reduce) {
+    .feats *, .feats *::before, .feats .row::after { animation: none !important; transition: none !important; }
+    .d-cap p span { opacity: 1; } .d-tr .ro { display: none; }
+  }
   .sheet .xh.tl { left: -28px; top: -28px; } .sheet .xh.br { right: -28px; bottom: -28px; }
   /* ---------- Film: a cinematic frame with a laser rim; the play button opens it with sound ---------- */
   .film { padding: 60px 0 110px; }
@@ -667,7 +746,8 @@
     .station { position: static; translate: none !important; width: auto; text-align: left !important; }
     .station .n { margin-left: 0 !important; display: inline-grid !important; }
     .stations { display: grid; gap: 26px; margin-top: 30px; }
-    .sheet .row { grid-template-columns: 1fr; gap: 6px; }
+    .feat-btn { grid-template-columns: 1fr; gap: 6px; }
+    .demo-in { padding-left: 0; }
     .sheet .xh { display: none; }
   }
   /* Phones: lighter rendering (no blended grain, no masks on moving layers) */
@@ -685,7 +765,12 @@
     .anatomy { padding: 90px 0; }
     .specs { padding: 90px 0; }
     .specs .wrap { gap: 28px; }
-    .sheet .row { padding: 20px 0; }
+    .feat-btn { padding: 20px 0; }
+    .demo-in > div { height: 84px; margin-bottom: 22px; }
+    .d-cap p, .d-tr p { font-size: 17px; }
+    .d-crowd .wave { grid-template-columns: repeat(24, 6px); gap: 6px; } .d-crowd .wave i:nth-child(n+25) { display: none; }
+    .d-org .spon { white-space: normal; }
+    .d-org .bars p { grid-template-columns: 90px 1fr 32px; }
     /* CTA: the title sits inside the eclipse, the copy and buttons follow below it */
     .eclipse { padding: 70px 0 80px; }
     .eclipse-stage { height: auto; display: block; }
@@ -884,14 +969,39 @@
       <h2 class="title title-sm reveal">Beyond</h2>
       <p class="lede reveal d1">The whole show, not just the beat. <b>Everything a fan needs, on one screen.</b></p>
     </div>
-    <dl class="sheet reveal">
+    <div class="sheet feats reveal" id="feats">
       <span class="xh tl" aria-hidden="true"></span><span class="xh br" aria-hidden="true"></span>
-      <div class="row"><dt>Captions<small>lyrics and speech</small></dt><dd>Synced lyrics for every song, plus AI captions for everything the artist says between songs.</dd></div>
-      <div class="row"><dt>Translation<small>any language</small></dt><dd>Captions translated live for international festival visitors.</dd></div>
-      <div class="row"><dt>Crowd<small>shared moments</small></dt><dd>When the audience roars or sings along, your phone pulses with them.</dd></div>
-      <div class="row"><dt>Pocket mode<small>for every fan</small></dt><dd>Hearing fans use it too: phone in pocket, feel the bass and the drop.</dd></div>
-      <div class="row"><dt>Organizers<small>dashboard</small></dt><dd>See who used it at which sets, and offer brands a "feel the drop" sponsorship moment.</dd></div>
-    </dl>
+      <div class="row open">
+        <button class="feat-btn" type="button" aria-expanded="true"><span class="ft">Captions<small>lyrics and speech</small></span><span class="fd">Synced lyrics for every song, plus AI captions for everything the artist says between songs.</span></button>
+        <div class="demo" aria-hidden="true"><div class="demo-in">
+          <div class="d-cap"><i class="beat"></i><p><span>Feel</span> <span>it</span> <span>rising</span> <span>through</span> <span>the</span> <span>air</span></p><em>Lyrics · in sync</em></div>
+        </div></div>
+      </div>
+      <div class="row">
+        <button class="feat-btn" type="button" aria-expanded="false"><span class="ft">Translation<small>any language</small></span><span class="fd">Captions translated live for international festival visitors.</span></button>
+        <div class="demo" aria-hidden="true"><div class="demo-in">
+          <div class="d-tr"><p class="en"><b>EN</b>Make some noise, Bucharest!</p><p class="ro"><b>RO</b>Faceți gălăgie, București!</p></div>
+        </div></div>
+      </div>
+      <div class="row">
+        <button class="feat-btn" type="button" aria-expanded="false"><span class="ft">Crowd<small>shared moments</small></span><span class="fd">When the audience roars or sings along, your phone pulses with them.</span></button>
+        <div class="demo" aria-hidden="true"><div class="demo-in">
+          <div class="d-crowd"><div class="wave"></div><em>Crowd roar · pulse</em></div>
+        </div></div>
+      </div>
+      <div class="row">
+        <button class="feat-btn" type="button" aria-expanded="false"><span class="ft">Pocket mode<small>for every fan</small></span><span class="fd">Hearing fans use it too: phone in pocket, feel the bass and the drop.</span></button>
+        <div class="demo" aria-hidden="true"><div class="demo-in">
+          <div class="d-pocket"><span class="ph"><i></i></span><span class="arcs"><i></i><i></i></span><div class="lanes"><p><b>Bass</b><span class="lane bass"></span></p><p><b>Drop</b><span class="lane drop"></span></p></div></div>
+        </div></div>
+      </div>
+      <div class="row">
+        <button class="feat-btn" type="button" aria-expanded="false"><span class="ft">Organizers<small>dashboard</small></span><span class="fd">See who used it at which sets, and offer brands a "feel the drop" sponsorship moment.</span></button>
+        <div class="demo" aria-hidden="true"><div class="demo-in">
+          <div class="d-org"><div class="bars"><p><b>Main stage</b><span style="--w:.62"></span><em>62%</em></p><p><b>Dance arena</b><span style="--w:.24"></span><em>24%</em></p><p><b>Urban stage</b><span style="--w:.14"></span><em>14%</em></p></div><p class="spon"><i></i>Feel the drop · presented by your brand</p></div>
+        </div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1356,6 +1466,34 @@
     new IntersectionObserver(([e]) => { visible = e.isIntersecting && !document.hidden; if (visible) start(); }).observe(hero);
     document.addEventListener("visibilitychange", () => { visible = !document.hidden; if (visible) start(); });
     start();
+  })();
+
+  // Features: one row open at a time. While the list is on screen it moves on by itself
+  // (the blue hairline fills as it waits); the first tap or click hands control to the visitor.
+  (() => {
+    const box = document.getElementById("feats");
+    if (!box) return;
+    const rows = [...box.querySelectorAll(".row")];
+    const wave = box.querySelector(".d-crowd .wave");
+    for (let n = 0; n < 40; n++) { const d = document.createElement("i"); d.style.setProperty("--n", n); wave.append(d); }
+    const DWELL = 7000;
+    box.style.setProperty("--dwell", DWELL + "ms");
+    let cur = 0, timer = 0, manual = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const open = (k) => {
+      cur = k;
+      rows.forEach((r, j) => { r.classList.toggle("open", j === k); r.querySelector(".feat-btn").setAttribute("aria-expanded", String(j === k)); });
+    };
+    const tick = () => { clearTimeout(timer); if (!manual) timer = setTimeout(() => { open((cur + 1) % rows.length); tick(); }, DWELL); };
+    rows.forEach((r, k) => r.querySelector(".feat-btn").addEventListener("click", () => {
+      manual = true; clearTimeout(timer); box.classList.remove("auto"); open(k);
+    }));
+    if (!manual && "IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => {
+        if (manual) return;
+        if (e.isIntersecting) { box.classList.add("auto"); open(cur); tick(); }
+        else { clearTimeout(timer); box.classList.remove("auto"); }
+      }, { threshold: .35 }).observe(box);
+    }
   })();
 </script>
 </body>
