@@ -569,22 +569,6 @@ try { savedStrength = localStorage.getItem('strength'); } catch { /* private mod
 applyStrength(savedStrength || 'normal');
 if (DEBUG) $('debug').hidden = false;
 
-// Build id, stamped by the deploy workflow (shows 'dev' locally).
-const BUILD = '__V__';
-if (!BUILD.startsWith('__')) {
-  $('build').textContent = `build ${BUILD}`;
-} else {
-  // Not stamped (local dev, or Pages publishing the branch as-is): show when the code last changed.
-  $('build').textContent = 'build dev';
-  fetch('main.js', { method: 'HEAD', cache: 'no-cache' }).then((res) => {
-    const lm = res.headers.get('last-modified');
-    if (!lm) return;
-    const d = new Date(lm);
-    const when = d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    $('build').textContent = `build dev · updated ${when}`;
-  }).catch(() => {});
-}
-
 // Network-first service worker: always the latest deploy when online, last copy when offline.
 // The apps load the live site but have no homepage, and skip the service worker (always fresh).
 if (isNativeApp) for (const a of document.querySelectorAll('a[href="../"]')) a.removeAttribute('href');
