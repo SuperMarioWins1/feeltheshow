@@ -53,7 +53,7 @@ async function defaultDraft() {
       const starts = ['20:00:00', '20:30:00', '21:00:00'];
       data.forEach((st, k) => {
         const song = state.songs.get(st.song);
-        draft.stages.push({ id: uid(), name: st.stage, concerts: [{ id: uid(), artist: song?.artist || '', start: starts[k % 3], setlist: [st.song] }] });
+        draft.stages.push({ id: uid(), name: st.stage, concerts: [{ id: uid(), artist: CONCERT_ARTIST[st.song] || song?.artist || '', start: starts[k % 3], setlist: [st.song] }] });
       });
     } else if (data?.stages) {
       draft.event = { ...draft.event, ...data.event };
@@ -78,8 +78,8 @@ const DEMO_SETS = {
     after: [['Sun Is Up', 'INNA', 195, 128], ['Déjà Vu', 'INNA', 200, 128], ['Flashbacks', 'INNA', 176, 120]],
   },
   'addicted-chorus': {
-    before: [['Intro', 'SICKOTOY', 60], ['ID', 'SICKOTOY', 205, 124]],
-    after: [['You Don\'t Love Me', 'SICKOTOY & Roxen', 168, 124], ['ID', 'SICKOTOY', 190, 122], ['Outro', 'SICKOTOY', 90]],
+    before: [['Intro', 'Minelli', 60], ['Mariola', 'Minelli', 175, 125]],
+    after: [['Rampampam', 'Minelli', 148, 102], ['ID', 'Minelli', 190, 120], ['Outro', 'Minelli', 90]],
   },
   'femei-in-parlament-chorus': {
     before: [['Intro', 'Erika Isac', 70], ['ID', 'Erika Isac', 185, 95]],
@@ -87,6 +87,8 @@ const DEMO_SETS = {
   },
 };
 const DEMO_SEEDED = 'fts-organizer-demo-sets';
+// Whose concert it is, where that differs from the song's credit (Addicted is SICKOTOY feat. Minelli).
+const CONCERT_ARTIST = { 'addicted-chorus': 'Minelli' };
 
 /**
  * A plausible score from tempo alone: kick on every beat, snare on 2 and 4, soft bass on the
@@ -136,11 +138,16 @@ const demoSet = (anchor) => [
   ...DEMO_SETS[anchor].after.map((_, k) => `demo-${anchor}-after-${k}`),
 ];
 
-/** Once per browser: concerts that play just one of the demo songs get the full demo set. */
+/** Fix old artist credits; once per browser, concerts that play just one of the app's songs get a full set. */
 function seedDemoSets(draft) {
-  if (localStorage.getItem(DEMO_SEEDED)) return false;
+  let fixed = false;
+  // Saved before the fix: the Dance Arena concert was credited to the song's "SICKOTOY feat. Minelli".
+  for (const st of draft.stages) {
+    for (const c of st.concerts) if (c.artist === 'SICKOTOY feat. Minelli') { c.artist = 'Minelli'; fixed = true; }
+  }
+  if (localStorage.getItem(DEMO_SEEDED)) return fixed;
   localStorage.setItem(DEMO_SEEDED, '1');
-  let changed = false;
+  let changed = fixed;
   for (const st of draft.stages) {
     for (const c of st.concerts) {
       if (c.setlist.length === 1 && DEMO_SETS[c.setlist[0]]) { c.setlist = demoSet(c.setlist[0]); changed = true; }
