@@ -450,7 +450,19 @@ if (DEBUG) $('debug').hidden = false;
 
 // Build id, stamped by the deploy workflow (shows 'dev' locally).
 const BUILD = '__V__';
-$('build').textContent = `build ${BUILD.startsWith('__') ? 'dev' : BUILD}`;
+if (!BUILD.startsWith('__')) {
+  $('build').textContent = `build ${BUILD}`;
+} else {
+  // Not stamped (local dev, or Pages publishing the branch as-is): show when the code last changed.
+  $('build').textContent = 'build dev';
+  fetch('main.js', { method: 'HEAD', cache: 'no-cache' }).then((res) => {
+    const lm = res.headers.get('last-modified');
+    if (!lm) return;
+    const d = new Date(lm);
+    const when = d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    $('build').textContent = `build dev · updated ${when}`;
+  }).catch(() => {});
+}
 
 // Network-first service worker: always the latest deploy when online, last copy when offline.
 if ('serviceWorker' in navigator) {
