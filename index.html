@@ -160,6 +160,7 @@
   .theme-toggle .i-moon { display: var(--moon-ico); }
 
   /* Buttons */
+  .btn[hidden] { display: none; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 12px;
     height: 50px; padding: 0 28px; border-radius: 999px; white-space: nowrap;
@@ -477,7 +478,8 @@
       <p class="kicker reveal d1 hl" style="--v:-230; --d:3">Live music you can feel.<br>Haptics and live captions for deaf and hard-of-hearing fans.</p>
     <div class="hero-cta reveal d2 hl" style="--v:-160; --d:2">
         <a href="app/" class="btn btn-primary">Open the app</a>
-        <a href="download/feeltheshow.apk" class="btn" download>Android app</a>
+        <a href="download/feeltheshow.apk" class="btn" data-app="android" download>Android app</a>
+        <a class="btn" data-app="ios" hidden>iPhone app</a>
         <button class="btn" id="feelBtn" type="button"><span class="dot" aria-hidden="true"></span>Feel the drop</button>
       </div>
     </div>
@@ -614,7 +616,8 @@
       <p class="lede reveal d1">For festivals, venues, labels and artists who want every fan in the crowd to feel the music.</p>
       <div class="hero-cta reveal d2">
         <a href="app/" class="btn btn-primary">Open the app</a>
-        <a href="download/feeltheshow.apk" class="btn" download>Android app</a>
+        <a href="download/feeltheshow.apk" class="btn" data-app="android" download>Android app</a>
+        <a class="btn" data-app="ios" hidden>iPhone app</a>
         <a href="https://github.com/SuperMarioWins1/feeltheshow" class="btn">GitHub</a>
       </div>
     </div>
@@ -637,6 +640,20 @@
 
 <script>
   document.documentElement.classList.add("js");
+
+  // App download buttons. Paste the TestFlight public link here once the iPhone build is up;
+  // until then the iPhone button stays hidden. Phones only see their own platform's button.
+  const IOS_APP_URL = "";
+  {
+    const ua = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/.test(ua);
+    for (const a of document.querySelectorAll("[data-app]")) {
+      const ios = a.dataset.app === "ios";
+      if (ios && IOS_APP_URL) a.href = IOS_APP_URL;
+      a.hidden = ios ? !IOS_APP_URL || isAndroid : isIOS;
+    }
+  }
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 

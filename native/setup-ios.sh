@@ -23,6 +23,11 @@ setkey() {
 }
 setkey NSMicrophoneUsageDescription "Live mode listens to the music so your phone can vibrate on the beat."
 setkey NSSpeechRecognitionUsageDescription "Live captions turn what the artist says into text."
+# No custom encryption (HTTPS only): saves the export-compliance question on every TestFlight upload.
+/usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST" 2>/dev/null \
+  || /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST"
+# App icon (1024 px, no transparency, iOS rounds the corners).
+cp resources/ios-icon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
 
 echo
 echo "Done. Opening Xcode: pick your team under Signing & Capabilities, connect your iPhone, press Run."

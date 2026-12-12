@@ -51,6 +51,29 @@ Only these still need `sh native/sync-ios.sh` and Run in Xcode: changes to the S
   speech recognition inside the app's web view; if that doesn't work on a given iOS version, native
   speech recognition (`SFSpeechRecognizer`) is the next step.
 
+## Share it with TestFlight
+
+Needs the Apple Developer Program ($99/year, https://developer.apple.com/programs/enroll/).
+Enrolment can take a day or two to be approved.
+
+1. **Create the app record.** In App Store Connect (https://appstoreconnect.apple.com) go to
+   Apps → + → New App: platform iOS, name "Feel the Show", bundle ID `com.cezarbarbu.feeltheshow`
+   (the one in Xcode), SKU anything (e.g. `feeltheshow`).
+2. **Upload a build.** In Xcode: pick your paid team under Signing & Capabilities, set the run
+   destination to **Any iOS Device (arm64)**, then Product → **Archive**. When the Organizer opens,
+   **Distribute App** → **TestFlight & App Store** → Distribute. Wait for the email that the build
+   finished processing (10–30 min).
+3. **Public link.** In App Store Connect → the app → TestFlight: create an **External Testing** group,
+   add the build, fill in "What to Test" and the beta review info (contact, a demo note:
+   "open a stage on the first screen; the phone vibrates to the song"), submit for review
+   (usually under a day). Then turn on **Public Link** for the group and copy it.
+4. **Homepage button.** Paste the link into `IOS_APP_URL` near the top of the script in `/index.html`
+   and push: the "iPhone app" button appears for iPhones (and desktop).
+
+New build (plugin change, or every 90 days because TestFlight builds expire): raise **Build** under
+the App target → General (1 → 2 → …), Archive, Distribute again, add it to the group.
+Web changes need nothing: the app loads the live site.
+
 # Android app
 
 On Android the website already vibrates, but Chrome stops as soon as the screen locks. The app
