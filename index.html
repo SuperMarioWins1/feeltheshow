@@ -257,25 +257,14 @@
       12px 10px 50px rgba(var(--moon), .12);
   }
 
-  /* ---------- Impact: one number, full screen, like the hero ---------- */
-  .impact { min-height: max(100svh, 920px); display: grid; place-items: center; padding: 140px 0; text-align: center; overflow: hidden; }
-  .impact .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
-  .impact .eyebrow { justify-content: center; }
-  .impact-orbit { position: absolute; left: 50%; top: 50%; width: min(800px, 140vw); aspect-ratio: 1; margin: calc(min(800px, 140vw) / -2) 0 0 calc(min(800px, 140vw) / -2); border-radius: 50%; border: 1px solid var(--hair); pointer-events: none; z-index: 0; }
-  .impact-orbit::after { content: ""; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px 3px rgba(var(--accent-rgb), .55); }
-  .impact-orbit i { position: absolute; inset: 0; border-radius: 50%; animation: orbit-spin 90s linear infinite; }
-  @keyframes orbit-spin { to { rotate: 360deg; } }
-  .impact-num { margin-top: 30px; font-size: clamp(76px, 15vw, 210px); font-weight: 300; line-height: .9; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-  .impact-what { margin-top: 26px; font-size: clamp(18px, 1.8vw, 22px); font-weight: 500; color: var(--ink-2); max-width: 560px; }
-  .impact-claim { margin-top: 56px; font-size: clamp(22px, 2.6vw, 34px); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; line-height: 1.2; max-width: 760px; }
-  .impact-claim b { font-weight: 600; color: var(--accent-ink); }
-  .impact-fact { margin-top: 22px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
-  .impact-fact span { margin: 0 10px; }
-  .sources { margin-top: 48px; font-size: 12px; color: var(--ink-3); max-width: 720px; }
-  .sources summary { cursor: pointer; list-style: none; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; font-size: 11px; }
-  .sources summary::-webkit-details-marker { display: none; }
-  .sources summary:hover { color: var(--ink); }
-  .sources p { margin-top: 14px; line-height: 1.6; }
+  /* Impact on the planet's surface, under the laser horizon */
+  .rise-copy { position: absolute; left: 50%; top: 200px; width: min(820px, 92vw); translate: -50% 0; text-align: center; pointer-events: auto; }
+  .rise-tag { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+  .rise-tag b { color: var(--accent-ink); font-weight: 600; }
+  .impact-num { margin-top: 18px; font-size: clamp(64px, 11vw, 168px); font-weight: 300; line-height: .95; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .rise-copy .kicker { margin-top: 22px; }
+  .rise-copy .kicker b { color: var(--accent-ink); }
+  .rise-src { margin-top: 26px; font-size: 11px; font-weight: 500; letter-spacing: .06em; color: var(--ink-3); }
 
   /* ---------- 3. Layers: anatomy of a song ---------- */
   .anatomy { padding: 160px 0; }
@@ -420,8 +409,7 @@
     .layer { grid-template-columns: 44px 1fr; }
     .layer .feel { grid-column: 2; }
     .sync { padding: 110px 0; }
-    .impact { min-height: 100svh; padding: 110px 0; }
-    .impact-fact span { display: block; height: 6px; visibility: hidden; }
+    .rise-copy { top: 120px; }
     .orbit { width: 100%; aspect-ratio: auto; }
     .orbit-fig { position: relative; width: 300px; aspect-ratio: 1; margin: 0 auto; }
     .station { position: static; translate: none !important; width: auto; text-align: left !important; }
@@ -451,7 +439,6 @@
     </a>
     <ul>
       <li><a href="#problem">Problem</a></li>
-      <li><a href="#impact">Impact</a></li>
       <li><a href="#how">How it works</a></li>
       <li><a href="#layers">Layers</a></li>
       <li><a href="#features">Features</a></li>
@@ -470,7 +457,15 @@
 <header class="hero">
   <div class="stars far px" data-speed="0.55" style="--d:6" aria-hidden="true"></div>
   <div class="stars near px" data-speed="0.3" style="--d:16" aria-hidden="true"></div>
-  <div class="sky" aria-hidden="true"><div class="body atmo" data-speed="-0.28" style="--d:10"></div><div class="body rise" data-speed="-0.28" data-grow="0.12" style="--d:10"></div></div>
+  <div class="sky"><div class="body atmo" data-speed="-0.28" style="--d:10" aria-hidden="true"></div><div class="body rise" data-speed="-0.28" data-grow="0.12" style="--d:10">
+    <!-- Impact rides on the planet: it rises into view as the hero copy sinks -->
+    <div class="rise-copy" id="impact">
+      <p class="rise-tag"><b>Romania</b></p>
+      <p class="impact-num" id="impact-num" data-to="23589" aria-label="23,589">23,589</p>
+      <p class="kicker">people live with a hearing disability.<br>All of them would fit into <b>one night</b> of one festival.</p>
+      <p class="rise-src">Source: ANDPDCA via ANCOM, 2021 · Beach, Please! 2026 record day: 155,000</p>
+    </div>
+  </div></div>
   <div class="wrap px hero-copy" data-speed="0.38" data-fade="0.9">
     <h1 class="title reveal">Feel the show</h1>
     <p class="kicker reveal d1">Live music you can feel.<br>Haptics and live captions for deaf and hard-of-hearing fans.</p>
@@ -518,27 +513,11 @@
   </div>
 </section>
 
-<!-- 02 Impact: one number, full screen -->
-<section class="impact" id="impact">
-  <div class="impact-orbit px" data-speed="0.08" style="--d:10" aria-hidden="true"><i></i></div>
-  <div class="wrap">
-    <p class="eyebrow reveal"><b>02</b>Impact · Romania</p>
-    <p class="impact-num reveal" id="impact-num" data-to="23589" aria-label="23,589">23,589</p>
-    <p class="impact-what reveal d1">Romanians live with a hearing disability. Concerts aren't built for them.</p>
-    <h2 class="impact-claim reveal d2">All of them would fit into <b>one night</b> of one festival.</h2>
-    <p class="impact-fact reveal d2">~100 sign language interpreters<span>·</span>for the whole country</p>
-    <details class="sources reveal d2">
-      <summary>Sources</summary>
-      <p>ANDPDCA via ANCOM, people with a certified hearing disability on 31 Dec 2021 · Radio Free Europe (Europa Liberă), “Romania has 100 interpreters for people who can't hear” · European Union of the Deaf, Romania country page · organisers via Zile și Nopți: Beach, Please! 2026 record day, 155,000 people.</p>
-    </details>
-  </div>
-</section>
-
-<!-- 03 How it works: the beat travelling through the four steps -->
+<!-- 02 How it works: the beat travelling through the four steps -->
 <section class="sync" id="how">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow reveal"><b>03</b>How it works</p>
+      <p class="eyebrow reveal"><b>02</b>How it works</p>
       <h2 class="title title-sm reveal">In sync</h2>
       <p class="lede reveal d1">Vibrations streamed over venue Wi-Fi arrive late and feel wrong. <b>So each song is prepared in advance and the phone plays it itself, in time with what it hears.</b></p>
     </div>
@@ -562,7 +541,7 @@
   <div class="wrap">
     <div class="song-body px" data-speed="0.12" data-rot="22" style="--d:18" aria-hidden="true"></div>
     <div class="anatomy-copy">
-      <p class="eyebrow reveal"><b>04</b>What you feel</p>
+      <p class="eyebrow reveal"><b>03</b>What you feel</p>
       <h2 class="title title-sm reveal">Layers</h2>
       <p class="lede reveal d1">Every song is split into four layers of vibration, each with its own weight and texture. <b>Tap one to feel it.</b></p>
       <div class="callouts">
@@ -596,7 +575,7 @@
 <section class="specs" id="features">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow reveal"><b>05</b>Features</p>
+      <p class="eyebrow reveal"><b>04</b>Features</p>
       <h2 class="title title-sm reveal">Beyond</h2>
       <p class="lede reveal d1">The whole show, not just the beat. <b>Everything a fan needs, on one screen.</b></p>
     </div>
@@ -655,7 +634,7 @@
       const t0 = performance.now(), dur = 1800;
       const step = (t) => { const k = Math.min(1, (t - t0) / dur); impactNum.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 4)))); if (k < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
-    }, { threshold: .6 }).observe(impactNum);
+    }, { threshold: 0 }).observe(impactNum);
   }
 
   // Nav gets a backdrop once the page leaves the hero top
