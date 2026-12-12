@@ -6,7 +6,7 @@ Haptic concert app for deaf and hard-of-hearing fans. An Android phone vibrates 
 
 ## Hard constraints
 
-- **Demo target: Android + Chrome.** iPhone works only through the native app shell in `native/` (Capacitor + Core Haptics plugin, see `native/README.md`); the website itself stays Android-only.
+- **Demo target: Android + Chrome.** Native app shells in `native/` (Capacitor + the feel-haptics plugin, see `native/README.md`): iOS via Core Haptics, Android via a foreground service so it vibrates with the screen locked. Both load the live Pages site.
 - **Hosting: GitHub Pages.** The app is 100% static: HTML/CSS/vanilla JS (ES modules), no backend, no build step
   unless clearly needed. Must work over HTTPS (mic access requires it).
 - **Heavy AI runs offline** in the Python pipeline on a laptop. The phone only loads precomputed JSON.

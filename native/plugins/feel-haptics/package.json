@@ -1,14 +1,25 @@
 {
   "name": "feel-haptics",
   "version": "0.1.0",
-  "description": "Core Haptics player for Feel the Show haptic scores (iOS)",
+  "description": "Haptic score player for Feel the Show: Core Haptics on iOS, the vibration motor on Android",
   "license": "MIT",
   "author": "Feel the Show",
   "capacitor": {
-    "ios": { "src": "ios" }
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
   },
   "peerDependencies": {
     "@capacitor/core": ">=9.0.0"
   },
-  "files": ["ios/Sources", "Package.swift", "FeelHaptics.podspec"]
+  "files": [
+    "ios/Sources",
+    "Package.swift",
+    "FeelHaptics.podspec",
+    "android/src",
+    "android/build.gradle"
+  ]
 }

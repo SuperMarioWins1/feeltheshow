@@ -1,5 +1,5 @@
 import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS, STRENGTHS, samplePattern, sampleLayers, capPattern } from './haptics.js?v=__V__';
-import { isIOSApp, iosHaptics } from './native.js?v=__V__';
+import { isIOSApp, isNativeApp, nativeHaptics } from './native.js?v=__V__';
 import { TapSync, NUDGE_S } from './sync.js?v=__V__';
 import { parseLRC, Lyrics, LiveSpeech } from './captions.js?v=__V__';
 import { LiveHaptics } from './live.js?v=__V__';
@@ -401,11 +401,13 @@ function setLang(code) {
 function testVibration() {
   const el = $('vibrate-status');
   el.hidden = false;
-  if (iosHaptics) {
-    // iPhone: one long buzz, then the sample as real layered haptics (Core Haptics).
-    iosHaptics.playNow({ vibrate: [{ t: 0, ms: 400, i: 1 }], ...shift(sampleLayers(), 0.8) }, PWM.gain ?? 0.8);
+  if (nativeHaptics) {
+    // Apps: one long buzz, then the sample as real layered haptics (with real strength).
+    nativeHaptics.playNow({ vibrate: [{ t: 0, ms: 400, i: 1 }], ...shift(sampleLayers(), 0.8) }, PWM.gain ?? 0.8);
     el.className = 'vibrate-status';
-    el.textContent = 'One long buzz, then 2 seconds of beats. Too weak? Pick Strong and test again. Nothing at all? Check Settings → Sounds & Haptics → System Haptics.';
+    el.textContent = isIOSApp
+      ? 'One long buzz, then 2 seconds of beats. Too weak? Pick Strong and test again. Nothing at all? Check Settings → Sounds & Haptics → System Haptics.'
+      : 'One long buzz, then 2 seconds of beats. Too weak? Pick Strong and test again. Nothing at all? Check Settings → Sound & vibration → Vibration & haptics → Media vibration.';
     return;
   }
   if (!('vibrate' in navigator)) {
@@ -429,7 +431,7 @@ function shift(layers, s) {
 }
 
 async function requestWakeLock() {
-  if (iosHaptics) return void iosHaptics.keepAwake(true); // the iOS app keeps the screen on natively
+  if (nativeHaptics) return void nativeHaptics.keepAwake(true); // the apps keep the screen on natively
   try {
     state.wakeLock = await navigator.wakeLock?.request('screen');
   } catch (err) {
@@ -438,7 +440,7 @@ async function requestWakeLock() {
 }
 
 function releaseWakeLock() {
-  if (iosHaptics) iosHaptics.keepAwake(false);
+  if (nativeHaptics) nativeHaptics.keepAwake(false);
   state.wakeLock?.release().catch(() => {});
   state.wakeLock = null;
 }
@@ -518,9 +520,9 @@ if (!BUILD.startsWith('__')) {
 }
 
 // Network-first service worker: always the latest deploy when online, last copy when offline.
-// The iOS app ships its files inside the app: no service worker, and the homepage isn't part of it.
-if (isIOSApp) for (const a of document.querySelectorAll('a[href="../"]')) a.removeAttribute('href');
-if ('serviceWorker' in navigator && !isIOSApp) {
+// The apps load the live site but have no homepage, and skip the service worker (always fresh).
+if (isNativeApp) for (const a of document.querySelectorAll('a[href="../"]')) a.removeAttribute('href');
+if ('serviceWorker' in navigator && !isNativeApp) {
   navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW registration failed', err));
 }
 

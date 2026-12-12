@@ -1,13 +1,16 @@
 {
   "name": "feeltheshow-native",
   "private": true,
-  "description": "iOS app shell for Feel the Show: the web app in ../app plus the Core Haptics plugin",
+  "description": "Native app shells for Feel the Show (iOS and Android): the live web app plus the haptics plugin",
   "scripts": {
-    "setup": "sh setup-ios.sh",
-    "sync": "sh sync-ios.sh",
-    "open": "cap open ios"
+    "setup:ios": "sh setup-ios.sh",
+    "sync:ios": "sh sync-ios.sh",
+    "open:ios": "cap open ios",
+    "apk": "sh build-apk.sh",
+    "open:android": "cap open android"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
     "@capacitor/ios": "^9.2.0",
     "feel-haptics": "file:plugins/feel-haptics"

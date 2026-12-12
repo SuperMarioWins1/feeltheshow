@@ -3,14 +3,14 @@
 // navigator.vibrate() replaces the running pattern, so we schedule rolling windows
 // of WINDOW_S seconds and rebuild them every REBUILD_S seconds from the song position.
 
-import { iosHaptics } from './native.js?v=__V__';
+import { nativeHaptics } from './native.js?v=__V__';
 
 export const SLOT_MS = 20;
 export const MIN_ON_MS = 4;
 
 // Many phone motors can't render the 4 ms pulses of the documented PWM ('fine'),
 // so longer slots / minimum pulses are offered as user-selectable strengths.
-// gain: the same three settings on iOS, where Core Haptics has real intensity (no PWM).
+// gain: the same three settings in the apps, where the plugin has real intensity (no PWM).
 export const STRENGTHS = {
   fine: { slotMs: 20, minOnMs: 4, gain: 0.55 },
   normal: { slotMs: 40, minOnMs: 16, gain: 0.8 },
@@ -193,14 +193,14 @@ export class HapticEngine {
   start() {
     this.stop();
     this.running = true;
-    if (iosHaptics) return this._iosPlay(true);
+    if (nativeHaptics) return this._nativePlay(true);
     this._tick();
   }
 
   /** Rebuild immediately (after a nudge, re-sync or layer toggle). */
   refresh() {
     if (!this.running) return;
-    if (iosHaptics) return this._iosPlay(false);
+    if (nativeHaptics) return this._nativePlay(false);
     clearTimeout(this.timer);
     this._tick();
   }
@@ -209,25 +209,25 @@ export class HapticEngine {
     this.running = false;
     clearTimeout(this.timer);
     this.timer = null;
-    if (iosHaptics) return void iosHaptics.stop();
+    if (nativeHaptics) return void nativeHaptics.stop();
     if (this.supported) navigator.vibrate(0);
   }
 
   /**
-   * iOS: the plugin plays the whole score itself (Core Haptics), so there are no windows to
+   * Apps: the plugin plays the whole score itself (Core Haptics / Android service), so there are no windows to
    * rebuild. The score is re-sent only when the layers or the strength change; otherwise this
    * just moves the plugin to the current song position (start, nudge, restart).
    */
-  async _iosPlay(force) {
+  async _nativePlay(force) {
     const names = ['drop', ...LAYERS.filter((n) => this.enabled.has(n))];
     const gain = this.pwm.gain ?? STRENGTHS.normal.gain;
     const key = `${names.join()}|${gain}`;
-    if (force || key !== this.iosKey) {
-      this.iosKey = key;
+    if (force || key !== this.nativeKey) {
+      this.nativeKey = key;
       const layers = Object.fromEntries(names.map((n) => [n, this.prepared.layers[n] || []]));
-      await iosHaptics.setScore(layers, gain);
+      await nativeHaptics.setScore(layers, gain);
     }
-    if (this.running) await iosHaptics.play(this.clock());
+    if (this.running) await nativeHaptics.play(this.clock());
   }
 
   _tick() {

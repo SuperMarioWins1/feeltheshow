@@ -13,3 +13,7 @@ __pycache__/
 native/node_modules/
 native/package-lock.json
 native/ios/
+native/android/
+native/*.apk
+native/plugins/feel-haptics/android/build/
+native/plugins/feel-haptics/android/.gradle/
