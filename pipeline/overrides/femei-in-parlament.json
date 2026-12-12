@@ -1,0 +1,7 @@
+{
+  "_note": "Trap production: the drum stem has no low end, the 808 (bass stem) is the felt kick, on 1, 2-and, 3-and; clap on 2 and 4. Tempo 100 BPM (hi-hat triplets fool the kick-based tempo guess into 133). Drops on bar lines where the beat slams back: chorus 52.85, after a 2 s 808 stop 108.05, last chorus 132.05, outro 151.25.",
+  "bpm": 100,
+  "grid_from": "mix",
+  "kick_from": "bass",
+  "drops": [52.85, 108.05, 132.05, 151.25]
+}

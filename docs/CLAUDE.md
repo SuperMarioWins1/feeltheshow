@@ -71,6 +71,9 @@ app/
   energy jumps (never in the first 20 s: the beat coming in is not a drop). Always snapped to the
   nearest grid kick so the long hit lands on the beat. Check drops by ear / stem levels, not by
   empty LRC lines.
+- Trap / hip-hop (808 = the kick, drum stem has no low end, triplet hats fool the tempo guess):
+  set `"bpm"`, `"grid_from": "mix"` and `"kick_from": "bass"` in the song's override file; the kick
+  layer is then the 808 attacks on an eighth-note grid. See `pipeline/overrides/femei-in-parlament.json`.
 - `envelope` = onset-strength envelope of the full mix at 100 Hz, normalised; used for mic sync.
   Must be computed the SAME way in Python and JS (same frame size, same normalisation).
 

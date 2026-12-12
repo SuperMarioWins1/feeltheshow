@@ -2,6 +2,11 @@
 
 Usage:  .venv/bin/python pipeline/score.py <song-id> [--title T] [--artist A] [--drops 62.4,140.8]
 Drops:  --drops, else pipeline/overrides/<song-id>.json {"drops": [...]}, else auto-detected (not in the first 20 s).
+Per-song overrides (pipeline/overrides/<song-id>.json), all optional:
+        "drops": [s, ...]     hand-checked drop times
+        "bpm": 100            tempo hint for the beat grid (searched within ±2 %)
+        "grid_from": "mix"    fit the grid to the full mix instead of the kick stem
+        "kick_from": "bass"   trap / hip-hop: the felt kick is the 808 in the bass stem, not on every beat
 Reads   pipeline/stems/<song-id>/*.wav (from split.py) and pipeline/input/<song-id>.mp3
 Writes  app/songs/<song-id>/score.json and adds/updates the song in app/songs/index.json.
 Title/artist default to the [ti:]/[ar:] tags of app/songs/<song-id>/lyrics.lrc.
@@ -56,7 +61,7 @@ def onsets(y, ms, min_gap_s, keep_ratio, i_lo, i_hi):
             for t, s in zip(times, strength) if s >= keep_ratio]
 
 
-def beat_grid(kick, duration):
+def beat_grid(kick, duration, bpm=None):
     """Constant-tempo beat grid fitted to the kick stem (pop/dance tracks are on a fixed grid).
 
     Tempo starts from the median gap between strong kick onsets, then tempo and phase are searched
@@ -69,7 +74,7 @@ def beat_grid(kick, duration):
     strong = on[env[np.round(on * fps).astype(int)] >= np.percentile(env, 99) * 0.3]
     gaps = np.diff(strong)
     gaps = gaps[(gaps > 0.3) & (gaps < 1.0)]
-    p0 = float(np.median(gaps))
+    p0 = 60 / bpm if bpm else float(np.median(gaps))
     best = (-1, p0, 0.0)
     for period in np.arange(p0 * 0.98, p0 * 1.02, 0.00005):
         n = np.arange(0, duration / period)
@@ -82,6 +87,26 @@ def beat_grid(kick, duration):
     beats = phase + np.arange(0, (duration - phase) / period) * period
     fit = float(np.mean([np.min(np.abs(beats - t)) < SNAP_S for t in strong])) if len(strong) else 0.0
     return beats, 60 / period, fit
+
+
+def kicks_from_808(bass, beats):
+    """Kick layer for trap / hip-hop: 808 attacks in the bass stem, on an eighth-note grid.
+
+    The 808 doubles as the kick there and only plays on some steps (e.g. 1, 2-and, 3-and), and the
+    drum stem has almost no low end, so the normal "kick on every beat" rule finds next to nothing.
+    Attack strength (not level: an 808 sustains) decides which steps hit.
+    """
+    env = librosa.onset.onset_strength(y=band(bass, 30, 150), sr=SR, hop_length=HOP)
+    fps = SR / HOP
+    half = float(np.median(np.diff(beats))) / 2
+    steps = np.sort(np.concatenate([beats, beats + half]))
+    steps = steps[np.round(steps * fps) < len(env) - 3]
+    attack = np.array([env[max(0, int(round(t * fps)) - 2):int(round(t * fps)) + 3].max() for t in steps])
+    ref = np.percentile(attack, 95)
+    on = attack >= 0.2 * ref
+    kt = snap(steps[on], env, np.percentile(env, 99))
+    kl = np.clip(attack[on] / ref, 0, 1)
+    return [{"t": round(float(t), 3), "ms": KICK_MS, "i": round(0.75 + 0.25 * float(l), 2)} for t, l in zip(kt, kl)]
 
 
 def snap(times, env, ref):
@@ -222,14 +247,21 @@ def main():
     mix = load_mono(src)
     duration = round(len(mix) / SR, 2)
 
+    override = ROOT / "overrides" / f"{sid}.json"
+    opts = json.loads(override.read_text()) if override.exists() else {}
+    if opts:
+        print(f"  overrides: {', '.join(k for k in opts if not k.startswith('_'))}")
+
     print("Beat grid ...")
     kick_y = load_mono(stems / "kick.wav")
-    beats, bpm, fit = beat_grid(kick_y, duration)
+    beats, bpm, fit = beat_grid(mix if opts.get("grid_from") == "mix" else kick_y, duration, opts.get("bpm"))
     print(f"  {bpm:.2f} BPM, {fit * 100:.0f}% of strong kick onsets on the grid")
     if fit < 0.6:
         print("  WARNING: weak grid fit (tempo changes or no steady kick?); check the result")
     print("Kick / snare on the grid ...")
     kick, snare = grid_layers(kick_y, load_mono(stems / "drums.wav"), beats)
+    if opts.get("kick_from") == "bass":
+        kick = kicks_from_808(load_mono(stems / "bass.wav"), beats)
     print("Bass notes / vocal phrases ...")
     # Sparse soft pulses on note starts: a continuous level buzz drowned the beat.
     bass = onsets(load_mono(stems / "bass.wav"), BASS_MS, min_gap_s=0.15, keep_ratio=0.35, i_lo=0.35, i_hi=0.6)
@@ -243,11 +275,10 @@ def main():
         near = (i >= 0) & (t - hits[np.clip(i, 0, None)] < DUCK_S)
         return [e for e, n in zip(events, near) if not n]
     bass, vocals = duck(bass), duck(vocals)
-    override = ROOT / "overrides" / f"{sid}.json"
     if args.drops:
         drops = [float(x) for x in args.drops.split(",")]
-    elif override.exists() and "drops" in json.loads(override.read_text()):
-        drops = [float(x) for x in json.loads(override.read_text())["drops"]]
+    elif "drops" in opts:
+        drops = [float(x) for x in opts["drops"]]
         print(f"  drops from {override.relative_to(ROOT.parent)}")
     else:
         drops = detect_drops(mix, kick, duration)

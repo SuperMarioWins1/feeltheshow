@@ -99,10 +99,18 @@ def main():
 
     index_path = APP_SONGS / "index.json"
     songs = json.loads(index_path.read_text())
-    full = next((s for s in songs if s["id"] == args.song_id), {"artist": ""})
-    entry = {"id": args.clip_id, "title": title, "artist": full.get("artist", "")}
+    # Artist: the song's LRC [ar:] tag, else its index entry, else the clip's existing entry
+    # (after --replace the full song is no longer listed, so re-cutting must not blank it).
+    lrc = (src_dir / "lyrics.lrc").read_text(encoding="utf-8") if (src_dir / "lyrics.lrc").exists() else ""
+    tag = re.search(r"^\[ar:(.+?)\]\s*$", lrc, re.M)
+    known = {s["id"]: s.get("artist", "") for s in songs}
+    artist = (tag.group(1).strip() if tag else "") or known.get(args.song_id) or known.get(args.clip_id, "")
+    entry = {"id": args.clip_id, "title": title, "artist": artist}
+    # Keep the list order: take the clip's old slot, else the full song's, else the top.
+    ids = [s["id"] for s in songs]
+    pos = ids.index(args.clip_id) if args.clip_id in ids else ids.index(args.song_id) if args.song_id in ids else 0
     songs = [s for s in songs if s["id"] != args.clip_id and not (args.replace and s["id"] == args.song_id)]
-    songs.insert(0, entry)
+    songs.insert(min(pos, len(songs)), entry)
     index_path.write_text(json.dumps(songs, indent=2, ensure_ascii=False) + "\n")
 
     L = clip["layers"]
