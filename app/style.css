@@ -1,33 +1,33 @@
 /* Mobile first: single column, one-handed, controls at the bottom (thumb zone).
    Same language as the homepage: sound as a physical body. Deep neutral ground with film grain,
    bodies lit only on one edge, thin uppercase Montserrat, hairlines and LABEL: value readouts.
-   Monochrome + one green (#30FD28).
-   - Picker: a large body sits off the top-right corner, its rim lit green (the "planet" over the list).
+   Monochrome + one blue (#3D9BFF).
+   - Picker: a large body sits off the top-right corner, its rim lit blue (the "planet" over the list).
    - Player: the pulse is a rim-lit sphere whose light follows the haptics (--i intensity, --c layer).
    Two themes: light (default) and dark (OS preference, or data-theme set by theme.js).
    parallax.js feeds --tx / --ty (-1..1, from device tilt or pointer); they move only decorative layers (background body, the pulse, its orbit and crosshairs), never text or controls. */
 :root {
   color-scheme: light;
-  --accent: #30fd28;
-  --accent-rgb: 48, 253, 40;
-  --accent-ink: #0d7f08;
-  --laser-rgb: 34, 212, 27;
-  --on-accent: #031f02;
+  --accent: #3d9bff;
+  --accent-rgb: 61, 155, 255;
+  --accent-ink: #0b5ed7;
+  --laser-rgb: 30, 125, 245;
+  --on-accent: #02142e;
   --bg: #f1f1ee;
   --text: #0b0c0b;
   --ink-2: #4a4e49;
   --muted: #646862;
   --line: rgba(11, 12, 11, .5);       /* control borders: ≥3:1 */
   --hair: rgba(11, 12, 11, .16);
-  --rim: rgba(220, 255, 215, .9);
+  --rim: rgba(215, 232, 255, .9);
   --grain-op: .1;
   --grain-blend: multiply;
   --warn-ink: #8a5a00;
   --sun: none;
   --moon: block;
-  --kick: #1d9a17;  /* layer colours darkened on light for ≥3:1 */
-  --snare: #5a8a0c;
-  --bass: #0d6b08;
+  --kick: #1a66d6;  /* layer colours darkened on light for ≥3:1 */
+  --snare: #3a5fb0;
+  --bass: #0a4aa8;
   --vocals: #0b0c0b;
   --drop: #0b0c0b;
   --pulse: var(--accent);
@@ -40,8 +40,8 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --accent-ink: #30fd28;
-  --laser-rgb: 232, 255, 226;
+  --accent-ink: #3d9bff;
+  --laser-rgb: 226, 240, 255;
   --bg: #030403;
   --text: #e9ece8;
   --ink-2: #9ba09a;
@@ -54,16 +54,16 @@
   --sun: block;
   --moon: none;
   --vocals: #e9ece8;
-  --kick: #30fd28;
-  --snare: #8df089;
-  --bass: #19a714;
+  --kick: #3d9bff;
+  --snare: #9cc9ff;
+  --bass: #1f6fe0;
   --drop: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --accent-ink: #30fd28;
-    --laser-rgb: 232, 255, 226;
+    --accent-ink: #3d9bff;
+    --laser-rgb: 226, 240, 255;
     --bg: #030403;
     --text: #e9ece8;
     --ink-2: #9ba09a;
@@ -76,9 +76,9 @@
     --sun: block;
     --moon: none;
     --vocals: #e9ece8;
-    --kick: #30fd28;
-    --snare: #8df089;
-    --bass: #19a714;
+    --kick: #3d9bff;
+    --snare: #9cc9ff;
+    --bass: #1f6fe0;
     --drop: #ffffff;
   }
 }
@@ -199,7 +199,7 @@ a.logo { color: inherit; text-decoration: none; }
 }
 .icon-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-/* Buttons: outlined uppercase; primary is the solid ink pill with a green glow (as on the homepage) */
+/* Buttons: outlined uppercase; primary is the solid ink pill with a blue glow (as on the homepage) */
 .btn {
   min-height: var(--tap);
   padding: 0 22px;
@@ -404,7 +404,7 @@ a.logo { color: inherit; text-decoration: none; }
   padding: 8px 10px;
   border-radius: 12px;
   background: rgba(3, 4, 3, .88);
-  color: #9fef9f;
+  color: #a8ceff;
   font: 12px/1.4 ui-monospace, monospace;
   white-space: pre-wrap;
   word-break: break-all;
@@ -448,7 +448,7 @@ a.logo { color: inherit; text-decoration: none; }
 .home-lead { margin-top: 10px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
 .shelf-title { margin-top: 30px; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
 
-/* Small generated cover (always dark, like album art): a lit rim in the song's own green */
+/* Small generated cover (always dark, like album art): a lit rim in the song's own blue */
 .cover { --h: 118; position: relative; display: block; overflow: hidden; aspect-ratio: 1; color: #e9ece8;
   background: radial-gradient(90% 70% at 85% 0%, hsl(var(--h) 85% 45% / .4), transparent 70%), linear-gradient(160deg, #0d130d, #030403 70%); }
 .cover-body { position: absolute; width: 130%; aspect-ratio: 1; left: -15%; top: 56%; border-radius: 50%; background: #030403;
@@ -459,7 +459,7 @@ a.logo { color: inherit; text-decoration: none; }
 
 /* Glass: translucent fill, frosted blur, a lit top edge, a soft drop shadow. Tuned per theme. */
 :root { --glass: rgba(255, 255, 255, .5); --glass-hover: rgba(255, 255, 255, .72); --glass-edge: rgba(11, 12, 11, .09);
-  --glass-hi: rgba(255, 255, 255, .95); --glass-shadow: 0 12px 32px -18px rgba(20, 40, 20, .35); }
+  --glass-hi: rgba(255, 255, 255, .95); --glass-shadow: 0 12px 32px -18px rgba(20, 30, 50, .35); }
 :root[data-theme="dark"] { --glass: rgba(255, 255, 255, .045); --glass-hover: rgba(255, 255, 255, .08); --glass-edge: rgba(255, 255, 255, .09);
   --glass-hi: rgba(255, 255, 255, .14); --glass-shadow: 0 16px 40px -20px rgba(0, 0, 0, .9); }
 @media (prefers-color-scheme: dark) {

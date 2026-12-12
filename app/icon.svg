@@ -9,8 +9,8 @@
     </mask>
   </defs>
   <circle class="o" cx="296" cy="216" r="128" fill="none" stroke-width="20"/>
-  <circle cx="296" cy="216" r="139" fill="#30fd28" mask="url(#lit)"/>
-  <g fill="none" stroke="#30fd28" stroke-linecap="round">
+  <circle cx="296" cy="216" r="139" fill="#3d9bff" mask="url(#lit)"/>
+  <g fill="none" stroke="#3d9bff" stroke-linecap="round">
     <path d="M114 248A185 185 0 0 0 264 398" stroke-width="24"/>
     <path d="M58 274A243 243 0 0 0 238 456" stroke-width="24" opacity=".5"/>
   </g>

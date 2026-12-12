@@ -1,10 +1,10 @@
 /* Organizer portal: desktop first (lineup left, simulator + generator right), one column on phones.
-   Same language as the app in its dark theme: deep neutral ground, hairlines, uppercase labels, one green. */
+   Same language as the app in its dark theme: deep neutral ground, hairlines, uppercase labels, one blue. */
 :root {
   color-scheme: dark;
-  --accent: #30fd28;
-  --accent-ink: #30fd28;
-  --on-accent: #031f02;
+  --accent: #3d9bff;
+  --accent-ink: #3d9bff;
+  --on-accent: #02142e;
   --bg: #030403;
   --panel: #0b0d0b;
   --text: #e9ece8;
@@ -13,9 +13,9 @@
   --line: rgba(255, 255, 255, .38);
   --hair: rgba(255, 255, 255, .13);
   --warn: #f5c84a;
-  --kick: #30fd28;
-  --snare: #8df089;
-  --bass: #19a714;
+  --kick: #3d9bff;
+  --snare: #9cc9ff;
+  --bass: #1f6fe0;
   --vocals: #e9ece8;
   --drop: #ffffff;
   --radius: 14px;
@@ -77,7 +77,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent);
 }
 .logo { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; }
 .logo svg { width: 30px; height: 30px; }
-.tag { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-ink); border: 1px solid rgba(48, 253, 40, .4); border-radius: 999px; padding: 4px 10px; }
+.tag { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-ink); border: 1px solid rgba(61, 155, 255, .4); border-radius: 999px; padding: 4px 10px; }
 .actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- layout ---------- */

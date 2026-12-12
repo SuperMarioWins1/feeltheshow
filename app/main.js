@@ -52,8 +52,8 @@ function show(screen) {
 
 // ---------- Home ----------
 
-// Generated cover art: a lit body on a dark field, its own shade of green per song, title on the cover.
-const HUES = [118, 96, 150, 132, 84, 162];
+// Generated cover art: a lit body on a dark field, its own shade of blue per song, title on the cover.
+const HUES = [212, 198, 226, 218, 204, 232];
 function hueFor(text) { let h = 0; for (const c of text) h = (h * 31 + c.codePointAt(0)) >>> 0; return HUES[h % HUES.length]; }
 function coverHTML(label, seed) {
   const el = document.createElement('span');

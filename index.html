@@ -21,23 +21,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300..700&display=swap" rel="stylesheet">
 <style>
   /* Sound as a physical body. Every section is one composition built around one lit body (or, for
-     the spec sheet, none), annotated like an instrument readout. Monochrome + one green. */
+     the spec sheet, none), annotated like an instrument readout. Monochrome + one blue. */
   :root {
     color-scheme: light;
-    --accent: #30fd28;
-    --accent-rgb: 48, 253, 40;
-    --accent-ink: #0d7f08;
-    --laser-rgb: 34, 212, 27;
+    --accent: #3d9bff;
+    --accent-rgb: 61, 155, 255;
+    --accent-ink: #0b5ed7;
+    --laser-rgb: 30, 125, 245;
     --stars: 0;
     --bg: #f1f1ee;
     --ink: #0b0c0b;
     --ink-2: #4a4e49;
     --ink-3: #646862;
     --line: rgba(11, 12, 11, .5);       /* control borders: ≥3:1 */
-    --kick: #1d9a17; --snare: #5a8a0c; --bass: #0d6b08; /* ≥3:1 on light */
+    --kick: #1a66d6; --snare: #3a5fb0; --bass: #0a4aa8; /* ≥3:1 on light */
     --hair: rgba(11, 12, 11, .16);
     --moon: 120, 124, 119;
-    --pale: 70, 110, 85;
+    --pale: 70, 90, 130;
     --song-bg: radial-gradient(circle at 68% 32%, #ffffff 0%, #eef0eb 30%, #d6dad3 66%, #bfc4bc 100%);
     --song-shadow: inset -2px 2px 0 0 rgb(var(--laser-rgb)), inset -10px 10px 26px -12px rgba(var(--laser-rgb), .5), inset 0 0 0 1px rgba(11, 12, 11, .14), 10px -10px 50px rgba(var(--laser-rgb), .22), -20px 40px 90px rgba(11, 12, 11, .14);
     --ring: rgba(11, 12, 11, .32);
@@ -50,18 +50,18 @@
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --accent-ink: #30fd28;
-    --laser-rgb: 232, 255, 226;
+    --accent-ink: #3d9bff;
+    --laser-rgb: 226, 240, 255;
     --stars: .55;
     --bg: #030403;
     --ink: #e9ece8;
     --ink-2: #9ba09a;
     --ink-3: #7f847e;
     --line: rgba(255, 255, 255, .38);
-    --kick: #30fd28; --snare: #8df089; --bass: #19a714;
+    --kick: #3d9bff; --snare: #9cc9ff; --bass: #1f6fe0;
     --hair: rgba(255, 255, 255, .13);
     --moon: 214, 217, 213;
-    --pale: 225, 255, 236;
+    --pale: 225, 238, 255;
     --song-bg: radial-gradient(circle at 70% 42%, rgba(var(--pale), 1) 0%, rgba(var(--pale), .55) 22%, rgba(var(--pale), .12) 46%, var(--bg) 70%);
     --song-shadow: 30px -10px 120px rgba(var(--pale), .16);
     --ring: rgba(255, 255, 255, .13);
@@ -73,18 +73,18 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --accent-ink: #30fd28;
-    --laser-rgb: 232, 255, 226;
+      --accent-ink: #3d9bff;
+    --laser-rgb: 226, 240, 255;
     --stars: .55;
       --bg: #030403;
       --ink: #e9ece8;
       --ink-2: #9ba09a;
       --ink-3: #7f847e;
       --line: rgba(255, 255, 255, .38);
-      --kick: #30fd28; --snare: #8df089; --bass: #19a714;
+      --kick: #3d9bff; --snare: #9cc9ff; --bass: #1f6fe0;
       --hair: rgba(255, 255, 255, .13);
       --moon: 214, 217, 213;
-      --pale: 225, 255, 236;
+      --pale: 225, 238, 255;
       --song-bg: radial-gradient(circle at 70% 42%, rgba(var(--pale), 1) 0%, rgba(var(--pale), .55) 22%, rgba(var(--pale), .12) 46%, var(--bg) 70%);
       --song-shadow: 30px -10px 120px rgba(var(--pale), .16);
       --ring: rgba(255, 255, 255, .13);
@@ -209,7 +209,7 @@
   .btn-primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .btn-primary:hover { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .25), 0 0 40px rgba(var(--accent-rgb), .35); }
   .btn-sm { height: 38px; padding: 0 18px; font-size: 10.5px; }
-  /* Feel the drop: a soft green light coming in from the left, through a gradient edge */
+  /* Feel the drop: a soft blue light coming in from the left, through a gradient edge */
   .btn-drop { border: 1px solid transparent;
     background: linear-gradient(100deg, rgba(var(--accent-rgb), .16), rgba(var(--accent-rgb), .03) 55%, transparent) padding-box,
       linear-gradient(var(--bg), var(--bg)) padding-box,
@@ -218,7 +218,7 @@
   body.feeling .btn-drop { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .18), 0 0 40px rgba(var(--accent-rgb), .45); }
 
   section, .hero { position: relative; }
-  /* A quiet seam between sections: a hairline that fades out at both ends, with a faint green light in the middle */
+  /* A quiet seam between sections: a hairline that fades out at both ends, with a faint blue light in the middle */
   section + section::before { content: ""; position: absolute; top: 0; left: 50%; width: min(620px, 70%); height: 1px; translate: -50% 0; pointer-events: none;
     background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .0) 8%, var(--hair) 30%, rgba(var(--accent-rgb), .45) 50%, var(--hair) 70%, transparent); opacity: .8; }
   /* Sky: holds a section's lit body. It reaches 300px into the neighbouring sections and fades out
@@ -272,16 +272,16 @@
     background-image:
       radial-gradient(1.6px 1.6px at 18% 26%, #fff, transparent), radial-gradient(2px 2px at 58% 12%, #fff, transparent),
       radial-gradient(1.6px 1.6px at 81% 33%, #fff, transparent), radial-gradient(1.6px 1.6px at 38% 48%, #fff, transparent),
-      radial-gradient(2px 2px at 92% 6%, rgba(200, 255, 200, 1), transparent); }
+      radial-gradient(2px 2px at 92% 6%, rgba(200, 225, 255, 1), transparent); }
   @keyframes breathe { 0%, 100% { opacity: .78; } 12% { opacity: 1; } }
   .hero .title { font-size: clamp(42px, 8vw, 120px); }
   /* Dust: light particles at many depths across the hero; scroll and pointer move near ones more (canvas) */
   .dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
   .orb.grab { cursor: grabbing; }
   /* Orb above the title: a planet of light points (canvas). Colours come from these per-theme values. */
-  .orb { display: block; width: 370px; height: 370px; margin: -56px auto -8px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; --orb: 34, 205, 24; --orb-hi: 4, 70, 2; --orb-light: 1; }
-  :root[data-theme="dark"] .orb { --orb: 48, 253, 40; --orb-hi: 232, 255, 226; --orb-light: 0; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .orb { --orb: 48, 253, 40; --orb-hi: 232, 255, 226; --orb-light: 0; } }
+  .orb { display: block; width: 370px; height: 370px; margin: -56px auto -8px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; --orb: 45, 140, 250; --orb-hi: 5, 40, 110; --orb-light: 1; }
+  :root[data-theme="dark"] .orb { --orb: 61, 155, 255; --orb-hi: 226, 240, 255; --orb-light: 0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .orb { --orb: 61, 155, 255; --orb-hi: 226, 240, 255; --orb-light: 0; } }
   .hero-cta { margin-top: 40px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
   /* ---------- 2. Access: scale comparison ---------- */
@@ -489,20 +489,20 @@
   .phone-notch { position: absolute; top: 12px; left: 50%; width: 84px; height: 24px; margin-left: -42px; border-radius: 999px; background: #000; }
   .pc-title { font-size: 25px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; }
   .pc-label { display: flex; align-items: center; gap: 7px; margin: 18px 0 9px; font-size: 8.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #9ba09a; }
-  .pc-label i { width: 6px; height: 6px; border-radius: 50%; background: #30fd28; box-shadow: 0 0 8px #30fd28; }
+  .pc-label i { width: 6px; height: 6px; border-radius: 50%; background: #3d9bff; box-shadow: 0 0 8px #3d9bff; }
   .pc-rows { list-style: none; display: grid; gap: 7px; }
   .pc-rows li { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border-radius: 13px;
     background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .08); }
   .pc-rows li.on { border-color: rgba(var(--accent-rgb), .55); animation: rowbeat 1.2s ease-in-out infinite; }
   .pc-rows span { flex: 1; min-width: 0; }
-  .pc-rows em { display: block; font-style: normal; font-size: 7.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #30fd28; }
+  .pc-rows em { display: block; font-style: normal; font-size: 7.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #3d9bff; }
   .pc-rows strong { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pc-cover { --h: 118; position: relative; flex: none; width: 38px; height: 38px; border-radius: 9px; overflow: hidden;
+  .pc-cover { --h: 212; position: relative; flex: none; width: 38px; height: 38px; border-radius: 9px; overflow: hidden;
     background: radial-gradient(90% 70% at 85% 0%, hsl(var(--h) 85% 45% / .45), transparent 70%), #0b100b; }
   .pc-cover::after { content: ""; position: absolute; width: 130%; aspect-ratio: 1; left: -15%; top: 56%; border-radius: 50%; background: #030403;
     box-shadow: inset 0 1.5px 0 hsl(var(--h) 100% 85%), 0 -2px 6px hsl(var(--h) 95% 60% / .45); }
   .pc-mic { background: rgba(var(--accent-rgb), .14); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .3); }
-  .pc-mic { display: grid; place-items: center; color: #30fd28; }
+  .pc-mic { display: grid; place-items: center; color: #3d9bff; }
   .pc-mic::after { display: none; }
   .pc-mic svg { width: 18px; height: 18px; }
   /* Bottom of the screen: the vibration that's playing, as bars that kick from the centre out */
@@ -510,12 +510,12 @@
     background: rgba(var(--accent-rgb), .07); border: 1px solid rgba(var(--accent-rgb), .25); }
   .pc-feel span { display: block; font-size: 7.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #9ba09a; }
   .pc-bars { margin-top: 8px; height: 30px; display: flex; align-items: center; justify-content: space-between; }
-  .pc-bars i { width: 2.5px; height: 100%; border-radius: 2px; background: #30fd28; transform: scaleY(calc(var(--h) * .3));
+  .pc-bars i { width: 2.5px; height: 100%; border-radius: 2px; background: #3d9bff; transform: scaleY(calc(var(--h) * .3));
     animation: pcbar 1.2s cubic-bezier(.2, .8, .2, 1) infinite; animation-delay: calc(var(--i) * 25ms); }
   @keyframes pcbar { 0%, 100% { transform: scaleY(calc(var(--h) * .3)); } 10% { transform: scaleY(var(--h)); } 40% { transform: scaleY(calc(var(--h) * .5)); } }
   body.feeling .pc-bars i { animation-duration: .5s; }
   .pc-play { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14); position: relative; }
-  .pc-play::after { content: ""; position: absolute; left: 9px; top: 7px; border: 5px solid transparent; border-left: 7px solid #30fd28; border-right: 0; }
+  .pc-play::after { content: ""; position: absolute; left: 9px; top: 7px; border: 5px solid transparent; border-left: 7px solid #3d9bff; border-right: 0; }
   /* Vibration ripples: rounded outlines that leave the phone on the beat */
   .ripple { position: absolute; inset: 0; border-radius: 46px; border: 1.5px solid rgba(var(--accent-rgb), .6); opacity: 0; animation: ripple 1.2s cubic-bezier(.2, .8, .2, 1) infinite; pointer-events: none; }
   .ripple.r2 { animation-delay: .12s; border-color: rgba(var(--accent-rgb), .35); }
@@ -578,7 +578,7 @@
     animation: spin 90s linear infinite; }
   @keyframes spin { to { rotate: 1turn; } }
 
-  /* CTA button: white in both themes, a soft green glow on hover */
+  /* CTA button: white in both themes, a soft blue glow on hover */
   .btn svg { width: 14px; height: 14px; flex: none; }
   .btn-lit { background: #fff; border-color: rgba(11, 12, 11, .12); color: #0b0c0b;
     box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 12px 30px -14px rgba(0, 0, 0, .45); }
@@ -598,7 +598,7 @@
   .foot-demo:hover { opacity: 1; }
   .foot-demo span { padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 9px; letter-spacing: .14em; }
 
-  /* Back to top: a small body with a green orbit that fills as you scroll */
+  /* Back to top: a small body with a blue orbit that fills as you scroll */
   .to-top { position: fixed; right: 28px; bottom: 28px; z-index: 60; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity .4s, translate .5s var(--ease), border-color .25s; }
   .to-top.show { opacity: 1; translate: 0 0; pointer-events: auto; }
   .to-top:hover { border-color: var(--ink); }
@@ -927,9 +927,9 @@
             <p class="pc-title">What's on</p>
             <p class="pc-label"><i></i>Playing now</p>
             <ul class="pc-rows">
-              <li class="on"><i class="pc-cover" style="--h:150"></i><span><em>Main Stage</em><strong>Up</strong></span><i class="pc-play"></i></li>
-              <li><i class="pc-cover" style="--h:96"></i><span><em>Dance Arena</em><strong>Addicted</strong></span><i class="pc-play"></i></li>
-              <li><i class="pc-cover" style="--h:132"></i><span><em>Urban Stage</em><strong>Femei în parlament</strong></span><i class="pc-play"></i></li>
+              <li class="on"><i class="pc-cover" style="--h:226"></i><span><em>Main Stage</em><strong>Up</strong></span><i class="pc-play"></i></li>
+              <li><i class="pc-cover" style="--h:198"></i><span><em>Dance Arena</em><strong>Addicted</strong></span><i class="pc-play"></i></li>
+              <li><i class="pc-cover" style="--h:218"></i><span><em>Urban Stage</em><strong>Femei în parlament</strong></span><i class="pc-play"></i></li>
             </ul>
             <p class="pc-label">Any other song</p>
             <div class="pc-feel"><span>Feeling · Main Stage</span><div class="pc-bars"><i style="--i:11;--h:0.29"></i><i style="--i:10;--h:0.29"></i><i style="--i:9;--h:0.36"></i><i style="--i:8;--h:0.37"></i><i style="--i:7;--h:0.45"></i><i style="--i:6;--h:0.43"></i><i style="--i:5;--h:0.62"></i><i style="--i:4;--h:0.56"></i><i style="--i:3;--h:0.86"></i><i style="--i:2;--h:0.73"></i><i style="--i:1;--h:0.87"></i><i style="--i:0;--h:0.66"></i><i style="--i:1;--h:0.91"></i><i style="--i:2;--h:0.66"></i><i style="--i:3;--h:0.86"></i><i style="--i:4;--h:0.61"></i><i style="--i:5;--h:0.60"></i><i style="--i:6;--h:0.43"></i><i style="--i:7;--h:0.46"></i><i style="--i:8;--h:0.35"></i><i style="--i:9;--h:0.36"></i><i style="--i:10;--h:0.30"></i><i style="--i:11;--h:0.29"></i></div></div>

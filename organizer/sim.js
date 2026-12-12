@@ -286,11 +286,11 @@ export class Simulator {
   }
 
   draw() {
-    const colors = Object.fromEntries(LANES.map((n) => [n, css(`--${n}`) || '#30fd28']));
+    const colors = Object.fromEntries(LANES.map((n) => [n, css(`--${n}`) || '#3d9bff']));
     const hair = css('--hair') || 'rgba(255,255,255,.13)';
     const muted = css('--muted') || '#7f847e';
     const text = css('--text') || '#e9ece8';
-    const accent = css('--accent') || '#30fd28';
+    const accent = css('--accent') || '#3d9bff';
 
     // Lanes: [pos - 2 s, pos + 6 s]
     {
