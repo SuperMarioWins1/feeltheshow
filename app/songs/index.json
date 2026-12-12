@@ -1,3 +1,12 @@
 [
-  { "id": "demo-beat", "title": "Demo beat", "artist": "Synthetic test score · 126 BPM" }
+  {
+    "id": "up",
+    "title": "Up",
+    "artist": "INNA"
+  },
+  {
+    "id": "demo-beat",
+    "title": "Demo beat",
+    "artist": "Synthetic test score · 126 BPM"
+  }
 ]
