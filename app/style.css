@@ -94,9 +94,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
   min-height: var(--tap);
 }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.025em; }
-.logo-dot { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--pulse); }
-.logo-dot::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--pulse); animation: wave 1.2s var(--ease) infinite; }
-@keyframes wave { 0% { opacity: .9; transform: scale(.6); } 70%, 100% { opacity: 0; transform: scale(1.3); } }
+.logo-mark { width: 34px; height: 34px; flex: none; border-radius: 9px; }
 a.logo { color: inherit; text-decoration: none; }
 
 /* Shared glass surface */
@@ -334,5 +332,5 @@ a.logo { color: inherit; text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo-dot::after, .screen { animation: none; }
+  .screen { animation: none; }
 }

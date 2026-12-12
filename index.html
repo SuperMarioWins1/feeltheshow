@@ -71,12 +71,10 @@
   nav { position: sticky; top: 14px; z-index: 50; padding: 0 16px; }
   nav .bar { max-width: 1040px; margin: 0 auto; height: 58px; padding: 0 9px 0 22px; border-radius: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; letter-spacing: -.02em; }
-  .brand svg { width: 24px; height: 24px; flex: none; }
-  .brand .w1 { animation: wave 1.2s var(--ease) infinite; transform-origin: center; }
+  .brand img { width: 32px; height: 32px; flex: none; border-radius: 8px; }
   nav ul { display: flex; gap: 30px; list-style: none; }
   nav ul a { color: var(--ink-2); font-size: 14px; font-weight: 500; transition: color .2s; }
   nav ul a:hover { color: var(--ink); }
-  @keyframes wave { 0% { opacity: .9; transform: scale(.7); } 70%, 100% { opacity: 0; transform: scale(1.25); } }
 
   /* Buttons */
   .btn {
@@ -325,7 +323,7 @@
 <nav>
   <div class="bar glass">
     <a href="#" class="brand" aria-label="Feel the Show">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ff6b1a"/><circle class="w1" cx="12" cy="12" r="9.5" fill="none" stroke="#ff6b1a" stroke-width="1.6"/></svg>
+      <img src="app/icon.svg" alt="" width="32" height="32">
       Feel the Show
     </a>
     <ul>
