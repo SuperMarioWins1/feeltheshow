@@ -193,7 +193,7 @@
   .hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: 150px 0 44px; }
   .hero .hero-copy { position: relative; z-index: 1; opacity: clamp(0, 1 - var(--hp, 0) * 2.8, 1); }
   /* hl = hero layer: drifts by --v px over the scene, plus pointer depth --d */
-  .hl { translate: calc(var(--mx, 0) * var(--d, 0) * 1px) calc(var(--hp, 0) * var(--v, 0) * 1px + var(--my, 0) * var(--d, 0) * 1px); }
+  .hl { will-change: translate; translate: calc(var(--mx, 0) * var(--d, 0) * 1px) calc(var(--hp, 0) * var(--v, 0) * 1px + var(--my, 0) * var(--d, 0) * 1px); }
   .hero-sky { position: absolute; inset: 0; z-index: 2; pointer-events: none;
     -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
   .hero-sky .body { translate: calc(var(--mx, 0) * 10px) calc(var(--hp, 0) * var(--lift) + var(--my, 0) * 10px); }
@@ -335,11 +335,12 @@
   .pad-bass.on .viz-bass i { animation: none; scale: 1.35; opacity: 1; }
   /* Vocals: equalizer bars */
   .viz-vocals { right: 24px; top: 24px; height: 56px; display: flex; align-items: center; gap: 6px; }
-  .viz-vocals i { width: 6px; height: 40%; border-radius: 6px; background: var(--c); opacity: .7; animation: eq 1.6s ease-in-out infinite; transition: height .12s, opacity .12s; }
+  .viz-vocals i { width: 6px; height: 80%; border-radius: 6px; background: var(--c); opacity: .7; transform-origin: center; animation: eq 1.6s ease-in-out infinite; transition: opacity .12s; will-change: transform; }
   .viz-vocals i:nth-child(2) { animation-delay: -.3s; } .viz-vocals i:nth-child(3) { animation-delay: -.9s; } .viz-vocals i:nth-child(4) { animation-delay: -.5s; }
   .viz-vocals i:nth-child(5) { animation-delay: -1.2s; } .viz-vocals i:nth-child(6) { animation-delay: -.2s; } .viz-vocals i:nth-child(7) { animation-delay: -.7s; }
-  @keyframes eq { 0%, 100% { height: 25%; } 50% { height: 80%; } }
+  @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
   .pad-vocals.on .viz-vocals i { animation-duration: .35s; opacity: 1; }
+  .pads:not(.live) .viz i { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) { .viz i { animation: none !important; } }
   .anatomy .note { margin-top: 26px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
 
@@ -408,9 +409,8 @@
   .to-top:hover > svg.arrow { translate: 0 -3px; }
   .to-top .prog { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); rotate: -90deg; pointer-events: none; }
   .to-top .prog circle { fill: none; stroke: var(--accent-ink); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0) * 100); }
-  .to-top .sat { display: none; }
   @media (max-width: 700px) {
-    /* Mobile: a solid body with a bright orbit and a satellite riding the scroll progress */
+    /* Mobile: a solid body with a bright orbit that fills with the scroll progress */
     .to-top { right: 18px; bottom: 20px; width: 54px; height: 54px; background: var(--ink); color: var(--bg); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
       box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .45), 0 0 0 1px rgba(var(--accent-rgb), .25), 0 0 26px -4px rgba(var(--accent-rgb), .55);
       translate: 0 0; scale: .4; transition: opacity .3s, scale .6s cubic-bezier(.3, 1.7, .5, 1); }
@@ -419,8 +419,6 @@
     .to-top > svg.arrow { width: 18px; height: 18px; stroke-width: 2; }
     .to-top .prog { inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); }
     .to-top .prog circle { stroke: var(--accent); stroke-width: 2.4; filter: drop-shadow(0 0 3px rgba(var(--accent-rgb), .8)); }
-    .to-top .sat { display: block; position: absolute; inset: -6px; rotate: calc(var(--p, 0) * 360deg); pointer-events: none; }
-    .to-top .sat::before { content: ""; position: absolute; left: 50%; top: 0; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg), 0 0 12px 3px rgba(var(--accent-rgb), .9); }
   }
   .toast { position: fixed; left: 50%; bottom: 28px; z-index: 95; translate: -50% 140px; padding: 13px 24px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; transition: translate .6s var(--ease); }
   .toast.show { translate: -50% 0; }
@@ -474,10 +472,34 @@
     .stations { display: grid; gap: 26px; margin-top: 30px; }
     .sheet .row { grid-template-columns: 1fr; gap: 6px; }
     .sheet .xh { display: none; }
-    .eclipse-stage { height: 460px; }
-    .corona { width: 330px; height: 330px; margin: -165px 0 0 -165px; }
-    .eclipse-copy { max-width: 270px; }
-    .eclipse-copy .title-sm { font-size: 26px; }
+  }
+  /* Phones: lighter rendering (no blended grain, no masks on moving layers) */
+  @media (max-width: 700px), (hover: none) {
+    body::after { display: none; }
+    .hero-sky { -webkit-mask-image: none; mask-image: none; }
+  }
+  /* Phones: tighter rhythm, and every section composed for a narrow screen */
+  @media (max-width: 700px) {
+    .hero .title { font-size: 46px; }
+    .hero .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 350px; margin-left: auto; margin-right: auto; }
+    .hero .hero-cta .btn { padding: 0 12px; }
+    .hero .hero-cta .btn-primary { grid-column: 1 / -1; }
+    .access { padding: 96px 0 40px; }
+    .sync { padding: 90px 0; }
+    .anatomy { padding: 90px 0; }
+    .specs { padding: 90px 0; }
+    .specs .wrap { gap: 28px; }
+    .sheet .row { padding: 20px 0; }
+    /* CTA: the title sits inside the eclipse, the copy and buttons follow below it */
+    .eclipse { padding: 70px 0 80px; }
+    .eclipse-stage { height: auto; display: block; }
+    .corona { top: 0; width: 300px; height: 300px; margin: 0 0 0 -150px; }
+    .eclipse-copy { max-width: 340px; margin: 0 auto; padding: 0 20px; }
+    .eclipse-copy .title-sm { font-size: 26px; height: 300px; display: grid; place-items: center; padding: 0 50px; line-height: 1.15; }
+    .eclipse-copy .lede { margin-top: 30px; font-size: 16px; }
+    .eclipse-copy .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .eclipse-copy .hero-cta .btn { padding: 0 12px; }
+    .eclipse-copy .hero-cta .btn-primary { grid-column: 1 / -1; }
   }
   @media (min-width: 701px) { .stations { display: contents; } }
   @media (prefers-reduced-motion: reduce) {
@@ -688,7 +710,6 @@
 
 <button class="to-top" id="to-top" type="button" aria-label="Back to top">
   <svg class="prog" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="30" pathLength="100"/></svg>
-  <span class="sat" aria-hidden="true"></span>
   <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>
 </button>
 
@@ -758,7 +779,8 @@
   //   data-rot    degrees of rotation per viewport      data-fade  fade-out rate once scrolled past
   //   data-zoom   shrinks away from the centre          data-grow  grows once scrolled past
   // The pointer adds a second, eased depth on desktop (--mx / --my).
-  if (!reduceMotion) {
+  const lite = matchMedia("(max-width: 700px), (hover: none)").matches; // phones: the hero scene only
+  if (!reduceMotion && !lite) {
     const num = (el, k) => (el.dataset[k] ? parseFloat(el.dataset[k]) : 0);
     const items = [...document.querySelectorAll("[data-speed], [data-rot], [data-zoom], [data-grow], [data-fade]")].map((el) => ({
       el, speed: num(el, "speed"), rot: num(el, "rot"), zoom: num(el, "zoom"), grow: num(el, "grow"), fade: num(el, "fade"),
@@ -841,6 +863,10 @@
   document.getElementById("feelBtn").addEventListener("click", () => {
     feel([40,260,40,200,40,140,40,90,40,60,40,40,40,30,40,20,900], "Build-up… and drop");
   });
+  // Pads breathe only while on screen
+  const padsEl = document.querySelector(".pads");
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => padsEl.classList.toggle("live", e.isIntersecting)).observe(padsEl);
+  else padsEl.classList.add("live");
   // Pads: vibrate the phone and light the pad in the same pattern (on/off durations in ms).
   let padTimers = [];
   document.querySelectorAll(".pad").forEach(pad => {
