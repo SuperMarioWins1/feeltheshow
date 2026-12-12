@@ -549,7 +549,7 @@
           <summary>Does the precomputed score.json and lyrics.lrc pipeline actually run end-to-end on a real track in the live demo without hardcoded faking?</summary>
           <div class="ans">
             <p>Yes. For INNA's "Up", Demucs separated the song into stems on a laptop in about a minute, and librosa turned them into score.json in about 10 seconds: 171 kicks, 193 snare hits, and continuous bass and vocal levels. The app loads that file directly on the phone.</p>
-            <p>To be transparent: the drop times for the demo song were set by hand after checking them against the lyrics, since auto-detection missed one. The synced lyrics file was supplied, not generated. The app's "Demo beat" track is a synthetic test score, labelled as such.</p>
+            <p>To be transparent: the drop times for the demo song were set by hand after checking them against the audio (where the bass and kick come back after a break), since auto-detection missed some. The synced lyrics file was supplied, not generated. The app's "Demo beat" track is a synthetic test score, labelled as such.</p>
           </div>
         </details>
       </div>
