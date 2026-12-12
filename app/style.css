@@ -204,9 +204,7 @@ a.logo { color: inherit; text-decoration: none; }
   box-shadow: 0 0 0 .5px rgba(0, 0, 0, .04), 0 3px 8px rgba(60, 30, 10, .1), 0 3px 1px rgba(60, 30, 10, .03);
 }
 .build { margin-top: 20px; font-size: 12px; color: var(--muted); opacity: .7; }
-.row-2 { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
-.lang-btn { font-size: 15px; letter-spacing: .03em; }
-.row-2 .lang-btn { min-width: var(--tap); padding: 0 20px; }
+.lang-switch { grid-template-columns: 1fr 1fr; margin-top: 12px; }
 .vibrate-status { margin-top: 16px; padding: 14px 16px; border-radius: 16px; font-size: 16px; }
 .vibrate-status.bad { background: rgba(255, 244, 229, .8); color: #a14b07; }
 
@@ -300,11 +298,9 @@ a.logo { color: inherit; text-decoration: none; }
 
 /* Controls */
 .controls { display: grid; gap: 10px; }
-.btn-tap { min-height: 64px; font-size: 18px; }
 .ready { display: grid; gap: 10px; }
 .audio-line { font-size: 14px; color: var(--muted); min-height: 20px; }
 .link-btn { background: none; border: 0; padding: 4px; color: inherit; text-decoration: underline; text-underline-offset: 2px; font-size: 14px; cursor: pointer; }
-.btn-tap.flash { transform: scale(.97); }
 .nudge-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 .nudge-row .btn { padding: 0 8px; font-size: 15px; }
 .hint { font-size: 14px; color: var(--muted); }

@@ -35,7 +35,7 @@ export class Lyrics {
 
 /** Continuous live captions via webkitSpeechRecognition (Chrome only). */
 export class LiveSpeech {
-  constructor(onText, lang = 'ro-RO') {
+  constructor(onText, lang = 'en-US') {
     const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
     this.supported = Boolean(SR);
     this.active = false;

@@ -43,10 +43,7 @@
       <button type="button" role="radio" data-strength="strong" aria-checked="false">Strong</button>
     </div>
     <button id="vibrate-test" class="btn btn-ghost btn-block" type="button">Test vibration</button>
-    <div class="row-2">
-      <button id="speech-only" class="btn btn-ghost" type="button">Live mode</button>
-      <button class="btn btn-ghost lang-btn" type="button" aria-label="Caption language">RO</button>
-    </div>
+    <button id="speech-only" class="btn btn-ghost btn-block" type="button">Live mode</button>
   </div>
 </section>
 
@@ -58,9 +55,13 @@
       <h2 id="song-title">Song</h2>
       <span id="song-time" class="mono">0:00 / 0:00</span>
     </div>
-    <button class="icon-btn lang-btn" type="button" aria-label="Caption language">RO</button>
     <button id="speech-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Live speech captions">CC</button>
   </header>
+  <!-- Live mode only: caption language -->
+  <div id="lang-switch" class="strength lang-switch" role="radiogroup" aria-label="Caption language" hidden>
+    <button type="button" role="radio" data-lang="en-US" aria-checked="true">English</button>
+    <button type="button" role="radio" data-lang="ro-RO" aria-checked="false">Română</button>
+  </div>
 
   <div class="stage" aria-hidden="true">
     <div id="pulse" class="pulse"><div class="pulse-core"></div></div>
@@ -91,13 +92,12 @@
     </div>
     <!-- While playing -->
     <div id="controls" class="controls" hidden>
-      <button id="tap-beat" class="btn btn-tap btn-block" type="button">Tap the beat to sync</button>
       <div class="nudge-row">
         <button id="nudge-minus" class="btn btn-ghost" type="button" aria-label="Move back 100 milliseconds">−100 ms</button>
         <button id="resync" class="btn btn-ghost" type="button">Restart</button>
         <button id="nudge-plus" class="btn btn-ghost" type="button" aria-label="Move ahead 100 milliseconds">+100 ms</button>
       </div>
-      <p id="sync-hint" class="hint center">Tap the big button on 4 kicks in a row. Fine-tune with ±100 ms.</p>
+      <p id="sync-hint" class="hint center">Out of sync? Fine-tune with ±100 ms.</p>
       <div id="live-modes" class="strength" role="radiogroup" aria-label="Live mode: what uses the microphone" hidden>
         <button type="button" role="radio" data-live-mode="auto" aria-checked="true">Auto</button>
         <button type="button" role="radio" data-live-mode="vibrate" aria-checked="false">Vibrate</button>

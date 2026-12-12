@@ -1,5 +1,5 @@
 import { prepareScore, HapticEngine, intensityAt, activeLayers, LAYERS, STRENGTHS, samplePattern, capPattern } from './haptics.js?v=__V__';
-import { TapSync, NUDGE_S, beatCorrection } from './sync.js?v=__V__';
+import { TapSync, NUDGE_S } from './sync.js?v=__V__';
 import { parseLRC, Lyrics, LiveSpeech } from './captions.js?v=__V__';
 import { LiveHaptics } from './live.js?v=__V__';
 import { loadSavedAudio, saveAudio, synthBeat, AudioClock } from './audio.js?v=__V__';
@@ -201,7 +201,7 @@ function setPlaying(playing) {
   $('controls').hidden = !playing && !speechMode;
   $('layers').hidden = speechMode;
   document.querySelector('.nudge-row').hidden = speechMode;
-  $('tap-beat').hidden = speechMode;
+  $('lang-switch').hidden = !speechMode || !speech.supported;
   document.querySelector('.controls .hint').hidden = speechMode;
   $('live-modes').hidden = !speechMode;
   $('speech-toggle').hidden = speechMode || !speech.supported; // live mode has its own selector
@@ -213,8 +213,7 @@ function setPlaying(playing) {
 function start() {
   // Runs inside the tap handler: the user gesture unlocks vibration.
   state.sync = tapClock;
-  beatTaps = [];
-  $('sync-hint').textContent = 'Tap the big button on 4 kicks in a row. Fine-tune with ±100 ms.';
+  $('sync-hint').textContent = 'Out of sync? Fine-tune with ±100 ms.';
   state.sync.start(0);
   state.engine.start();
   setPlaying(true);
@@ -316,36 +315,12 @@ function beginAudio(buffer) {
   if (!checkDuration(buffer)) return;
   const clock = new AudioClock(audioCtx(), buffer);
   state.sync = clock;
-  beatTaps = [];
   $('sync-hint').textContent = 'Playing with sound: vibrations follow the audio. Fine-tune with ±100 ms.';
   clock.start(0);
   state.engine.start();
   setPlaying(true);
   loop();
   requestWakeLock();
-}
-
-// "Tap the beat": taps along with the kick line the vibrations up with the music.
-let beatTaps = [];
-function tapBeat() {
-  const { score } = state;
-  const btn = $('tap-beat');
-  btn.classList.add('flash');
-  setTimeout(() => btn.classList.remove('flash'), 90);
-  const kicks = score.layers.kick.map((e) => e.t);
-  if (!kicks.length) return;
-  beatTaps.push(state.sync.position());
-  beatTaps = beatTaps.slice(-8);
-  const fix = beatCorrection(beatTaps, kicks, 60 / (score.bpm || 120));
-  const matched = beatTaps.length;
-  if (fix === null) {
-    $('sync-hint').textContent = matched < 4 ? `Keep tapping on the kick… ${matched}/4` : 'Taps uneven: keep tapping on the kick';
-    return;
-  }
-  nudge(fix);
-  beatTaps = [];
-  const ms = Math.round(fix * 1000);
-  $('sync-hint').textContent = `Synced: moved ${ms >= 0 ? '+' : ''}${ms} ms. Tap again any time.`;
 }
 
 function resync() {
@@ -451,25 +426,12 @@ function toggleSpeech(on = !speech.active) {
   renderCaptions();
 }
 
-// Caption language (Web Speech). Romanian by default; remembered between visits.
-const LANGS = [
-  { code: 'ro-RO', label: 'RO' },
-  { code: 'en-US', label: 'EN' },
-];
-
+// Caption language (Web Speech): English on every visit; the Live mode page switches to Romanian.
 function setLang(code) {
-  const lang = LANGS.find((l) => l.code === code) || LANGS[0];
-  speech.setLang(lang.code);
-  try { localStorage.setItem('captionLang', lang.code); } catch { /* private mode */ }
-  for (const btn of document.querySelectorAll('.lang-btn')) {
-    btn.textContent = lang.label;
-    btn.setAttribute('aria-label', `Caption language: ${lang.label}. Tap to change.`);
+  speech.setLang(code);
+  for (const btn of document.querySelectorAll('[data-lang]')) {
+    btn.setAttribute('aria-checked', String(btn.dataset.lang === code));
   }
-}
-
-function cycleLang() {
-  const k = LANGS.findIndex((l) => l.code === speech.lang);
-  setLang(LANGS[(k + 1) % LANGS.length].code);
 }
 
 // ---------- Vibration test ----------
@@ -523,14 +485,13 @@ $('resync').addEventListener('click', resync);
 $('play-audio').addEventListener('click', playWithSound);
 $('pick-audio').addEventListener('click', () => $('audio-file').click());
 $('audio-file').addEventListener('change', (e) => { onAudioPicked(e.target.files[0]); e.target.value = ''; });
-$('tap-beat').addEventListener('pointerdown', (e) => { e.preventDefault(); tapBeat(); }); // pointerdown: no click delay
 $('speech-toggle').addEventListener('click', () => toggleSpeech());
 for (const b of document.querySelectorAll('[data-live-mode]')) {
   b.addEventListener('click', () => setLiveMode(b.dataset.liveMode));
 }
 $('speech-only').addEventListener('click', openSpeechOnly);
 $('vibrate-test').addEventListener('click', testVibration);
-for (const btn of document.querySelectorAll('.lang-btn')) btn.addEventListener('click', cycleLang);
+for (const btn of document.querySelectorAll('[data-lang]')) btn.addEventListener('click', () => setLang(btn.dataset.lang));
 for (const btn of document.querySelectorAll('[data-strength]')) {
   btn.addEventListener('click', () => applyStrength(btn.dataset.strength));
 }
@@ -548,11 +509,8 @@ for (const btn of document.querySelectorAll('.layer')) {
 if (!('vibrate' in navigator)) $('vibrate-warning').hidden = false;
 if (!speech.supported) {
   $('speech-toggle').hidden = true;
-  for (const btn of document.querySelectorAll('.lang-btn')) btn.hidden = true;
 }
-let savedLang = null;
-try { savedLang = localStorage.getItem('captionLang'); } catch { /* private mode */ }
-setLang(savedLang || 'ro-RO');
+setLang('en-US');
 let savedStrength = null;
 try { savedStrength = localStorage.getItem('strength'); } catch { /* private mode */ }
 applyStrength(savedStrength || 'normal');
