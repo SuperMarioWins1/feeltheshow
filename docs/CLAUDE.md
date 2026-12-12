@@ -1,0 +1,105 @@
+# Feel the Show
+
+Haptic concert app for deaf and hard-of-hearing fans. An Android phone vibrates in sync with live music
+(kick, snare, bass, vocals as separate layers) and shows live captions. Built at HACKSTAGE 2026
+(24h hackathon, Bucharest). Challenge: Live & Festivals.
+
+## Hard constraints
+
+- **Demo target: Android + Chrome only.** No iOS support needed.
+- **Hosting: GitHub Pages.** The app is 100% static: HTML/CSS/vanilla JS (ES modules), no backend, no build step
+  unless clearly needed. Must work over HTTPS (mic access requires it).
+- **Heavy AI runs offline** in the Python pipeline on a laptop. The phone only loads precomputed JSON.
+- **Never commit audio files** (`*.mp3`, `*.wav`, `*.flac`) — the repo is public and the songs are copyrighted.
+  Keep them in `pipeline/input/` and `pipeline/stems/`, both gitignored.
+- Hackathon rule: all project code is written during the event. Keep things simple and demo-first.
+
+## Architecture
+
+```
+pipeline/ (Python, laptop)                         app/ (static, GitHub Pages, Android Chrome)
+song.mp3 → split.py (Demucs) → score.py  ──────►   songs/<id>/score.json + lyrics.lrc
+                                                   → sync (tap or mic) → haptic engine + captions
+```
+
+## Repo layout
+
+```
+pipeline/
+  requirements.txt     demucs, librosa, numpy, soundfile, scipy
+  split.py             Demucs htdemucs → stems; drums → kick (low-pass) + snare (high-pass)
+  score.py             stems → score.json
+  input/  stems/       gitignored
+app/
+  index.html           song picker, big Start button, layer toggles, captions, visual pulse
+  haptics.js           PWM haptic engine
+  sync.js              tap-to-sync + mic sync
+  captions.js          LRC lyrics + Web Speech API live captions
+  songs/<id>/score.json, lyrics.lrc
+.github/workflows/pages.yml   deploy app/ to GitHub Pages
+```
+
+## score.json format (the contract between pipeline and app)
+
+```json
+{
+  "id": "demo-track",
+  "title": "Song title",
+  "duration": 184.2,
+  "bpm": 126,
+  "drops": [62.4, 140.8],
+  "layers": {
+    "kick":   [{ "t": 0.48, "ms": 70, "i": 1.0 }],
+    "snare":  [{ "t": 0.95, "ms": 25, "i": 0.8 }],
+    "bass":   [{ "t": 0.00, "ms": 50, "i": 0.6 }],
+    "vocals": [{ "t": 12.10, "ms": 50, "i": 0.3 }]
+  },
+  "envelope": { "hz": 100, "values": [0.0, 0.12] }
+}
+```
+
+- `t` = seconds from song start, `ms` = duration, `i` = intensity 0–1.
+- kick/snare = discrete onsets (`librosa.onset.onset_detect` on filtered drums).
+- bass/vocals = RMS envelope in 50 ms frames, normalised 0–1, frames below ~0.1 dropped.
+- `drops` = auto-detected energy jumps after a build-up; may be hand-edited for the demo song.
+- `envelope` = onset-strength envelope of the full mix at 100 Hz, normalised; used for mic sync.
+  Must be computed the SAME way in Python and JS (same frame size, same normalisation).
+
+## Haptic engine rules (haptics.js)
+
+- Android `navigator.vibrate` is on/off only → fake intensity with PWM in 20 ms slots
+  (on-time ≈ `i * 20` ms, min 4 ms).
+- `navigator.vibrate()` replaces the previous pattern → schedule in rolling windows of ~1.5 s,
+  rebuilt slightly before each window ends, based on the current song position.
+- Vibration needs a user gesture first → everything starts from the Start button.
+- Layer priority when events overlap: kick > snare > bass > vocals.
+- Before a drop: build-up pulses accelerating over ~4 s, then one long hit on the drop.
+- Use the Wake Lock API so the screen never sleeps during playback.
+- Always mirror haptics with a visual pulse on screen (useful on stage and for debugging).
+
+## Sync (sync.js)
+
+1. **Tap sync (must-have, build first):** user taps Start when the song starts; position = elapsed time.
+   Plus ±100 ms nudge buttons.
+2. **Mic sync (stretch):** `getUserMedia` → Web Audio → compute onset envelope for ~5 s →
+   cross-correlate against `envelope.values` → song position. Re-check periodically to correct drift.
+
+## Captions (captions.js)
+
+- Synced lyrics from `lyrics.lrc`, driven by the same song position.
+- Live speech between songs: Chrome Web Speech API (`webkitSpeechRecognition`), continuous, interim results.
+
+## Build order (test each step on a real Android phone before moving on)
+
+1. `pipeline/split.py` + `pipeline/score.py` → valid score.json for one song.
+2. `haptics.js` plays score.json with tap sync → **minimum working demo**.
+3. UI: layer toggles, visual pulse, drop build-up.
+4. Captions (LRC first, then Web Speech).
+5. GitHub Pages deploy.
+6. Mic sync (stretch goal).
+
+## Conventions
+
+- Vanilla JS, no frameworks unless asked. Small modules, no dependencies in app/.
+- Keep a `?debug=1` mode that shows current song position, active layers and the next scheduled pattern.
+- Dark UI, huge touch targets, readable captions (min 24 px), works one-handed.
