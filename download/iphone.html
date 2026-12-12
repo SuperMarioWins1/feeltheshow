@@ -2,52 +2,182 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Feel the Show for iPhone</title>
-<link rel="icon" href="../app/icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feel the Show for iPhone · Install guide</title>
+<meta name="theme-color" content="#f1f1ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#030403" media="(prefers-color-scheme: dark)">
+<script>
+  // Same saved theme as the homepage and the app.
+  try { var t = localStorage.getItem('fts-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="icon" href="../app/icon.svg?v=6" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300..700&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; --bg: #030403; --fg: #e9ece8; --dim: #9aa39a; --acc: #30fd28; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 680px; margin: 0 auto; padding: 48px 22px 80px; }
-  a { color: var(--acc); }
-  .back { font-size: 15px; color: var(--dim); text-decoration: none; }
-  h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.1; margin: 28px 0 14px; letter-spacing: -.01em; }
-  .lede { color: var(--dim); margin: 0 0 30px; }
-  .get { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 30px;
-         border-radius: 999px; background: var(--acc); color: #030403; font-weight: 700; text-decoration: none; }
-  .size { color: var(--dim); font-size: 15px; margin-left: 12px; }
-  ol { padding-left: 1.3em; margin: 34px 0; }
-  li { margin: 0 0 18px; padding-left: 6px; }
-  li strong { color: var(--fg); }
-  .note { border-left: 3px solid var(--acc); padding: 4px 0 4px 16px; color: var(--dim); font-size: 16px; margin: 0 0 18px; }
+  /* Tokens shared with the homepage and the app */
+  :root {
+    color-scheme: light;
+    --accent: #30fd28; --accent-rgb: 48, 253, 40; --accent-ink: #0d7f08; --laser-rgb: 34, 212, 27;
+    --bg: #f1f1ee; --ink: #0b0c0b; --ink-2: #4a4e49; --ink-3: #646862;
+    --line: rgba(11, 12, 11, .5); --hair: rgba(11, 12, 11, .16);
+    --sun: none; --moon-ico: block;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --accent-ink: #30fd28; --laser-rgb: 232, 255, 226;
+    --bg: #030403; --ink: #e9ece8; --ink-2: #9ba09a; --ink-3: #7f847e;
+    --line: rgba(255, 255, 255, .38); --hair: rgba(255, 255, 255, .13);
+    --sun: block; --moon-ico: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --accent-ink: #30fd28; --laser-rgb: 232, 255, 226;
+      --bg: #030403; --ink: #e9ece8; --ink-2: #9ba09a; --ink-3: #7f847e;
+      --line: rgba(255, 255, 255, .38); --hair: rgba(255, 255, 255, .13);
+      --sun: block; --moon-ico: none;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body { min-height: 100vh; color: var(--ink); font-family: "Montserrat", -apple-system, system-ui, sans-serif;
+    font-size: 17px; line-height: 1.65; font-weight: 500; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: rgba(var(--accent-rgb), .35); }
+
+  /* A lit body off the top-right corner, as on the app's picker */
+  body::before {
+    content: ""; position: fixed; z-index: -1; right: 0; top: 0; width: 620px; height: 620px; border-radius: 50%; pointer-events: none;
+    background: var(--bg); translate: 60% -74%;
+    box-shadow: inset 2px -2px 0 0 rgb(var(--laser-rgb)), inset 7px -6px 12px -5px rgba(var(--accent-rgb), .75),
+      inset 50px -40px 80px -50px rgba(var(--accent-rgb), .3), -1px 1px 6px rgba(var(--laser-rgb), .55), -40px 40px 140px rgba(var(--accent-rgb), .16);
+  }
+
+  /* Top bar */
+  .top { max-width: 760px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 22px 0; display: flex; align-items: center; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; text-transform: uppercase; letter-spacing: .24em; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .logo svg { width: 32px; height: 32px; flex: none; }
+  .icon-btn { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: border-color .25s; }
+  .icon-btn:hover { border-color: var(--ink); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .icon-btn .i-sun { display: var(--sun); } .icon-btn .i-moon { display: var(--moon-ico); }
+
+  main { max-width: 760px; margin: 0 auto; padding: 64px 22px calc(env(safe-area-inset-bottom) + 80px); }
+  .eyebrow { display: flex; gap: 14px; align-items: baseline; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .eyebrow b { color: var(--accent-ink); font-weight: 600; }
+  h1 { margin-top: 20px; font-weight: 400; text-transform: uppercase; letter-spacing: .05em; line-height: 1.02; font-size: clamp(38px, 8vw, 72px); }
+  .lede { margin-top: 22px; max-width: 580px; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+  .lede b { color: var(--ink); font-weight: 600; }
+
+  /* Download */
+  .get-row { margin-top: 34px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 28px; border-radius: 999px;
+    text-decoration: none; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 600; border: 1px solid var(--ink);
+    background: var(--ink); color: var(--bg); transition: box-shadow .5s cubic-bezier(.2, .8, .2, 1), transform .4s; }
+  .btn:hover { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .25), 0 0 44px rgba(var(--accent-rgb), .4); }
+  .btn:active { transform: scale(.97); }
+  .btn svg { width: 16px; height: 16px; }
+  .meta { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+
+  /* Steps: numbered panels, like the blocks in the app */
+  .steps-head { margin-top: 64px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .label { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+  ol { list-style: none; margin-top: 16px; display: grid; gap: 12px; counter-reset: step; }
+  li { counter-increment: step; position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 20px 22px 20px 18px;
+    border: 1px solid var(--hair); border-radius: 20px; background: color-mix(in srgb, var(--bg) 70%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+  li::before { content: counter(step, decimal-leading-zero); font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--accent-ink); padding-top: 3px; }
+  li strong { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; font-size: 13px; }
+  li a { color: var(--ink); font-weight: 600; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
+  li em { font-style: normal; color: var(--ink); font-weight: 600; }
+  li code { font: 600 14px/1 ui-monospace, Menlo, monospace; color: var(--ink); }
+  .path { display: inline; color: var(--ink); font-weight: 600; }
+  li.done { border-color: var(--accent-ink); box-shadow: 0 0 0 1px var(--accent-ink), 0 20px 60px -30px rgba(var(--accent-rgb), .6); }
+
+  /* Good to know */
+  .notes { margin-top: 48px; border-top: 1px solid var(--hair); }
+  .note { display: grid; grid-template-columns: 160px 1fr; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--hair); font-size: 15px; color: var(--ink-2); }
+  .note b { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); padding-top: 2px; }
+  .note a { color: var(--ink); font-weight: 600; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
+
+  .back { margin-top: 48px; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; text-transform: uppercase; letter-spacing: .14em; font-size: 11px; font-weight: 600; transition: border-color .25s; }
+  .back:hover { border-color: var(--ink); }
+
+  @media (max-width: 560px) {
+    .logo span { display: none; }
+    main { padding-top: 44px; }
+    .lede { font-size: 16px; }
+    .get-row .btn { width: 100%; }
+    li { grid-template-columns: 1fr; gap: 6px; padding: 18px; }
+    .note { grid-template-columns: 1fr; gap: 6px; }
+    body::before { width: 440px; height: 440px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
+
+<header class="top">
+  <a href="../" class="logo" aria-label="Feel the Show homepage"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><mask id="fts-lit-ios"><rect width="512" height="512" fill="#fff"/><circle cx="326" cy="186" r="130" fill="#000"/></mask></defs><circle cx="296" cy="216" r="128" fill="none" stroke="currentColor" stroke-width="20"/><circle cx="296" cy="216" r="139" fill="var(--accent)" mask="url(#fts-lit-ios)"/><g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="24"><path d="M114 248A185 185 0 0 0 264 398"/><path d="M58 274A243 243 0 0 0 238 456" opacity=".5"/></g></svg><span>Feel the Show</span></a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch theme">
+    <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
+
 <main>
-  <a class="back" href="../">← Feel the Show</a>
-  <h1>Feel the Show for iPhone</h1>
-  <p class="lede">iPhone browsers can't vibrate, so the iPhone version is an app. It isn't on the App Store:
-    you install it yourself from a computer, with your own Apple ID. It takes about 5 minutes.</p>
+  <p class="eyebrow"><b>iPhone</b>Install guide</p>
+  <h1>On your iPhone</h1>
+  <p class="lede">iPhone browsers can't vibrate, so the iPhone version is an app. It isn't on the App Store: you install it yourself from a computer, with your own Apple ID. <b>It takes about 5 minutes.</b></p>
 
-  <a class="get" href="feeltheshow.ipa" download>Download the app (.ipa)</a><span class="size">about 1 MB</span>
+  <div class="get-row">
+    <a class="btn" href="feeltheshow.ipa" download>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v9M3.5 6.5 8 11l4.5-4.5M2.5 14h11"/></svg>
+      Download the app
+    </a>
+    <span class="meta">.ipa · about 1 MB</span>
+  </div>
 
+  <div class="steps-head"><p class="label">Steps</p><p class="meta">7 steps · ~5 min</p></div>
   <ol>
-    <li><strong>On a Mac or Windows computer</strong>, install <a href="https://sideloadly.io">Sideloadly</a> (free).
-      On Windows it also needs iTunes and iCloud from Apple's website, not the Microsoft Store.</li>
-    <li><strong>Download</strong> the app file above onto that computer.</li>
-    <li><strong>Connect your iPhone</strong> with a cable, unlock it and tap <em>Trust</em> if it asks.</li>
-    <li><strong>Open Sideloadly</strong>, drag <code>feeltheshow.ipa</code> onto it, type your Apple ID email and press
-      <em>Start</em>. It asks for your Apple ID password; Sideloadly uses it to have Apple sign the app for you.</li>
-    <li><strong>On the iPhone</strong>: Settings → General → VPN &amp; Device Management → tap your Apple ID → <em>Trust</em>.</li>
-    <li>Still on the iPhone: Settings → Privacy &amp; Security → <strong>Developer Mode</strong> → on, and let it restart.</li>
-    <li>Open <strong>Feel the Show</strong>, pick a stage and hold the phone. That's it.</li>
+    <li><div><strong>On a computer</strong>On a Mac or Windows computer, install <a href="https://sideloadly.io">Sideloadly</a> (free). On Windows it also needs iTunes and iCloud from Apple's website, not the Microsoft Store.</div></li>
+    <li><div><strong>Download</strong>Download the app file above onto that computer.</div></li>
+    <li><div><strong>Connect your iPhone</strong>Connect it with a cable, unlock it and tap <em>Trust</em> if it asks.</div></li>
+    <li><div><strong>Open Sideloadly</strong>Drag <code>feeltheshow.ipa</code> onto it, type your Apple ID email and press <em>Start</em>. It asks for your Apple ID password; Sideloadly uses it to have Apple sign the app for you.</div></li>
+    <li><div><strong>Trust the app</strong>On the iPhone: <span class="path">Settings → General → VPN &amp; Device Management</span> → tap your Apple ID → <em>Trust</em>.</div></li>
+    <li><div><strong>Developer Mode</strong>Still on the iPhone: <span class="path">Settings → Privacy &amp; Security → Developer Mode</span> → on, and let it restart.</div></li>
+    <li class="done"><div><strong>Feel the show</strong>Open Feel the Show, pick a stage and hold the phone. That's it.</div></li>
   </ol>
 
-  <p class="note">With a free Apple ID the app stops opening after 7 days. Do steps 3–4 again to renew it
-    (your settings stay). A free Apple ID can have up to 3 such apps at a time.</p>
-  <p class="note">Prefer an open-source tool? <a href="https://altstore.io">AltStore</a> works too and can renew the app over Wi-Fi.</p>
-  <p class="note">The app needs internet to open: it always shows the latest version of Feel the Show.</p>
+  <div class="notes">
+    <p class="note"><b>7-day renewal</b><span>With a free Apple ID the app stops opening after 7 days. Do steps 03–04 again to renew it (your settings stay). A free Apple ID can have up to 3 such apps at a time.</span></p>
+    <p class="note"><b>Open source</b><span>Prefer an open-source tool? <a href="https://altstore.io">AltStore</a> works too and can renew the app over Wi-Fi.</span></p>
+    <p class="note"><b>Internet</b><span>The app needs internet to open: it always shows the latest version of Feel the Show.</span></p>
+  </div>
+
+  <a class="back" href="../">← Back to Feel the Show</a>
 </main>
+
+<script>
+  // Theme toggle: same key as the homepage and the app.
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('theme'), dark = matchMedia('(prefers-color-scheme: dark)');
+    var current = function () { return root.dataset.theme || (dark.matches ? 'dark' : 'light'); };
+    var sync = function () {
+      var isDark = current() === 'dark';
+      btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', isDark ? '#030403' : '#f1f1ee'); });
+    };
+    btn.addEventListener('click', function () {
+      root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('fts-theme', root.dataset.theme); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+</script>
 </body>
 </html>
