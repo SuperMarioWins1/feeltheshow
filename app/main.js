@@ -347,14 +347,9 @@ function renderLayerHits(active) {
   }
 }
 
-const fmt = (s) => {
-  s = Math.max(0, s);
-  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-};
-
-function renderTime(pos) {
-  if (!state.score) return;
-  $('song-time').textContent = `${fmt(pos)} / ${fmt(state.score.duration)}`;
+// Songs show no clock under the title (the line is Live mode's status only).
+function renderTime() {
+  if (state.mode === 'song') $('song-time').textContent = '';
 }
 
 function renderDrop(pos) {
