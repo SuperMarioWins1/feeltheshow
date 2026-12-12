@@ -395,12 +395,48 @@
       0 0 140px 30px rgba(var(--accent-rgb), .16),
       0 0 320px 90px rgba(var(--accent-rgb), .07);
   }
+  /* The disc: not flat. A faint inner light from the lit side, a laser crescent, a bright bead on the rim */
+  .corona { background: radial-gradient(circle at 74% 22%, rgba(var(--accent-rgb), .13), transparent 46%), radial-gradient(circle, var(--bg) 62%, color-mix(in srgb, var(--bg) 90%, var(--ink)) 100%); }
+  .corona::after {
+    box-shadow:
+      inset -3px 3px 0 0 rgba(var(--laser-rgb), .95),
+      inset -34px 34px 70px -44px rgba(var(--accent-rgb), .55),
+      0 0 0 1px rgba(var(--laser-rgb), .55),
+      0 0 40px 6px rgba(var(--accent-rgb), .3),
+      0 0 140px 30px rgba(var(--accent-rgb), .14),
+      0 0 320px 90px rgba(var(--accent-rgb), .06);
+  }
+  .corona::before { content: ""; position: absolute; z-index: 1; left: 85.4%; top: 14.6%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 10px 3px rgba(var(--laser-rgb), .95), 0 0 34px 10px rgba(var(--accent-rgb), .6), 0 0 90px 24px rgba(var(--accent-rgb), .25);
+    animation: breathe 1.2s ease-in-out infinite; }
+  /* Corona streamers behind the disc: a soft conic ring that turns very slowly */
+  .halo { background: none; width: 520px; height: 520px; left: 50%; top: 50%; margin: -260px 0 0 -260px; }
+  .halo::before { content: ""; position: absolute; inset: -16%; border-radius: 50%; filter: blur(10px); opacity: .8;
+    background: conic-gradient(from 20deg, transparent, rgba(var(--accent-rgb), .35) 8%, transparent 16%, rgba(var(--accent-rgb), .18) 26%, transparent 34%,
+      rgba(var(--accent-rgb), .3) 47%, transparent 56%, rgba(var(--accent-rgb), .14) 68%, transparent 76%, rgba(var(--accent-rgb), .28) 88%, transparent);
+    -webkit-mask: radial-gradient(closest-side, transparent 68%, #000 76%, transparent 100%); mask: radial-gradient(closest-side, transparent 68%, #000 76%, transparent 100%);
+    animation: spin 90s linear infinite; }
+  @keyframes spin { to { rotate: 1turn; } }
+
+  /* CTA button: white in both themes, a soft green glow on hover */
+  .btn svg { width: 14px; height: 14px; flex: none; }
+  .btn-lit { background: #fff; border-color: rgba(11, 12, 11, .12); color: #0b0c0b;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 12px 30px -14px rgba(0, 0, 0, .45); }
+  .btn-lit:hover { background: #fff; border-color: rgba(11, 12, 11, .12); transform: translateY(-1px);
+    box-shadow: 0 0 0 5px rgba(var(--accent-rgb), .22), 0 16px 44px -12px rgba(var(--accent-rgb), .7); }
+  .btn-lit svg { transition: transform .4s var(--ease); }
+  .btn-lit:hover svg { transform: translateX(3px); }
+
   .eclipse-copy { position: relative; z-index: 2; max-width: 420px; }
   .eclipse-copy .lede { margin: 18px auto 0; text-align: center; }
   .eclipse-copy .hero-cta { margin-top: 28px; }
 
   footer { position: relative; z-index: 2; }
-  footer .wrap { display: flex; justify-content: center; padding-top: 20px; padding-bottom: 48px; }
+  footer .wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 20px; padding-bottom: 48px; }
+  /* Organizer portal: kept for demos, quietly at the very bottom */
+  .foot-demo { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2, var(--ink)); opacity: .75; transition: opacity .3s; }
+  .foot-demo:hover { opacity: 1; }
+  .foot-demo span { padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 9px; letter-spacing: .14em; }
 
   /* Back to top: a small body with a green orbit that fills as you scroll */
   .to-top { position: fixed; right: 28px; bottom: 28px; z-index: 60; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity .4s, translate .5s var(--ease), border-color .25s; }
@@ -493,13 +529,11 @@
     /* CTA: the title sits inside the eclipse, the copy and buttons follow below it */
     .eclipse { padding: 70px 0 80px; }
     .eclipse-stage { height: auto; display: block; }
-    .corona { top: 0; width: 300px; height: 300px; margin: 0 0 0 -150px; }
+    .corona, .halo { top: 0; width: 300px; height: 300px; margin: 0 0 0 -150px; }
     .eclipse-copy { max-width: 340px; margin: 0 auto; padding: 0 20px; }
     .eclipse-copy .title-sm { font-size: 26px; height: 300px; display: grid; place-items: center; padding: 0 50px; line-height: 1.15; }
     .eclipse-copy .lede { margin-top: 30px; font-size: 16px; }
-    .eclipse-copy .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .eclipse-copy .hero-cta .btn { padding: 0 12px; }
-    .eclipse-copy .hero-cta .btn-primary { grid-column: 1 / -1; }
+    .eclipse-copy .hero-cta { display: flex; justify-content: center; }
   }
   @media (min-width: 701px) { .stations { display: contents; } }
   @media (prefers-reduced-motion: reduce) {
@@ -691,14 +725,13 @@
 <!-- 6. Eclipse -->
 <section class="eclipse" id="contact">
   <div class="eclipse-stage">
+    <div class="body halo" data-zoom="0.22" style="--d:12" aria-hidden="true"></div>
     <div class="body corona" data-zoom="0.22" style="--d:12" aria-hidden="true"></div>
     <div class="eclipse-copy">
       <h2 class="title title-sm reveal">Bring it to your stage</h2>
       <p class="lede reveal d1">For festivals, venues, labels and artists who want every fan in the crowd to feel the music.</p>
       <div class="hero-cta reveal d2">
-        <a href="app/" class="btn btn-primary">Open the app</a>
-        <a href="organizer/" class="btn">Organizer portal</a>
-        <a href="https://github.com/SuperMarioWins1/feeltheshow" class="btn">GitHub</a>
+        <a href="app/" class="btn btn-primary btn-lit">Open the app<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
       </div>
     </div>
   </div>
@@ -706,6 +739,7 @@
 
 <footer>
   <div class="wrap">
+    <a href="organizer/" class="foot-demo">Organizer portal<span>Demo</span></a>
     <a href="#" class="wordmark"><svg class="mark" viewBox="0 0 512 512" aria-hidden="true"><defs><mask id="fts-lit-b"><rect width="512" height="512" fill="#fff"/><circle cx="326" cy="186" r="130" fill="#000"/></mask></defs><circle cx="296" cy="216" r="128" fill="none" stroke="currentColor" stroke-width="20"/><circle cx="296" cy="216" r="139" fill="var(--accent)" mask="url(#fts-lit-b)"/><g fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="24"><path d="M114 248A185 185 0 0 0 264 398"/><path d="M58 274A243 243 0 0 0 238 456" opacity=".5"/></g></svg><span>Feel the Show</span></a>
   </div>
 </footer>
