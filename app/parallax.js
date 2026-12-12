@@ -1,5 +1,5 @@
-// Depth parallax: tilting the phone (or moving the pointer on desktop) shifts the background light
-// and a few foreground layers by different amounts. Writes --tx / --ty (-1..1) on <html>; style.css
+// Depth parallax: tilting the phone (or moving the pointer on desktop) shifts the stage light.
+// Writes --tx / --ty (-1..1) on <html>; style.css
 // decides what moves and how far. Eased, and idle once settled so it costs nothing while still.
 const root = document.documentElement;
 

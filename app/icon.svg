@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- Feel the Show: a phone carrying the beat, with vibration radiating out. Flat. -->
-  <rect width="512" height="512" rx="116" fill="#ff6b1a"/>
-  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="22">
+  <rect width="512" height="512" rx="116" fill="#30fd28"/>
+  <g fill="none" stroke="#0a120a" stroke-linecap="round" stroke-width="22">
     <path d="M160 204a96 96 0 0 0 0 104"/>
     <path d="M352 204a96 96 0 0 1 0 104"/>
-    <path d="M110 166a164 164 0 0 0 0 180" stroke-opacity=".5"/>
-    <path d="M402 166a164 164 0 0 1 0 180" stroke-opacity=".5"/>
+    <path d="M110 166a164 164 0 0 0 0 180" stroke-opacity=".45"/>
+    <path d="M402 166a164 164 0 0 1 0 180" stroke-opacity=".45"/>
   </g>
-  <rect x="190" y="118" width="132" height="276" rx="46" fill="#fff"/>
-  <path d="M210 262h18l15-50 25 100 17-68 11 18h16" fill="none" stroke="#ff6b1a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="190" y="118" width="132" height="276" rx="46" fill="#0a120a"/>
+  <path d="M210 262h18l15-50 25 100 17-68 11 18h16" fill="none" stroke="#30fd28" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
