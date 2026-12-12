@@ -30,7 +30,7 @@ const state = {
   lyrics: new Lyrics(),
   sync: new TapSync(),
   engine: null,
-  enabled: new Set(['kick', 'snare']),   // bass + vocals opt-in: with everything on the beat gets muddy
+  enabled: new Set(['kick', 'snare', 'bass', 'vocals']),   // all layers on by default; kick/snare duck bass/vocals so the beat stays clear
   wakeLock: null,
   raf: 0,
   shown: 0,              // smoothed pulse intensity
