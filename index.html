@@ -576,14 +576,23 @@
   .pc-rows span { flex: 1; min-width: 0; }
   .pc-rows em { display: block; font-style: normal; font-size: 7.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #3d9bff; }
   .pc-rows strong { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pc-cover { --h: 212; position: relative; flex: none; width: 38px; height: 38px; border-radius: 9px; overflow: hidden;
-    background: radial-gradient(90% 70% at 85% 0%, hsl(var(--h) 85% 45% / .45), transparent 70%), #0b100b; }
-  .pc-cover::after { content: ""; position: absolute; width: 130%; aspect-ratio: 1; left: -15%; top: 56%; border-radius: 50%; background: #030403;
-    box-shadow: inset 0 1.5px 0 hsl(var(--h) 100% 85%), 0 -2px 6px hsl(var(--h) 95% 60% / .45); }
-  .pc-mic { background: rgba(var(--accent-rgb), .14); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .3); }
-  .pc-mic { display: grid; place-items: center; color: #3d9bff; }
-  .pc-mic::after { display: none; }
-  .pc-mic svg { width: 18px; height: 18px; }
+  /* covers: a three-colour mesh gradient per song, as in the app */
+  .pc-cover { position: relative; flex: none; width: 38px; height: 38px; border-radius: 9px; overflow: hidden;
+    background: radial-gradient(85% 85% at 15% 15%, var(--c1), transparent 72%), radial-gradient(75% 75% at 85% 30%, var(--c2), transparent 70%),
+      radial-gradient(90% 70% at 50% 95%, var(--c3), transparent 72%), linear-gradient(140deg, color-mix(in srgb, var(--c2) 45%, #070a18), #070a18); }
+  .pc-cover::after { content: ""; position: absolute; inset: 0; background: radial-gradient(130% 130% at 50% 35%, transparent 55%, rgba(4, 6, 16, .45)); }
+  /* Live mode: its own small card, not a song row */
+  .pc-live { margin-top: 2px; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border-radius: 13px;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), .18), rgba(var(--accent-rgb), .04) 60%); border: 1px solid rgba(var(--accent-rgb), .4); }
+  .pc-live .lv { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 1.5px;
+    background: rgba(var(--accent-rgb), .16); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .35); }
+  .pc-live .lv b { width: 2px; height: 13px; border-radius: 1px; background: #3d9bff; transform: scaleY(.35); animation: lvbar 1.2s ease-in-out infinite; }
+  .pc-live .lv b:nth-child(2) { animation-delay: -.8s; } .pc-live .lv b:nth-child(3) { animation-delay: -.3s; } .pc-live .lv b:nth-child(4) { animation-delay: -.55s; } .pc-live .lv b:nth-child(5) { animation-delay: -1s; }
+  @keyframes lvbar { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+  .pc-live span { flex: 1; min-width: 0; }
+  .pc-live strong { display: block; font-size: 11.5px; font-weight: 600; }
+  .pc-live small { display: block; margin-top: 1px; font-size: 7.5px; color: #9ba09a; }
+  .pc-live em { flex: none; font-style: normal; font-size: 7px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; background: #e9ece8; color: #030403; }
   /* Bottom of the screen: the vibration that's playing, as bars that kick from the centre out */
   .pc-feel { position: absolute; left: 16px; right: 16px; bottom: 18px; padding: 12px 12px 10px; border-radius: 16px;
     background: rgba(var(--accent-rgb), .07); border: 1px solid rgba(var(--accent-rgb), .25); }
@@ -1037,13 +1046,13 @@
             <p class="pc-title">What's on</p>
             <p class="pc-label"><i></i>Playing now</p>
             <ul class="pc-rows">
-              <li class="on"><i class="pc-cover" style="--h:226"></i><span><em>Main Stage</em><strong>Up</strong></span><i class="pc-play"></i></li>
-              <li><i class="pc-cover" style="--h:198"></i><span><em>Dance Arena</em><strong>Addicted</strong></span><i class="pc-play"></i></li>
-              <li><i class="pc-cover" style="--h:218"></i><span><em>Urban Stage</em><strong>Femei în parlament</strong></span><i class="pc-play"></i></li>
+              <li class="on"><i class="pc-cover" style="--c1:#3d9bff;--c2:#7b5cff;--c3:#00d4ff"></i><span><em>Main Stage</em><strong>Up</strong></span><i class="pc-play"></i></li>
+              <li><i class="pc-cover" style="--c1:#6a5cff;--c2:#e05cff;--c3:#3d9bff"></i><span><em>Dance Arena</em><strong>Addicted</strong></span><i class="pc-play"></i></li>
+              <li><i class="pc-cover" style="--c1:#00e0c6;--c2:#3d9bff;--c3:#1b3cff"></i><span><em>Urban Stage</em><strong>Femei în parlament</strong></span><i class="pc-play"></i></li>
             </ul>
             <p class="pc-label">Any other song</p>
             <div class="pc-feel"><span>Feeling · Main Stage</span><div class="pc-bars"><i style="--i:11;--h:0.29"></i><i style="--i:10;--h:0.29"></i><i style="--i:9;--h:0.36"></i><i style="--i:8;--h:0.37"></i><i style="--i:7;--h:0.45"></i><i style="--i:6;--h:0.43"></i><i style="--i:5;--h:0.62"></i><i style="--i:4;--h:0.56"></i><i style="--i:3;--h:0.86"></i><i style="--i:2;--h:0.73"></i><i style="--i:1;--h:0.87"></i><i style="--i:0;--h:0.66"></i><i style="--i:1;--h:0.91"></i><i style="--i:2;--h:0.66"></i><i style="--i:3;--h:0.86"></i><i style="--i:4;--h:0.61"></i><i style="--i:5;--h:0.60"></i><i style="--i:6;--h:0.43"></i><i style="--i:7;--h:0.46"></i><i style="--i:8;--h:0.35"></i><i style="--i:9;--h:0.36"></i><i style="--i:10;--h:0.30"></i><i style="--i:11;--h:0.29"></i></div></div>
-            <ul class="pc-rows"><li><i class="pc-cover pc-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><span><em>Microphone</em><strong>Live mode</strong></span><i class="pc-play"></i></li></ul>
+            <div class="pc-live"><i class="lv"><b></b><b></b><b></b><b></b><b></b></i><span><strong>Live mode</strong><small>Listens and vibrates on the beat</small></span><em>Listen</em></div>
           </div>
         </div>
       </div>

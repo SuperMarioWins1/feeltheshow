@@ -448,14 +448,21 @@ a.logo { color: inherit; text-decoration: none; }
 .home-lead { margin-top: 10px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
 .shelf-title { margin-top: 30px; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
 
-/* Small generated cover (always dark, like album art): a lit rim in the song's own blue */
-.cover { --h: 118; position: relative; display: block; overflow: hidden; aspect-ratio: 1; color: #e9ece8;
-  background: radial-gradient(90% 70% at 85% 0%, hsl(var(--h) 85% 45% / .4), transparent 70%), linear-gradient(160deg, #0d130d, #030403 70%); }
-.cover-body { position: absolute; width: 130%; aspect-ratio: 1; left: -15%; top: 56%; border-radius: 50%; background: #030403;
-  box-shadow: inset 0 2px 0 0 hsl(var(--h) 100% 85%), 0 -2px 8px hsl(var(--h) 95% 60% / .45); }
+/* Small generated cover, like modern album art: a fluid three-colour mesh gradient and fine grain.
+   Colours, mesh points and the orb come from main.js (coverHTML) per song. */
+.cover { position: relative; display: block; overflow: hidden; aspect-ratio: 1; isolation: isolate;
+  background:
+    radial-gradient(85% 85% at var(--x1, 20%) var(--y1, 20%), var(--c1, #3d9bff), transparent 72%),
+    radial-gradient(75% 75% at var(--x2, 80%) var(--y2, 30%), var(--c2, #7b5cff), transparent 70%),
+    radial-gradient(90% 70% at var(--x3, 50%) var(--y3, 90%), var(--c3, #00d4ff), transparent 72%),
+    linear-gradient(var(--rot, 140deg), color-mix(in srgb, var(--c2, #7b5cff) 45%, #070a18), #070a18); }
+/* soften the mesh into one fluid field, then darken the edges a touch so it reads as a cover */
+.cover::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(130% 130% at 50% 35%, transparent 55%, rgba(4, 6, 16, .45)); }
+/* fine film grain */
+.cover::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .32; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .cover b { display: none; }
-.cover-live { display: grid; place-items: center; background: rgba(var(--accent-rgb), .14); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .3); color: var(--accent-ink); }
-.cover-live svg { width: 46%; height: 46%; }
 
 /* Glass: translucent fill, frosted blur, a lit top edge, a soft drop shadow. Tuned per theme. */
 :root { --glass: rgba(255, 255, 255, .5); --glass-hover: rgba(255, 255, 255, .72); --glass-edge: rgba(11, 12, 11, .09);
@@ -495,3 +502,29 @@ body:has(#stages:not([hidden]))::before {
 .row:hover .row-play, .row:focus-visible .row-play { background: rgba(var(--accent-rgb), .14); border-color: rgba(var(--accent-rgb), .45); }
 .row-play svg { width: 12px; height: 12px; margin-left: 2px; }
 .home-body .warning { margin-top: 26px; }
+
+/* Live mode: its own card at the bottom, not a song row. A listening waveform, a line of text and a
+   clear call to action. */
+.live-shelf-mic { margin-top: 44px; }
+.live-card { width: 100%; margin-top: 12px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 16px;
+  padding: 18px; border-radius: 22px; text-align: left; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), .16), rgba(var(--accent-rgb), .04) 60%), var(--glass);
+  border: 1px solid rgba(var(--accent-rgb), .32);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow), 0 0 34px -12px rgba(var(--accent-rgb), .5);
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); transition: transform .15s, border-color .25s; }
+.live-card:hover { border-color: rgba(var(--accent-rgb), .55); }
+.live-card:active { transform: scale(.985); }
+.lc-viz { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 2.5px;
+  background: rgba(var(--accent-rgb), .14); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .35); }
+.lc-viz i { width: 3px; height: 22px; border-radius: 2px; background: var(--accent-ink); transform: scaleY(.3); animation: lcbar 1.2s ease-in-out infinite; }
+.lc-viz i:nth-child(2) { animation-delay: -.9s; } .lc-viz i:nth-child(3) { animation-delay: -.3s; } .lc-viz i:nth-child(4) { animation-delay: -.6s; }
+.lc-viz i:nth-child(5) { animation-delay: 0s; } .lc-viz i:nth-child(6) { animation-delay: -.75s; } .lc-viz i:nth-child(7) { animation-delay: -.45s; }
+.lc-viz i:nth-child(8) { animation-delay: -1.05s; } .lc-viz i:nth-child(9) { animation-delay: -.15s; }
+.lc-viz i:nth-child(1), .lc-viz i:nth-child(9) { height: 10px; } .lc-viz i:nth-child(2), .lc-viz i:nth-child(8) { height: 16px; }
+@keyframes lcbar { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.lc-text strong { display: block; font-size: 18px; font-weight: 600; letter-spacing: .02em; }
+.lc-text small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.lc-go { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; border-radius: 999px;
+  background: var(--text); color: var(--bg); font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.lc-go svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .lc-viz i { animation: none; transform: scaleY(.6); } }

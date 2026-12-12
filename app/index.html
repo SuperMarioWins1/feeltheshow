@@ -48,6 +48,19 @@
     <h2 class="shelf-title" id="more-title">More songs</h2>
     <ul id="more-list" class="rows"></ul>
 
+    <!-- Live mode: not a song, so not a row. Its own card, further down. -->
+    <section class="live-shelf-mic" aria-labelledby="live-card-title">
+      <h2 class="shelf-title">Any other song</h2>
+      <button id="live-card" class="live-card" type="button" aria-label="Live mode: the phone listens through the microphone and vibrates on the beat, with live captions.">
+        <span class="lc-viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="lc-text">
+          <strong id="live-card-title">Live mode</strong>
+          <small>Hold up your phone. It listens and vibrates on the beat, with live captions.</small>
+        </span>
+        <span class="lc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Start listening</span>
+      </button>
+    </section>
+
     <p id="vibrate-warning" class="warning" hidden>
       This browser can't vibrate. You'll get the visual pulse and captions only. Use Chrome on Android for haptics.
     </p>

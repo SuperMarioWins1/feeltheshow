@@ -52,15 +52,34 @@ function show(screen) {
 
 // ---------- Home ----------
 
-// Generated cover art: a lit body on a dark field, its own shade of blue per song, title on the cover.
-const HUES = [212, 198, 226, 218, 204, 232];
-function hueFor(text) { let h = 0; for (const c of text) h = (h * 31 + c.codePointAt(0)) >>> 0; return HUES[h % HUES.length]; }
-function coverHTML(label, seed) {
+// Generated cover art, one per song, like modern album art: a fluid mesh gradient of three colours
+// and fine grain. Palette and mesh layout are picked from the song's
+// position and title, so consecutive songs never share a palette and a cover never changes.
+const PALETTES = [
+  ['#3d9bff', '#7b5cff', '#00d4ff'],
+  ['#6a5cff', '#e05cff', '#3d9bff'],
+  ['#00e0c6', '#3d9bff', '#1b3cff'],
+  ['#9b6bff', '#3d9bff', '#ff8ad8'],
+  ['#5ac8ff', '#2f5bff', '#c9e6ff'],
+  ['#2b6bff', '#00b3ff', '#8a4dff'],
+];
+function hashOf(text) { let h = 0; for (const c of text) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; }
+/** @param {number} [n] position in the song list: consecutive songs never share a palette */
+function coverHTML(label, seed, n = hashOf(seed)) {
+  let r = hashOf(seed) || 1;
+  const rnd = () => ((r = (r * 1664525 + 1013904223) >>> 0) / 2 ** 32);  // small seeded PRNG
+  const [c1, c2, c3] = PALETTES[n % PALETTES.length];
   const el = document.createElement('span');
   el.className = 'cover';
-  el.style.setProperty('--h', hueFor(seed));
+  const pct = (a, b) => `${Math.round(a + rnd() * (b - a))}%`;
+  const v = {
+    '--c1': c1, '--c2': c2, '--c3': c3,
+    '--x1': pct(0, 40), '--y1': pct(0, 40), '--x2': pct(60, 100), '--y2': pct(10, 50), '--x3': pct(20, 80), '--y3': pct(70, 100),
+    '--rot': `${Math.round(rnd() * 360)}deg`,
+  };
+  for (const [k, val] of Object.entries(v)) el.style.setProperty(k, val);
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<i class="cover-body"></i><b></b>';
+  el.innerHTML = '<b></b>';
   el.querySelector('b').textContent = label;
   return el;
 }
@@ -108,6 +127,7 @@ function renderStages() {
   const onStage = new Set();
   let rows = [];
   try { rows = state.lineup ? nowPlaying(state.lineup) : []; } catch (err) { console.error(err); }
+  const coverN = (song) => Math.max(0, (state.songs || []).findIndex((x) => x.id === song.id));
   for (const row of rows) {
     const { song } = row;
     onStage.add(song.id);
@@ -118,22 +138,17 @@ function renderStages() {
       open: '',
     }[row.status];
     const artist = row.artist || song.artist;
-    homeRow(live, coverHTML(song.title, song.title), row.stage, song.title, [artist, when].filter(Boolean).join(' · '),
+    homeRow(live, coverHTML(song.title, song.title, coverN(song)), row.stage, song.title, [artist, when].filter(Boolean).join(' · '),
       `${row.stage}: ${song.title} by ${artist}${when ? `, ${when}` : ''}. Opens and starts vibrating.`, () => openStage(row));
   }
   $('live-shelf').hidden = !rows.length;
   for (const song of state.songs || []) {
     if (onStage.has(song.id)) continue;
-    homeRow(more, coverHTML(song.title, song.title), 'Song', song.title, song.artist, `${song.title} by ${song.artist}`,
+    homeRow(more, coverHTML(song.title, song.title, coverN(song)), 'Song', song.title, song.artist, `${song.title} by ${song.artist}`,
       () => { state.from = 'stages'; state.queue = []; openSong(song.id, song); });
   }
-  $('more-title').textContent = more.children.length ? 'More songs' : 'Any other song';
-  const mic = document.createElement('span');
-  mic.className = 'cover cover-live'; mic.setAttribute('aria-hidden', 'true');
-  mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-  homeRow(more, mic, 'Microphone', 'Live mode', '', 'Live mode: vibrates on the beat the microphone hears, with live captions.', () => {
-    openSpeechOnly(); state.from = 'stages';
-  });
+  // Songs not on a stage get their own shelf; Live mode (any other song) is its own card below.
+  $('more-title').hidden = more.hidden = !more.children.length;
 }
 
 /** Opening a stage skips the START button: this tap already unlocks vibration. */
@@ -548,6 +563,7 @@ if (!('vibrate' in navigator)) $('vibrate-warning').hidden = false;
 const settings = $('settings');
 for (const btn of document.querySelectorAll('[data-settings-open]')) btn.addEventListener('click', () => settings.showModal());
 $('picker-back').addEventListener('click', () => show('stages'));
+$('live-card').addEventListener('click', () => { openSpeechOnly(); state.from = 'stages'; });
 $('lineup-clear').addEventListener('click', async () => {
   clearCustomLineup();
   const songs = await (await fetch('songs/index.json', { cache: 'no-cache' })).json();
