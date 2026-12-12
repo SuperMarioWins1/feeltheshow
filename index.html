@@ -191,7 +191,7 @@
   .hero { height: 100svh; text-align: center; }
   .js .hero { height: 240svh; }
   .hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: 150px 0 44px; }
-  .hero .hero-copy { position: relative; z-index: 1; opacity: clamp(0, 1 - var(--hp, 0) * 2.8, 1); }
+  .hero .hero-copy { position: relative; z-index: 1; opacity: clamp(0, 1 - var(--hp, 0) * 2.8, 1); will-change: opacity; }
   /* hl = hero layer: drifts by --v px over the scene, plus pointer depth --d */
   .hl { will-change: translate; translate: calc(var(--mx, 0) * var(--d, 0) * 1px) calc(var(--hp, 0) * var(--v, 0) * 1px + var(--my, 0) * var(--d, 0) * 1px); }
   .hero-sky { position: absolute; inset: 0; z-index: 2; pointer-events: none;
@@ -265,10 +265,10 @@
 
   /* Impact layer: each line arrives from its own depth once --hp passes its start --a */
   .impact-layer { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16svh 20px 0; pointer-events: none; }
-  .in-step { --k: clamp(0, (var(--hp, 0) - var(--a)) / .2, 1); opacity: var(--k); translate: 0 calc((1 - var(--k)) * var(--y) * 1px); }
+  .in-step { --k: clamp(0, (var(--hp, 0) - var(--a)) / .2, 1); opacity: var(--k); translate: 0 calc((1 - var(--k)) * var(--y) * 1px); will-change: translate, opacity; }
   .rise-tag { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
   .rise-tag b { color: var(--accent-ink); font-weight: 600; }
-  .impact-num { margin-top: 18px; font-size: clamp(64px, 11vw, 168px); font-weight: 300; line-height: .95; letter-spacing: .02em; font-variant-numeric: tabular-nums; scale: calc(.86 + var(--k) * .14); }
+  .impact-num { margin-top: 18px; font-size: clamp(64px, 11vw, 168px); font-weight: 300; line-height: .95; letter-spacing: .02em; font-variant-numeric: tabular-nums; contain: layout paint; }
   .impact-layer .kicker { margin-top: 22px; }
   .impact-help { margin-top: 30px; max-width: 560px; padding-top: 22px; border-top: 1px solid var(--hair); font-size: 17px; font-weight: 500; line-height: 1.55; color: var(--ink-2); }
   .impact-help b { color: var(--ink); font-weight: 600; }
@@ -483,7 +483,6 @@
     .hero .title { font-size: 46px; }
     .hero .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 350px; margin-left: auto; margin-right: auto; }
     .hero .hero-cta .btn { padding: 0 12px; }
-    .hero .hero-cta .btn-primary { grid-column: 1 / -1; }
     .access { padding: 96px 0 40px; }
     .sync { padding: 90px 0; }
     .anatomy { padding: 90px 0; }
@@ -732,21 +731,32 @@
   if (!reduceMotion) impactNum.textContent = "0";
   const countUp = () => {
     counted = true;
-    const t0 = performance.now(), dur = 1600;
-    const step = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / dur)); impactNum.textContent = Math.round(countTo * (1 - Math.pow(1 - k, 4))).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(step); };
+    // ~20 updates a second is enough for the eye and keeps the scroll smooth on phones
+    const t0 = performance.now(), dur = 1400; let last = 0;
+    const step = (t) => {
+      const k = Math.max(0, Math.min(1, (t - t0) / dur));
+      if (k === 1 || t - last > 50) { last = t; impactNum.textContent = Math.round(countTo * (1 - Math.pow(1 - k, 4))).toLocaleString("en-US"); }
+      if (k < 1) requestAnimationFrame(step);
+    };
     requestAnimationFrame(step);
   };
-  let heroQueued = false;
+  // Geometry is measured once (and on resize); each frame only reads scrollY, so no forced layout while scrolling.
+  let heroQueued = false, heroTop = 0, heroSpan = 1, lastHp = -1;
+  const measureHero = () => { heroTop = hero.offsetTop; heroSpan = Math.max(1, hero.offsetHeight - innerHeight); };
   const heroFrame = () => {
     heroQueued = false;
-    const r = hero.getBoundingClientRect(), span = r.height - innerHeight;
-    const hp = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 1;
+    const hp = Math.max(0, Math.min(1, (scrollY - heroTop) / heroSpan));
+    if (Math.abs(hp - lastHp) < .0005) return;
+    lastHp = hp;
     hero.style.setProperty("--hp", hp.toFixed(4));
     if (!counted && hp > .4) countUp();
   };
   if (!reduceMotion) {
     const q = () => { if (!heroQueued) { heroQueued = true; requestAnimationFrame(heroFrame); } };
-    addEventListener("scroll", q, { passive: true }); addEventListener("resize", q); heroFrame();
+    measureHero();
+    addEventListener("scroll", q, { passive: true });
+    addEventListener("resize", () => { measureHero(); q(); });
+    heroFrame();
   }
 
   // Nav gets a backdrop once the page leaves the hero top
