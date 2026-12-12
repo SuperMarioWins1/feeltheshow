@@ -222,7 +222,6 @@
     mask-image: linear-gradient(transparent 0, #000 300px, #000 calc(100% - 520px), transparent 100%);
   }
   .hero .wrap, .access > .wrap { width: 100%; }
-  .access .sky { inset: 0 0 -300px; -webkit-mask-image: linear-gradient(transparent 0, #000 220px, #000 calc(100% - 520px), transparent 100%); mask-image: linear-gradient(transparent 0, #000 220px, #000 calc(100% - 520px), transparent 100%); }
 
   /* ---------- 1. Hero: a pinned scene. Scroll writes --hp (0..1) on .hero; every layer derives its own
      motion from it at its own speed, so the copy sinks away, the planet rises and the impact arrives in depth. */
@@ -273,40 +272,36 @@
   .dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
   .orb.grab { cursor: grabbing; }
   /* Orb above the title: a planet of light points (canvas). Colours come from these per-theme values. */
-  .orb { display: block; width: 370px; height: 370px; margin: -56px auto -8px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; --orb: 13, 127, 8; --orb-hi: 4, 66, 2; }
-  :root[data-theme="dark"] .orb { --orb: 48, 253, 40; --orb-hi: 232, 255, 226; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .orb { --orb: 48, 253, 40; --orb-hi: 232, 255, 226; } }
+  .orb { display: block; width: 370px; height: 370px; margin: -56px auto -8px; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; --orb: 34, 205, 24; --orb-hi: 4, 70, 2; --orb-light: 1; }
+  :root[data-theme="dark"] .orb { --orb: 48, 253, 40; --orb-hi: 232, 255, 226; --orb-light: 0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .orb { --orb: 48, 253, 40; --orb-hi: 232, 255, 226; --orb-light: 0; } }
   .hero-cta { margin-top: 40px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
   /* ---------- 2. Access: scale comparison ---------- */
-  .access { min-height: 100svh; padding: 140px 0 70px; display: flex; flex-direction: column; justify-content: space-between; }
-  .crescent {
-    width: 1100px; height: 1100px; right: -760px; top: calc((100% - 300px) / 2); margin-top: -550px;
-    box-shadow:
-      inset 2px 0 0 0 rgb(var(--laser-rgb)),
-      inset 8px 0 12px -5px rgba(var(--accent-rgb), .75),
-      inset 70px 0 100px -60px rgba(var(--accent-rgb), .3),
-      -1px 0 6px rgba(var(--laser-rgb), .55),
-      -60px 0 160px rgba(var(--accent-rgb), .14);
-  }
-  .versus { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; max-width: 860px; align-items: end; }
-  .side-tag { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .access { padding: 120px 0 40px; }
+  /* heading left-aligned, on the same left edge as the centred comparison below */
+  .access .head { max-width: 980px; margin: 0 auto; }
+  /* One crowd, two answers, kept quiet: a thin row each, the same 144 fans as a strip of small dots */
+  .versus { position: relative; z-index: 2; display: grid; gap: 0; margin: 56px auto 0; max-width: 980px; border-top: 1px solid var(--hair); }
+  .side { display: grid; grid-template-columns: 250px 1fr 110px; grid-template-areas: "name crowd count" "name facts facts"; column-gap: 40px; row-gap: 10px;
+    align-items: center; padding: 26px 0; border-bottom: 1px solid var(--hair); }
+  .side-tag, .side-name { grid-area: name; }
+  .side-tag { align-self: start; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
   .side-tag.green { color: var(--accent-ink); }
-  .side-name { margin-top: 8px; font-size: 22px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; line-height: 1.25; }
-  .side-facts { list-style: none; margin-top: 18px; border-top: 1px solid var(--hair); }
-  .side-facts li { padding: 11px 0; border-bottom: 1px solid var(--hair); color: var(--ink-2); font-size: 16px; }
-  .side .moon { margin-bottom: 30px; }
-  /* A line from the phone column to the green crescent: "this one is the phone" */
-  .pointer { position: relative; height: 160px; margin-bottom: 30px; }
-  .pointer i { position: absolute; left: 0; bottom: 50%; width: calc(100% + 150px); height: 1px; background: linear-gradient(90deg, var(--accent-ink) 60%, rgba(var(--accent-rgb), 0)); }
-  .pointer i::before { content: ""; position: absolute; left: 0; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-  .moon {
-    position: relative; width: 160px; height: 160px; flex: none;
-    box-shadow:
-      inset -46px -26px 50px -20px rgba(var(--moon), .9),
-      inset -12px -8px 14px -6px rgba(255, 255, 255, .5),
-      12px 10px 50px rgba(var(--moon), .12);
-  }
+  .side-name { align-self: start; margin-top: 22px; font-size: 15px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; }
+  .crowd { grid-area: crowd; display: grid; grid-template-columns: repeat(36, 5px); justify-content: space-between; row-gap: 7px; }
+  .crowd i { aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--ink) 18%, transparent); transition: background .5s; transition-delay: calc(var(--c) * 20ms); }
+  .crowd i.lit, .versus.in .crowd[data-lit="all"] i { background: var(--accent-ink); }
+  :root[data-theme="dark"] .crowd i.lit, :root[data-theme="dark"] .versus.in .crowd[data-lit="all"] i { background: var(--accent); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .crowd i.lit, :root:not([data-theme="light"]) .versus.in .crowd[data-lit="all"] i { background: var(--accent); } }
+  .versus.beat .crowd i.lit, .versus.beat .crowd[data-lit="all"] i { animation: fan 1.2s ease-in-out infinite; animation-delay: calc(var(--d) * 30ms); }
+  @keyframes fan { 0%, 100% { opacity: .55; } 12% { opacity: 1; } }
+  .side-count { grid-area: count; display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
+  .side-count b { font-size: 30px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+  .side:not(.ours) .side-count b { color: var(--ink-3); }
+  .side-count span { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .side-facts { grid-area: facts; font-size: 13.5px; color: var(--ink-3); }
+  .crowd-note { margin: 16px auto 0; max-width: 980px; text-align: center; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 
   /* Impact layer: each line arrives from its own depth once --hp passes its start --a */
   .impact-layer { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16svh 20px 0; pointer-events: none; }
@@ -634,11 +629,11 @@
     .station { width: 180px; }
   }
   @media (max-width: 700px) {
-    .versus { grid-template-columns: 1fr; gap: 44px; padding-right: 64px; }
-    .access .head { padding-right: 64px; }
-    .side .moon { width: 96px; height: 96px; margin-bottom: 20px; }
-    .pointer { height: 24px; margin-bottom: 14px; }
-    .pointer i { width: calc(100% + 120px); }
+    .versus { margin-top: 36px; }
+    .side { grid-template-columns: 1fr auto; grid-template-areas: "tag count" "name count" "crowd crowd" "facts facts"; column-gap: 16px; row-gap: 8px; padding: 20px 0; }
+    .side-tag { grid-area: tag; } .side-name { grid-area: name; margin-top: 0; }
+    .crowd { grid-template-columns: repeat(36, 4px); row-gap: 6px; margin: 8px 0 4px; }
+    .side-count b { font-size: 26px; }
     .wrap { padding: 0 20px; }
     .wordmark span { display: none; }
     .hero-stage { padding-top: 88px; }
@@ -648,8 +643,7 @@
     .atmo { width: 900px; margin-left: -450px; height: 520px; top: calc(max(72svh, 640px) - 300px); --lift: -50svh; }
     .impact-layer { padding-top: 22svh; }
     .impact-help { font-size: 15px; margin-top: 22px; padding-top: 16px; }
-    .access { min-height: 0; padding: 120px 0 60px; gap: 40px; }
-    .crescent { width: 620px; height: 620px; right: -548px; margin-top: -310px; top: calc((100% - 300px) * .4); }
+    .access { padding: 100px 0 30px; }
     .anatomy { padding: 110px 0; }
     .pads { gap: 10px; margin-top: 40px; grid-template-rows: 260px 210px 170px; }
     .pad { padding: 18px; border-radius: 22px; }
@@ -680,7 +674,7 @@
     .hero .title { font-size: 46px; }
     .hero .hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 350px; margin-left: auto; margin-right: auto; }
     .hero .hero-cta .btn { padding: 0 12px; }
-    .access { padding: 96px 0 40px; }
+    .access { padding: 90px 0 24px; }
     .sync { padding: 90px 0; }
     .anatomy { padding: 90px 0; }
     .specs { padding: 90px 0; }
@@ -771,7 +765,6 @@
 
 <!-- 01 Challenge: one body every fan already has, one that almost nobody gets -->
 <section class="access" id="problem">
-  <div class="sky" aria-hidden="true"><div class="body crescent" data-speed="0.14" style="--d:14"></div></div>
   <div class="wrap">
     <div class="head">
       <p class="eyebrow reveal"><b>01</b>The challenge</p>
@@ -779,30 +772,25 @@
       <p class="lede reveal d1">Deaf fans want to feel live music. Haptic suits work, but only a handful exist per event. <b>Everyone already has a phone.</b></p>
     </div>
   </div>
-  <!-- The two bodies, each with its own facts: suits (small grey moon) vs phones (the green crescent) -->
+  <!-- One crowd, two answers: each dot is a fan. Suits reach a handful; phones reach everyone. -->
   <div class="wrap">
-    <div class="versus">
-      <div class="side reveal">
-        <div class="body moon" data-speed="-0.2" style="--d:26" aria-hidden="true"></div>
+    <div class="versus" id="versus">
+      <article class="side">
         <p class="side-tag">Today</p>
         <h3 class="side-name">Haptic suits</h3>
-        <ul class="side-facts">
-          <li>A handful per event</li>
-          <li>Fitted, charged and returned</li>
-          <li>Showcase events only</li>
-        </ul>
-      </div>
-      <div class="side ours reveal d1">
-        <div class="pointer" aria-hidden="true"><i></i></div>
+        <div class="crowd" data-lit="few" aria-hidden="true"></div>
+        <p class="side-count"><b>5</b><span>of 144</span></p>
+        <p class="side-facts">A handful per event · Fitted, charged and returned · Showcase events only</p>
+      </article>
+      <article class="side ours">
         <p class="side-tag green">Feel the Show</p>
         <h3 class="side-name">The phone in your pocket</h3>
-        <ul class="side-facts">
-          <li>Every fan, at every event</li>
-          <li>Near-zero cost per fan</li>
-          <li>Scan a QR code to start</li>
-        </ul>
-      </div>
+        <div class="crowd" data-lit="all" aria-hidden="true"></div>
+        <p class="side-count"><b id="crowd-num" aria-label="144">144</b><span>of 144</span></p>
+        <p class="side-facts">Every fan, at every event · Near-zero cost per fan · Scan a QR code to start</p>
+      </article>
     </div>
+    <p class="crowd-note">Each dot is one fan in a crowd of 144. Who feels the show?</p>
   </div>
 </section>
 
@@ -1041,6 +1029,33 @@
   const navState = () => nav.classList.toggle("solid", scrollY > 40);
   addEventListener("scroll", navState, { passive: true }); navState();
 
+  // Challenge: the same crowd twice. Suits light five fans; when the section shows, phones light all 144.
+  const versus = document.getElementById("versus");
+  const FEW = [6, 49, 63, 94, 125];
+  for (const crowd of versus.querySelectorAll(".crowd")) {
+    for (let k = 0; k < 144; k++) {
+      const i = document.createElement("i"), c = k % 36, r = Math.floor(k / 36);
+      i.style.setProperty("--c", c);
+      i.style.setProperty("--d", Math.round(Math.abs(c - 17.5)));
+      if (crowd.dataset.lit === "few" && FEW.includes(k)) i.className = "lit";
+      crowd.append(i);
+    }
+  }
+  const crowdNum = document.getElementById("crowd-num");
+  const lightCrowd = () => {
+    versus.classList.add("in");
+    if (reduceMotion) { versus.classList.add("beat"); return; }
+    const t0 = performance.now(), dur = 35 * 20 + 500;      // in step with the column-by-column wave
+    const tick = (t) => {
+      const k = Math.max(0, Math.min(1, (t - t0) / dur));
+      crowdNum.textContent = Math.round(5 + k * 139);
+      if (k < 1) requestAnimationFrame(tick); else versus.classList.add("beat");
+    };
+    requestAnimationFrame(tick);
+  };
+  if (!reduceMotion) crowdNum.textContent = "5";
+  new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { lightCrowd(); ob.disconnect(); } }, { threshold: .35 }).observe(versus);
+
   // Film: the overlay button starts it with sound and native controls; it comes back as "Watch again"
   const film = document.getElementById("film-video"), filmPlay = document.getElementById("film-play");
   filmPlay.addEventListener("click", () => { film.muted = false; film.volume = 1; film.controls = true; filmPlay.hidden = true; film.play().catch(() => {}); });
@@ -1208,7 +1223,7 @@
       pts.push([Math.cos(a) * r, y, Math.sin(a) * r]);
     }
     let W = 0, dpr = 1, col = "48,253,40", hi = "232,255,226", visible = true, raf = 0, t0 = performance.now();
-    let lastBeat = -1, burst = 0;
+    let lastBeat = -1, burst = 0, light = false;   // light theme: darker, bigger, more opaque points and less fog
     // drag to spin (with inertia), click / tap for a strong pulse
     let dragY = 0, dragX = 0, vel = 0, velX = 0, dragging = false, kickAt = -9, kickNow = false;
     const dust = document.getElementById("dust"), dctx = dust.getContext("2d"), hero = document.getElementById("hero");
@@ -1264,7 +1279,7 @@
       dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth;
       cv.width = cv.height = Math.round(W * dpr);
     };
-    const colours = () => { const cs = getComputedStyle(cv); col = cs.getPropertyValue("--orb").trim() || col; hi = cs.getPropertyValue("--orb-hi").trim() || hi; };
+    const colours = () => { const cs = getComputedStyle(cv); col = cs.getPropertyValue("--orb").trim() || col; hi = cs.getPropertyValue("--orb-hi").trim() || hi; light = cs.getPropertyValue("--orb-light").trim() === "1"; };
     const root = document.documentElement.style;
     const frame = (now) => {
       const t = (now - t0) / 1000, fast = document.body.classList.contains("feeling");
@@ -1283,7 +1298,7 @@
       // soft light behind the sphere, swelling with the beat
       const k = Math.min(1, Math.exp(-ph * 5) + kick);
       const g = ctx.createRadialGradient(c, c, R * .2, c, c, c);
-      g.addColorStop(0, `rgba(${col},${.10 + k * .10})`); g.addColorStop(1, `rgba(${col},0)`);
+      g.addColorStop(0, `rgba(${col},${(light ? .08 : .10) + k * (light ? .07 : .10)})`); g.addColorStop(1, `rgba(${col},0)`);
       ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
       for (const [px, py, pz] of pts) {
         const d = py - front;                           // distance from the wave front
@@ -1292,8 +1307,8 @@
         const y2 = y * cx - z * sx; z = y * sx + z * cx; y = y2;
         const depth = (z + 1) / 2;                      // 0 = back, 1 = front
         const near = (push - 1) / amp;                   // 0..1: how close to the wave front
-        const a = .12 + depth * .68 + near * .35;
-        const r = (.5 + depth * 1.05 + near * .9) * dpr;
+        const a = light ? .5 + depth * .5 + near * .3 : .12 + depth * .68 + near * .35;
+        const r = (light ? 1 + depth * 1.5 + near * 1.4 : .5 + depth * 1.05 + near * .9) * dpr;
         ctx.fillStyle = near > .45 ? `rgba(${hi},${Math.min(1, a)})` : `rgba(${col},${Math.min(1, a)})`;
         ctx.beginPath(); ctx.arc(c + x * R * push, c - y * R * push, r, 0, 6.2832); ctx.fill();
       }
