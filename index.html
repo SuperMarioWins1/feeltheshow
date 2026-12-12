@@ -257,33 +257,25 @@
       12px 10px 50px rgba(var(--moon), .12);
   }
 
-  /* ---------- Impact: the numbers for Romania ---------- */
-  .impact { padding: 150px 0; }
-  .impact-grid { margin-top: 64px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 80px; align-items: start; }
-  .units-cap { font-size: 18px; color: var(--ink-2); max-width: 520px; }
-  .units-cap b { color: var(--ink); font-weight: 600; }
-  /* One dot per person, one lit: the interpreter */
-  .dots236 { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, 9px); gap: 6px; max-width: 600px; }
-  .dots236 i { width: 9px; height: 9px; border-radius: 50%; background: var(--hair); }
-  .dots236 i.on { background: var(--kick); box-shadow: 0 0 12px 2px rgba(var(--accent-rgb), .6); }
-  .impact-stats { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-  .impact-stats div { border-top: 1px solid var(--hair); padding-top: 18px; }
-  .impact-stats dt { font-size: clamp(36px, 4vw, 52px); font-weight: 300; line-height: 1; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
-  .impact-stats dd { margin-top: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
-  .impact-stats small { display: block; margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
-  .impact-claim { margin-top: 10px; font-size: clamp(26px, 2.8vw, 38px); font-weight: 300; text-transform: uppercase; letter-spacing: .03em; line-height: 1.12; }
-  .impact-claim b { font-weight: 600; }
-  .bars { margin-top: 34px; display: grid; gap: 24px; }
-  .bar-row { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; margin-bottom: 9px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-  .bar-row span:last-child { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .bar.ours .bar-row span:first-child { color: var(--accent-ink); }
-  .bar.ours .bar-row span:last-child { color: var(--ink); }
-  .track { height: 22px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 7%, transparent); overflow: hidden; }
-  .track i { display: block; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--ink) 24%, transparent); }
-  .bar.ours .track i { background: var(--kick); box-shadow: 0 0 18px rgba(var(--accent-rgb), .6); }
-  .impact-close { margin-top: 34px; border-top: 1px solid var(--hair); padding-top: 20px; font-size: 20px; line-height: 1.45; color: var(--ink-2); }
-  .impact-close b { color: var(--ink); font-weight: 600; }
-  .sources { margin-top: 64px; font-size: 12px; line-height: 1.6; color: var(--ink-3); max-width: 980px; }
+  /* ---------- Impact: one number, full screen, like the hero ---------- */
+  .impact { min-height: max(100svh, 920px); display: grid; place-items: center; padding: 140px 0; text-align: center; overflow: hidden; }
+  .impact .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+  .impact .eyebrow { justify-content: center; }
+  .impact-orbit { position: absolute; left: 50%; top: 50%; width: min(800px, 140vw); aspect-ratio: 1; margin: calc(min(800px, 140vw) / -2) 0 0 calc(min(800px, 140vw) / -2); border-radius: 50%; border: 1px solid var(--hair); pointer-events: none; z-index: 0; }
+  .impact-orbit::after { content: ""; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px 3px rgba(var(--accent-rgb), .55); }
+  .impact-orbit i { position: absolute; inset: 0; border-radius: 50%; animation: orbit-spin 90s linear infinite; }
+  @keyframes orbit-spin { to { rotate: 360deg; } }
+  .impact-num { margin-top: 30px; font-size: clamp(76px, 15vw, 210px); font-weight: 300; line-height: .9; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .impact-what { margin-top: 26px; font-size: clamp(18px, 1.8vw, 22px); font-weight: 500; color: var(--ink-2); max-width: 560px; }
+  .impact-claim { margin-top: 56px; font-size: clamp(22px, 2.6vw, 34px); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; line-height: 1.2; max-width: 760px; }
+  .impact-claim b { font-weight: 600; color: var(--accent-ink); }
+  .impact-fact { margin-top: 22px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .impact-fact span { margin: 0 10px; }
+  .sources { margin-top: 48px; font-size: 12px; color: var(--ink-3); max-width: 720px; }
+  .sources summary { cursor: pointer; list-style: none; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; font-size: 11px; }
+  .sources summary::-webkit-details-marker { display: none; }
+  .sources summary:hover { color: var(--ink); }
+  .sources p { margin-top: 14px; line-height: 1.6; }
 
   /* ---------- 3. Layers: anatomy of a song ---------- */
   .anatomy { padding: 160px 0; }
@@ -408,7 +400,6 @@
     .anatomy .wrap { grid-template-columns: 1fr; min-height: 0; }
     .song-body { width: 420px; height: 420px; margin: 0 auto 40px; }
     .specs .wrap { grid-template-columns: 1fr; gap: 40px; }
-    .impact-grid { grid-template-columns: minmax(0, 1fr); gap: 64px; }
     .station { width: 180px; }
   }
   @media (max-width: 700px) {
@@ -429,11 +420,8 @@
     .layer { grid-template-columns: 44px 1fr; }
     .layer .feel { grid-column: 2; }
     .sync { padding: 110px 0; }
-    .impact { padding: 110px 0; }
-    .impact-grid { margin-top: 44px; }
-    .impact-stats { grid-template-columns: 1fr; gap: 24px; margin-top: 40px; }
-    .dots236 { grid-template-columns: repeat(auto-fill, 7px); gap: 5px; }
-    .dots236 i { width: 7px; height: 7px; }
+    .impact { min-height: 100svh; padding: 110px 0; }
+    .impact-fact span { display: block; height: 6px; visibility: hidden; }
     .orbit { width: 100%; aspect-ratio: auto; }
     .orbit-fig { position: relative; width: 300px; aspect-ratio: 1; margin: 0 auto; }
     .station { position: static; translate: none !important; width: auto; text-align: left !important; }
@@ -530,38 +518,19 @@
   </div>
 </section>
 
-<!-- 02 Impact: the numbers for Romania (from the HACKSTAGE impact slide) -->
+<!-- 02 Impact: one number, full screen -->
 <section class="impact" id="impact">
+  <div class="impact-orbit px" data-speed="0.08" style="--d:10" aria-hidden="true"><i></i></div>
   <div class="wrap">
-    <div class="head">
-      <p class="eyebrow reveal"><b>02</b>Why it matters · Romania</p>
-      <h2 class="title title-sm reveal">Impact</h2>
-      <p class="lede reveal d1">Over <b>23,000 Romanians</b> live with a hearing disability. Concerts aren't built for them. <b>The community that uses sign language counts over 24,000 people.</b></p>
-    </div>
-    <div class="impact-grid">
-      <div class="impact-left">
-        <div class="units reveal">
-          <p class="units-cap"><b>1 sign language interpreter</b> for every <b>~236</b> people with a hearing disability</p>
-          <div class="dots236" id="dots236" role="img" aria-label="236 dots, one highlighted: one interpreter for every 236 people"></div>
-        </div>
-        <dl class="impact-stats">
-          <div class="reveal"><dt>23,589</dt><dd>people with a certified hearing disability<small>ANDPDCA · Dec 2021</small></dd></div>
-          <div class="reveal d1"><dt>2,000+</dt><dd>children with profound hearing loss<small>Radio Free Europe</small></dd></div>
-          <div class="reveal d2"><dt>~100</dt><dd>sign language interpreters in the whole country<small>Radio Free Europe</small></dd></div>
-        </dl>
-      </div>
-      <div class="impact-right reveal d1">
-        <p class="side-tag">The impact</p>
-        <h3 class="impact-claim">All of them would fit into <b>one night</b> of one festival.</h3>
-        <div class="bars">
-          <div class="bar"><p class="bar-row"><span>Beach, Please! 2026 · record day</span><span>155,000</span></p><div class="track"><i style="width:100%"></i></div></div>
-          <div class="bar"><p class="bar-row"><span>NIBIRU · GALAXIA 2026, day one</span><span>70,000</span></p><div class="track"><i style="width:45.16%"></i></div></div>
-          <div class="bar ours"><p class="bar-row"><span>Hearing disability · whole country</span><span>23,589</span></p><div class="track"><i style="width:15.22%"></i></div></div>
-        </div>
-        <p class="impact-close">With Feel the Show, <b>every one of them can feel the concert</b>, right from their own phone.</p>
-      </div>
-    </div>
-    <p class="sources">Sources: ANDPDCA via ANCOM, people with a hearing disability on 31 Dec 2021 · Radio Free Europe (Europa Liberă), “Romania has 100 interpreters for people who can't hear” (interpreters; over 2,000 children with profound hearing loss) · European Union of the Deaf, Romania country page (24,601 sign language users) · organisers via Zile și Nopți: Beach, Please! 2026 (day 3) and NIBIRU (GALAXIA 2026, day one). Calculation: 23,589 ÷ ~100 interpreters ≈ 236.</p>
+    <p class="eyebrow reveal"><b>02</b>Impact · Romania</p>
+    <p class="impact-num reveal" id="impact-num" data-to="23589" aria-label="23,589">23,589</p>
+    <p class="impact-what reveal d1">Romanians live with a hearing disability. Concerts aren't built for them.</p>
+    <h2 class="impact-claim reveal d2">All of them would fit into <b>one night</b> of one festival.</h2>
+    <p class="impact-fact reveal d2">~100 sign language interpreters<span>·</span>for the whole country</p>
+    <details class="sources reveal d2">
+      <summary>Sources</summary>
+      <p>ANDPDCA via ANCOM, people with a certified hearing disability on 31 Dec 2021 · Radio Free Europe (Europa Liberă), “Romania has 100 interpreters for people who can't hear” · European Union of the Deaf, Romania country page · organisers via Zile și Nopți: Beach, Please! 2026 record day, 155,000 people.</p>
+    </details>
   </div>
 </section>
 
@@ -674,10 +643,20 @@
 <script>
   document.documentElement.classList.add("js");
 
-  // Impact: 236 people per interpreter, one dot lit
-  const dots236 = document.getElementById("dots236");
-  for (let i = 0; i < 236; i++) { const d = document.createElement("i"); if (i === 0) d.className = "on"; dots236.append(d); }
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Impact: the number counts up once, when it comes into view
+  const impactNum = document.getElementById("impact-num");
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    const to = +impactNum.dataset.to, fmt = (n) => n.toLocaleString("en-US");
+    impactNum.textContent = "0";
+    new IntersectionObserver((es, o) => {
+      if (!es[0].isIntersecting) return; o.disconnect();
+      const t0 = performance.now(), dur = 1800;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur); impactNum.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 4)))); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, { threshold: .6 }).observe(impactNum);
+  }
 
   // Nav gets a backdrop once the page leaves the hero top
   const nav = document.querySelector("nav");
