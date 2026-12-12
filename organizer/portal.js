@@ -68,8 +68,9 @@ async function defaultDraft() {
 
 // ---------- songs ----------
 
-// Demo-only set list entries around the real songs, so the configured concerts look like full sets.
-// UI only: no score, so no ▶, skipped by "Simulate set" and left out when publishing.
+// Extra set list entries around the real songs, so the configured concerts look like full sets.
+// They have no pipeline score: the simulator plays a pattern built from their tempo (synthScore).
+// Publishing leaves them out, so the app only gets songs it can play.
 // "ID" = an unreleased track, as set lists write it.
 const DEMO_SETS = {
   'up-chorus': {
@@ -87,12 +88,42 @@ const DEMO_SETS = {
 };
 const DEMO_SEEDED = 'fts-organizer-demo-sets';
 
+/**
+ * A plausible score from tempo alone: kick on every beat, snare on 2 and 4, soft bass on the
+ * off-beats, a vocal pulse per bar; drops in longer songs. Intros build up, outros wind down.
+ */
+function synthScore(id, title, artist, duration, bpm) {
+  const tempo = bpm || 100;
+  const period = 60 / tempo;
+  const kind = /^intro$/i.test(title) ? 'intro' : /^outro$/i.test(title) ? 'outro' : 'song';
+  const on = (t) => (kind === 'intro' ? t > duration * 0.5 : kind === 'outro' ? t < duration * 0.5 : true);
+  const kick = [], snare = [], bass = [], vocals = [];
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+  for (let k = 0, t = 0.25; t < duration - 0.3; k++, t += period) {
+    if (on(t)) {
+      kick.push({ t: r3(t), ms: 80, i: 0.9 });
+      if (k % 2 === 1) snare.push({ t: r3(t), ms: 40, i: 0.75 });
+    }
+    bass.push({ t: r3(t + period / 2), ms: 60, i: kind === 'song' ? 0.45 : 0.35 });
+    if (kind === 'song' && k % 4 === 0) vocals.push({ t: r3(t + period * 0.25), ms: 50, i: 0.3 });
+  }
+  const drops = [];
+  if (kind === 'song' && duration >= 150) {
+    for (const share of [0.38, 0.72]) {
+      const near = kick.reduce((a, b) => (Math.abs(b.t - duration * share) < Math.abs(a.t - duration * share) ? b : a));
+      drops.push(near.t);
+    }
+  }
+  return { id, title, artist, duration, bpm: tempo, drops, layers: { kick, snare, bass, vocals } };
+}
+
 function registerDemoSongs() {
   for (const [anchor, parts] of Object.entries(DEMO_SETS)) {
     for (const side of ['before', 'after']) {
       parts[side].forEach(([title, artist, duration, bpm], k) => {
         const id = `demo-${anchor}-${side}-${k}`;
         state.songs.set(id, { id, title, artist, duration, bpm, own: false, demo: true });
+        state.scores.set(id, synthScore(id, title, artist, duration, bpm));
       });
     }
   }
@@ -221,15 +252,14 @@ function renderConcert(stage, c, k) {
   c.setlist.forEach((id, n) => {
     const song = state.songs.get(id);
     const move = (dir) => { const j = n + dir; [c.setlist[n], c.setlist[j]] = [c.setlist[j], c.setlist[n]]; save(); renderLineup(); };
-    list.append(el('li', { class: song ? (song.demo ? 'demo' : '') : 'missing' },
+    list.append(el('li', { class: song ? '' : 'missing' },
       el('span', { class: 'n', text: String(n + 1) }),
       el('span', { class: 'title' },
         el('strong', { text: song ? song.title : 'Missing song' }),
-        el('small', { class: 'muted', text: song ? [song.artist, song.bpm && `${Math.round(song.bpm)} BPM`, fmt(song.duration), song.own && 'generated', song.demo && 'demo'].filter(Boolean).join(' · ') : 'Deleted from Songs' })),
+        el('small', { class: 'muted', text: song ? [song.artist, song.bpm && `${Math.round(song.bpm)} BPM`, fmt(song.duration), song.own && 'generated'].filter(Boolean).join(' · ') : 'Deleted from Songs' })),
       el('span', { class: 'row-actions' },
-        song && !song.demo && el('button', { class: 'icon-btn', type: 'button', text: '▶', 'aria-label': `Simulate ${song.title}`,
+        song && el('button', { class: 'icon-btn', type: 'button', text: '▶', 'aria-label': `Simulate ${song.title}`,
           onclick: () => simulate(c.setlist.filter(playable), c.setlist.slice(0, n).filter(playable).length, `${c.artist || 'Concert'} on ${stage.name}`) }),
-        song?.demo && el('span', { class: 'icon-btn spacer', 'aria-hidden': 'true' }),
         el('button', { class: 'icon-btn', type: 'button', text: '↑', 'aria-label': 'Move up', disabled: n === 0, onclick: () => move(-1) }),
         el('button', { class: 'icon-btn', type: 'button', text: '↓', 'aria-label': 'Move down', disabled: n === c.setlist.length - 1, onclick: () => move(1) }),
         el('button', { class: 'icon-btn', type: 'button', text: '✕', 'aria-label': 'Remove from set list', onclick: () => { c.setlist.splice(n, 1); save(); renderLineup(); } }))));
@@ -314,7 +344,7 @@ function renderSim() {
   $('sim-prev').disabled = !s;
   $('sim-next').disabled = !s || sim.index >= sim.queue.length - 1;
   $('sim-song').textContent = s ? s.title : 'Pick a song: ▶ in a set list or in Songs';
-  $('sim-meta').textContent = s ? [s.artist, s.bpm && `${Math.round(s.bpm)} BPM`, s.own ? 'generated here' : 'from the pipeline'].filter(Boolean).join(' · ') : '';
+  $('sim-meta').textContent = s ? [s.artist, s.bpm && `${Math.round(s.bpm)} BPM`, s.own ? 'generated here' : !s.demo && 'from the pipeline'].filter(Boolean).join(' · ') : '';
   $('sim-track-row').hidden = !sim.hasTrack;
   renderDrops();
   const q = $('sim-queue');
@@ -348,7 +378,7 @@ function renderDrops() {
         const near = kicks.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a), t);
         setDrops([...drops, Math.abs(near - t) < 0.5 ? near : Math.round(t * 1000) / 1000].sort((a, b) => a - b));
       } }));
-  } else {
+  } else if (!s.demo) {
     box.append(el('span', { class: 'muted small', text: 'Checked by hand in the pipeline' }));
   }
 }
@@ -503,7 +533,6 @@ $('publish').addEventListener('click', async () => {
   $('share-link').value = link.href;
   $('share-own').hidden = !own;
   $('official-own').hidden = !own;
-  $('demo-note').hidden = !state.draft.stages.some((st) => st.concerts.some((c) => c.setlist.some((id) => state.songs.get(id)?.demo)));
   $('share-copy').textContent = 'Copy';
   $('publish-dialog').showModal();
 });
